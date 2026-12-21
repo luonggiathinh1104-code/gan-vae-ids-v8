@@ -211,7 +211,7 @@ def check_conformal_and_ltt_curves(art: dict, out_dir: Path):
 
 
 def check_e2e_and_resume(out_dir: Path, precision: str):
-    sample_pcap = DATN / 'V7_early_exit' / 'SOURCE_CHECKPOINT_GANVAE_EE_AT_20261117' / 'dataset' / 'gothx' / 'mqttset_repro_normal.pcapng'
+    sample_pcap = DATN / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
     full_dir = out_dir / 'e2e_full'
     res_dir = out_dir / 'e2e_resume'
 

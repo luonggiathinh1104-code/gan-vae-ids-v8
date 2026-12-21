@@ -1,10 +1,14 @@
 # -*- coding: utf-8 -*-
 """Unified end-to-end runner for GAN-VAE IDS V8.5.2+T3 (train -> export -> eval -> XAI -> T2)."""
 import argparse
+import os
+import shutil
 import subprocess
 import sys
 import tarfile
 from pathlib import Path
+
+os.environ.setdefault('MPLBACKEND', 'Agg')
 
 ROOT = Path(__file__).resolve().parent
 EDGE = ROOT / 'V8_1_edge_int8'
@@ -28,6 +32,7 @@ def main():
     py = sys.executable
 
     if args.stage == 'quick':
+        shutil.rmtree(ROOT / '_smoke', ignore_errors=True)
         _run([py, ROOT / 'training' / 'train_base_ganvae.py', '--epochs', '2', '--max-per-file', '1000', '--out', ROOT / '_smoke' / 'base_ganvae'])
         _run([py, EDGE / 'verify_t7_optimization.py'])
         _run([py, EDGE / 'verify_resume_edge.py', 'int8_ptq_mixed'])
@@ -71,10 +76,11 @@ def main():
             '--adaptive-behavior', '--continuous-stream', '--conformal-eefp',
             '--out-dir', ROOT / 'outputs' / 'eval_t4_blind_8h',
         ])
+    workers = str(min(4, max(1, os.cpu_count() or 2)))
     if args.stage in ('eval-t8', 'all'):
-        _run([py, EDGE / 't8_at_analysis.py', '--workers', '4', '--out', ROOT / 'outputs' / 't8_at_analysis'])
+        _run([py, EDGE / 't8_at_analysis.py', '--workers', workers, '--out', ROOT / 'outputs' / 't8_at_analysis'])
     if args.stage in ('eval-t9', 'all'):
-        _run([py, EDGE / 't9_window_pareto.py', '--workers', '4', '--out', ROOT / 'outputs' / 't9_window_pareto'])
+        _run([py, EDGE / 't9_window_pareto.py', '--workers', workers, '--out', ROOT / 'outputs' / 't9_window_pareto'])
     if args.stage in ('xai', 'all'):
         _run([py, EXP / 'test_v8_1exp.py'])
     if args.stage in ('t2-verify', 'all'):

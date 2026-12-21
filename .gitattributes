@@ -1,0 +1,11 @@
+results/** -text
+*.pcap binary
+*.pcapng binary
+*.u8 binary
+*.onnx binary
+*.joblib binary
+*.npz binary
+*.tar.gz binary
+*.png binary
+*.pdf binary
+*.docx binary

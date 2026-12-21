@@ -1,5 +1,7 @@
 # GAN-VAE IDS V8.5.2+T3 — Self-Contained Release (Train → Export → Eval → Edge Pi 4)
 
+[![Run GAN-VAE IDS Pipeline](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml/badge.svg)](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml)
+
 Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
 
 ---
@@ -22,7 +24,29 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 
 ---
 
-## 2. Cài đặt & Chạy nhanh ngay sau `git clone`
+## 2. Chạy trực tiếp trên web GitHub (không cần cài đặt)
+
+### Cách 1 — GitHub Actions (1 bấm trên trình duyệt)
+
+1. Mở tab **Actions** trên repo GitHub → chọn workflow **Run GAN-VAE IDS Pipeline**.
+2. Bấm **Run workflow** → chọn `stage` cần chạy (`quick`, `train-base`, `export-q8`, `train-t3`, `train-t4`, `eval-4ds`, `eval-t4-blind`, `eval-t8`, `eval-t9`, `xai`, `t2-verify`) → bấm **Run workflow**.
+3. Xem log chạy trực tiếp trên máy Linux của GitHub; khi chạy xong, tải các file báo cáo (`.md`, `.json`, `.csv`, `.png`) tại mục **Artifacts** cuối trang.
+
+> Mỗi lần `git push` hoặc mở Pull Request vào nhánh `main`, CI sẽ tự động chạy `--stage quick` để kiểm chứng toàn luồng.
+
+### Cách 2 — GitHub Codespaces (VS Code trên trình duyệt)
+
+1. Ở trang chính repo, bấm nút **Code** → chuyển sang tab **Codespaces** → bấm **Create codespace on main**.
+2. Đợi Codespaces khởi tạo môi trường (tự động cài Python 3.11 + PyTorch CPU + toàn bộ `requirements.txt`).
+3. Mở **Terminal** ngay trong trình duyệt và chạy:
+   ```bash
+   python run_pipeline.py --stage quick
+   ```
+   hoặc bất kỳ stage nào bên dưới (`train-base`, `eval-4ds`, `eval-t4-blind`, ...).
+
+---
+
+## 3. Cài đặt & Chạy nhanh ngay sau `git clone`
 
 ```bash
 pip install -r requirements.txt
@@ -39,10 +63,10 @@ python run_pipeline.py --stage train-t3     # 3. Huấn luyện & hiệu chỉnh
 python run_pipeline.py --stage train-t4     # 4. Train lại 11 mô hình đối chứng T4
 python run_pipeline.py --stage eval-4ds       # 5. Đánh giá 1,243,801 gói (4 dataset)
 python run_pipeline.py --stage eval-t4-blind  # 6. Giải nén & đánh giá tập mù độc lập t4_blind_8h (1,237,447 gói, khóa SHA-256)
-python run_pipeline.py --stage eval-t8      # 6. T8: Độ nhạy AT, đầu độc, khởi động lạnh
-python run_pipeline.py --stage eval-t9      # 7. T9: Pareto cửa sổ - độ trễ - F1
-python run_pipeline.py --stage xai          # 8. V8_1Exp: Kiểm thử parity & XAI định lượng
-python run_pipeline.py --stage t2-verify    # 9. Kiểm thử bộ công cụ Testbed Pi 4
+python run_pipeline.py --stage eval-t8      # 7. T8: Độ nhạy AT, đầu độc, khởi động lạnh
+python run_pipeline.py --stage eval-t9      # 8. T9: Pareto cửa sổ - độ trễ - F1
+python run_pipeline.py --stage xai          # 9. V8_1Exp: Kiểm thử parity & XAI định lượng
+python run_pipeline.py --stage t2-verify    # 10. Kiểm thử bộ công cụ Testbed Pi 4
 ```
 
 Trên **Raspberry Pi 4** (không cần PyTorch):
@@ -53,7 +77,7 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 
 ---
 
-## 3. Tóm tắt kết quả chính (đã kiểm chứng trên PC & Raspberry Pi 4)
+## 4. Tóm tắt kết quả chính (đã kiểm chứng trên PC & Raspberry Pi 4)
 
 | Hạng mục | Kết quả |
 |---|---|
@@ -62,7 +86,7 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 | **T7 Tối ưu tốc độ (SHA-256 100% khớp)** | PC 4DS **`1.56×`** (`489.67s → 314.01s`); Pi 4 `t3_blind` **`1,243.5 pkt/s`** (**`1.72×`** mốc `723.8 pkt/s`); Stress 0% drop **`1,372.6 pkt/s`** (**`2.10×`**) |
 | **T9 Cửa sổ `512 / 10s` (Pi 4 `t3_blind`)** | F1 **`99.589%`**, FPR **`6.435%`**, `p50=62.55ms`, `p95=676.89ms`, `p99=2,263.83ms`, `1,047.1 pkt/s` (vượt trội `1000/30s`) |
 
-## 4. Giới hạn trung thực
+## 5. Giới hạn trung thực
 
 - **`Q8_0`** là **nén trọng số 8-bit (`W8A32`)**, giải lượng tử hóa về `FP32` khi tính toán (chưa phải `W8A8`).
 - **Công suất (`J/gói`):** `NOT_MEASURED` (chưa có đồng hồ USB/INA219). **`Pi Zero 2W / Pi 3`:** `NOT_TESTED`.

@@ -28,9 +28,11 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 
 ### Cách 1 — GitHub Actions (1 bấm trên trình duyệt)
 
-1. Mở tab **Actions** trên repo GitHub → chọn workflow **Run GAN-VAE IDS Pipeline**.
-2. Bấm **Run workflow** → chọn `stage` cần chạy (`quick`, `train-base`, `export-q8`, `train-t3`, `train-t4`, `eval-4ds`, `eval-t4-blind`, `eval-t8`, `eval-t9`, `xai`, `t2-verify`) → bấm **Run workflow**.
-3. Xem log chạy trực tiếp trên máy Linux của GitHub; khi chạy xong, tải các file báo cáo (`.md`, `.json`, `.csv`, `.png`) tại mục **Artifacts** cuối trang.
+Repo có sẵn **2 workflow**:
+- **`Run GAN-VAE IDS Pipeline`** (chạy từng giai đoạn riêng lẻ hoặc `quick`/`all`): mở tab **Actions** → **Run GAN-VAE IDS Pipeline** → **Run workflow** → chọn 1 trong **15 stage** (`quick`, `all`, `train-base`, `export-q8`, `train-t3`, `train-t4`, `eval-4ds`, `eval-t4-blind`, `eval-t4-baselines`, `eval-t5`, `eval-t8`, `eval-t9`, `xai`, `t2-verify`, `verify-all`).
+- **`Full End-to-End Pipeline (Train -> Export -> Eval)`** (chạy nối chuỗi tự động): 1 bấm chạy `train-base` → `export-q8` → `train-t3` → `train-t4`, truyền trực tiếp trọng số vừa train sang 6 job đánh giá song song (`eval-4ds`, `eval-t4-blind`, `eval-t4-baselines`, `eval-t5`, `eval-t8`, `eval-t9`), rồi kết thúc bằng `verify-all`.
+
+Xem log trực tiếp trên máy Linux của GitHub; khi chạy xong, tải file báo cáo (`.md`, `.json`, `.csv`, `.png`, `.pdf`) tại mục **Artifacts** cuối trang.
 
 > Mỗi lần `git push` hoặc mở Pull Request vào nhánh `main`, CI sẽ tự động chạy `--stage quick` để kiểm chứng toàn luồng.
 
@@ -57,16 +59,20 @@ python run_pipeline.py --stage quick
 ### Các giai đoạn đầy đủ (từ train tới cuối)
 
 ```bash
-python run_pipeline.py --stage train-base   # 1. Train GAN-VAE benign-only từ đầu
-python run_pipeline.py --stage export-q8    # 2. Xuất ONNX FP32 & nén trọng số Q8_0 (W8A32)
-python run_pipeline.py --stage train-t3     # 3. Huấn luyện & hiệu chỉnh T3 Conformal+LTT (0 nhãn tấn công)
-python run_pipeline.py --stage train-t4     # 4. Train lại 11 mô hình đối chứng T4
-python run_pipeline.py --stage eval-4ds       # 5. Đánh giá 1,243,801 gói (4 dataset)
-python run_pipeline.py --stage eval-t4-blind  # 6. Giải nén & đánh giá tập mù độc lập t4_blind_8h (1,237,447 gói, khóa SHA-256)
-python run_pipeline.py --stage eval-t8      # 7. T8: Độ nhạy AT, đầu độc, khởi động lạnh
-python run_pipeline.py --stage eval-t9      # 8. T9: Pareto cửa sổ - độ trễ - F1
-python run_pipeline.py --stage xai          # 9. V8_1Exp: Kiểm thử parity & XAI định lượng
-python run_pipeline.py --stage t2-verify    # 10. Kiểm thử bộ công cụ Testbed Pi 4
+python run_pipeline.py --stage train-base         # 1. Train GAN-VAE benign-only từ đầu
+python run_pipeline.py --stage export-q8          # 2. Xuất ONNX FP32 & nén trọng số Q8_0 (W8A32)
+python run_pipeline.py --stage train-t3           # 3. Huấn luyện, hiệu chỉnh & verify T3 Conformal+LTT
+python run_pipeline.py --stage train-t4           # 4. Train lại 11 mô hình đối chứng T4
+python run_pipeline.py --stage eval-4ds           # 5. Đánh giá 1,243,801 gói (4 dataset)
+python run_pipeline.py --stage eval-t4-blind      # 6. Giải nén & đánh giá tập mù độc lập t4_blind_8h (1,237,447 gói, khóa SHA-256)
+python run_pipeline.py --stage eval-t4-baselines  # 7. Benchmark 11 mô hình T4 trên cả 4DS & t4_blind_8h
+python run_pipeline.py --stage eval-t5            # 8. T5: cProfile breakdown, stress throughput & latency p50/p95/p99
+python run_pipeline.py --stage eval-t8            # 9. T8: Độ nhạy AT, đầu độc, khởi động lạnh
+python run_pipeline.py --stage eval-t9            # 10. T9: Pareto cửa sổ - độ trễ - F1
+python run_pipeline.py --stage xai                # 11. V8_1Exp: Kiểm thử parity & XAI định lượng
+python run_pipeline.py --stage t2-verify          # 12. Kiểm thử bộ công cụ Testbed Pi 4
+python run_pipeline.py --stage verify-all         # 13. Chạy toàn bộ bộ kiểm định (T2/T3/T4/T5/T7/T12/XAI/SLL2/AT)
+python run_pipeline.py --stage all                # 14. Chạy trọn chuỗi từ train -> export -> eval -> verify-all
 ```
 
 Trên **Raspberry Pi 4** (không cần PyTorch):

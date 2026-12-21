@@ -1,0 +1,167 @@
+name: Full End-to-End Pipeline (Train -> Export -> Eval)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  train-and-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (PyTorch CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Train base GAN-VAE (benign-only)
+        run: python run_pipeline.py --stage train-base
+
+      - name: Export ONNX FP32 & Q8_0 (W8A32)
+        run: python run_pipeline.py --stage export-q8
+
+      - name: Train & verify T3 Conformal+LTT EEFP
+        run: python run_pipeline.py --stage train-t3
+
+      - name: Train 11 T4 baseline models
+        run: python run_pipeline.py --stage train-t4
+
+      - name: Upload freshly trained models and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: trained-models-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            V8_1_edge_int8/runtime/models/**
+            V8_1_edge_int8/runtime/artifacts/**
+            V8_1_edge_int8/outputs/conformal_eefp/dev_unlabeled_3exit.npz
+            outputs/t4_baselines_trained/**
+            outputs/base_ganvae_trained/**
+            V8_1_edge_int8/QUANTIZATION_EXPORT_REPORT.json
+            V8_1_edge_int8/CONFORMAL_EEFP_CALIBRATION_REPORT.json
+            outputs/verify_conformal_eefp/**
+
+  evaluate:
+    needs: train-and-export
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        stage:
+          - eval-4ds
+          - eval-t4-blind
+          - eval-t4-baselines
+          - eval-t5
+          - eval-t8
+          - eval-t9
+    env:
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (PyTorch CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Download freshly trained models
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-models-${{ github.run_number }}
+          path: .
+          merge-multiple: false
+
+      - name: Run evaluation stage (${{ matrix.stage }})
+        run: python run_pipeline.py --stage ${{ matrix.stage }}
+
+      - name: Upload evaluation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ matrix.stage }}-${{ github.run_number }}
+          if-no-files-found: ignore
+          retention-days: 30
+          path: |
+            outputs/**/*.md
+            outputs/**/*.json
+            outputs/**/*.csv
+            outputs/**/*.png
+            outputs/**/*.pdf
+
+  verify-all:
+    needs: [train-and-export, evaluate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MPLBACKEND: Agg
+      PYTHONUNBUFFERED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies (PyTorch CPU)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Download freshly trained models
+        uses: actions/download-artifact@v4
+        with:
+          name: trained-models-${{ github.run_number }}
+          path: .
+          merge-multiple: false
+
+      - name: Run full verification suite
+        run: python run_pipeline.py --stage verify-all
+
+      - name: Upload verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-all-${{ github.run_number }}
+          if-no-files-found: ignore
+          retention-days: 30
+          path: |
+            outputs/**/*.md
+            outputs/**/*.json
+            outputs/**/*.png
+            outputs/**/*.pdf
+            V8_1_edge_int8/RESUME_CHECK_EDGE.json
+            V8_1_edge_int8/outputs/**/*.json
+            V8_1_edge_int8/outputs/**/*.png

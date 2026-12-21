@@ -14,21 +14,25 @@ on:
         type: choice
         options:
           - quick
+          - all
           - train-base
           - export-q8
           - train-t3
           - train-t4
           - eval-4ds
           - eval-t4-blind
+          - eval-t4-baselines
+          - eval-t5
           - eval-t8
           - eval-t9
           - xai
           - t2-verify
+          - verify-all
 
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     env:
       MPLBACKEND: Agg
       PYTHONUNBUFFERED: "1"
@@ -68,7 +72,10 @@ jobs:
             outputs/**/*.json
             outputs/**/*.csv
             outputs/**/*.png
+            outputs/**/*.pdf
             _smoke/**/*.json
             V8_1_edge_int8/RESUME_CHECK_EDGE.json
             V8_1_edge_int8/CONFORMAL_EEFP_CALIBRATION_REPORT.json
             V8_1_edge_int8/QUANTIZATION_EXPORT_REPORT.json
+            V8_1_edge_int8/outputs/**/*.json
+            V8_1_edge_int8/outputs/**/*.png

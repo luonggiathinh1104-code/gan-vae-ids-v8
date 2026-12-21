@@ -218,6 +218,21 @@ def load_4ds_specs() -> list:
     return specs
 
 
+def _resolve_locked_pcap(lock_dir: Path, entry: dict) -> Path:
+    raw = Path(entry['file'])
+    if raw.is_file():
+        return raw
+    name = entry.get('name') or raw.name
+    for cand in (
+        lock_dir.parent / 'pcaps' / 'benign' / name,
+        lock_dir.parent / 'pcaps' / name,
+        lock_dir / name,
+    ):
+        if cand.is_file():
+            return cand
+    return raw
+
+
 def verify_and_load_locked_dir(lock_dir: Path) -> dict:
     """Verify LOCK.json SHA-256 digests and return locked dataset spec."""
     lock_dir = Path(lock_dir)
@@ -231,12 +246,13 @@ def verify_and_load_locked_dir(lock_dir: Path) -> dict:
     pcaps = []
     shas = []
     for entry in lock_doc.get('inputs_pcaps', []):
-        p = Path(entry['file'])
+        p = _resolve_locked_pcap(lock_dir, entry)
         if not p.is_file():
             raise FileNotFoundError(f'Missing locked PCAP: {p}')
         actual = sha256_file(p)
         if actual != entry['sha256']:
             raise ValueError(f'PCAP SHA-256 mismatch for {p}: {actual} != {entry["sha256"]}')
+        entry['file'] = str(p)
         pcaps.append(p)
         shas.append(actual)
 

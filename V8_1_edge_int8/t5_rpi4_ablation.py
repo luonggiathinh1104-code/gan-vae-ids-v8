@@ -89,8 +89,23 @@ def read_rpi4_telemetry() -> dict:
     return {'temp_c': temp_c, 'throttled': throttled}
 
 
+def _resolve_locked_pcap(lock_dir: Path, entry: dict) -> Path:
+    raw = Path(entry['file'])
+    if raw.is_file():
+        return raw
+    name = entry.get('name') or raw.name
+    for cand in (
+        lock_dir.parent / 'pcaps' / 'benign' / name,
+        lock_dir.parent / 'pcaps' / name,
+        lock_dir / name,
+    ):
+        if cand.is_file():
+            return cand
+    return raw
+
+
 def resolve_attack_log(lock_dir: Path, lock_doc: dict) -> Path:
-    candidates = [lock_dir / 'attack_log.csv']
+    candidates = [lock_dir / 'attack_log.csv', lock_dir.parent / 'pcaps' / 'attack_log.csv']
     for item in lock_doc.get('inputs_pcaps', []):
         if item.get('role') == 'attack_mix':
             candidates.append(Path(item['file']).parent / 'attack_log.csv')
@@ -108,12 +123,13 @@ def verify_locked_dataset(lock_dir: Path) -> dict:
     if lock_doc.get('locked_before_first_model_run') is not True:
         raise SystemExit('[LOCK FAIL] locked_before_first_model_run != true')
     for entry in lock_doc.get('inputs_pcaps', []):
-        p = Path(entry['file'])
+        p = _resolve_locked_pcap(lock_dir, entry)
         if not p.is_file():
             raise SystemExit(f'[LOCK FAIL] Missing PCAP: {p}')
         actual = sha256_file(p)
         if actual != entry['sha256']:
             raise SystemExit(f'[LOCK FAIL] PCAP SHA-256 mismatch for {p.name}')
+        entry['file'] = str(p)
     artifacts = lock_doc.get('artifacts', {})
     for name in ('flow_labels.csv', 'packet_labels.u8', 'sample_50_flows_audit.csv'):
         expected = artifacts.get(name)

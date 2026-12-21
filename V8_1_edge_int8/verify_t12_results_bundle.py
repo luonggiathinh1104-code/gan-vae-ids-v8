@@ -1,0 +1,84 @@
+# -*- coding: utf-8 -*-
+"""Deterministic verification script for T12 `results/` bundle."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+EDGE_ROOT = Path(__file__).resolve().parent
+
+EXPECTED_TABLES = [
+    'Table1_datasets.csv',
+    'Table2_main_results.csv',
+    'Table3_baselines_rpi4.csv',
+    'Table4_ablation_5x_rpi4.csv',
+    'Table5_per_attack_latency.csv',
+    'Table6_t7_speedopt.csv',
+    'Table7_t8_at_sensitivity_poisoning.csv',
+    'Table8_t9_window_pareto.csv',
+]
+
+EXPECTED_FIGS = [
+    'Figure1_architecture_3exit_conformal',
+    'Figure2_conformal_ltt_curves',
+    'Figure3_rpi4_throughput_stress',
+    'Figure4_profile_breakdown',
+    'Figure5_at_coldstart_poisoning',
+    'Figure6_window_pareto_f1_latency',
+    'Figure7_t4_blind_8h_fpr_stability',
+]
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for blk in iter(lambda: f.read(4 * 1024 * 1024), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--dir', type=Path, default=EDGE_ROOT / 'results')
+    args = p.parse_args()
+
+    out_dir = args.dir.resolve()
+    manifest_p = out_dir / 'RESULTS_MANIFEST.json'
+    assert manifest_p.is_file(), f'Missing {manifest_p}'
+    manifest = json.loads(manifest_p.read_text(encoding='utf-8'))
+
+    for name in EXPECTED_TABLES:
+        fp = out_dir / 'tables' / name
+        assert fp.is_file() and fp.stat().st_size > 50, f'Missing/empty table {fp}'
+        with fp.open('r', encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.reader(f))
+        assert len(rows) >= 2, f'Table {name} has no data rows'
+        rel = fp.relative_to(out_dir).as_posix()
+        assert manifest['files'][rel]['sha256'] == _sha256(fp), f'SHA mismatch: {rel}'
+
+    # Verify Table 3 J_per_pkt is explicitly NOT_MEASURED (never fabricated)
+    with (out_dir / 'tables' / 'Table3_baselines_rpi4.csv').open('r', encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f):
+            assert r['J_per_pkt'] == 'NOT_MEASURED', f'Unexpected J_per_pkt value: {r["J_per_pkt"]}'
+
+    for base in EXPECTED_FIGS:
+        for ext in ('.png', '.pdf'):
+            fp = out_dir / 'figures' / f'{base}{ext}'
+            assert fp.is_file() and fp.stat().st_size > 2048, f'Missing/empty figure {fp}'
+            rel = fp.relative_to(out_dir).as_posix()
+            assert manifest['files'][rel]['sha256'] == _sha256(fp), f'SHA mismatch: {rel}'
+
+    pm = out_dir / 'ALGORITHM_PSEUDOCODE.md'
+    assert pm.is_file() and pm.stat().st_size > 500
+    assert manifest['files']['ALGORITHM_PSEUDOCODE.md']['sha256'] == _sha256(pm)
+
+    print(
+        f'[VERIFY T12 ALL PASS] dir={out_dir} | tables={len(EXPECTED_TABLES)} | '
+        f'figures={len(EXPECTED_FIGS)}x2 | manifest_files={manifest["file_count"]}',
+        flush=True,
+    )
+
+
+if __name__ == '__main__':
+    main()

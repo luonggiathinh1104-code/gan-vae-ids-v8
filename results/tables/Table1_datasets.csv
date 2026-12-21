@@ -1,0 +1,6 @@
+﻿Dataset,Role,Packets,Attack_Types,Split_Policy
+mqtt_ids2020_260k,"Dev/Eval (author labels, unknown=255 excluded)",260000,4 attack phases + benign,Test-only for V8/T3; dev split for Sup-Ceiling
+gothx_v1,Cross-domain zero-shot (capture proxy),298561,"malformed, flood, malaria + benign",0 packets in training
+mqttset,Cross-domain (capture proxy),285240,"bruteforce, malformed, flood, malaria, slowite + benign",0 packets in V8/T3 training
+edge,Source domain (capture proxy),400000,HTTP/ICMP/TCP-SYN/UDP DDoS + 10 IoT sensors,Benign-only GAN-VAE source
+t4_blind_8h,Blind Independent Testbed (LOCK SHA verified=True),1237447,8 live attacks + 7.67h benign (16 sensors),100% locked before first run (0 edits)

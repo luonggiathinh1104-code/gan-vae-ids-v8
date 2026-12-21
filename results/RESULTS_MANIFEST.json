@@ -1,0 +1,102 @@
+{
+  "generated_at_utc": "2026-12-21T08:38:04.992232+00:00",
+  "generator": "build_t12_results_bundle.py",
+  "rpi4_post_t7_present": true,
+  "t4_blind_8h_lock_sha256_verified": true,
+  "t4_blind_8h_packets": 1237447,
+  "file_count": 23,
+  "files": {
+    "ALGORITHM_PSEUDOCODE.md": {
+      "bytes": 8955,
+      "sha256": "505f0f3e4292aacd167f9aa158e70dfe6d31b5306c2170349000376d247ac03a"
+    },
+    "figures/Figure1_architecture_3exit_conformal.pdf": {
+      "bytes": 85187,
+      "sha256": "b32c8c891cec5a5c6c688accf6e898d0ac01482134d661d1efad8e7da0c0dce3"
+    },
+    "figures/Figure1_architecture_3exit_conformal.png": {
+      "bytes": 594913,
+      "sha256": "d50ce3c9adfe7e5d87d7aaaf8925c267ba4ed905ea9efc0e152eec93b3e089aa"
+    },
+    "figures/Figure2_conformal_ltt_curves.pdf": {
+      "bytes": 22831,
+      "sha256": "a40a351f83d1f58118431ef53f25b24ed9f2e626e63e442cc51a70e280f36bcb"
+    },
+    "figures/Figure2_conformal_ltt_curves.png": {
+      "bytes": 340927,
+      "sha256": "ac575d400e8a352b43e1168640dddf163f44f82af226868df3ac22c987388132"
+    },
+    "figures/Figure3_rpi4_throughput_stress.pdf": {
+      "bytes": 49918,
+      "sha256": "6b18a3aa667cc70f0d1296158b947c74cc8d33d2ec1b01f2ecdc8af238f3d6a0"
+    },
+    "figures/Figure3_rpi4_throughput_stress.png": {
+      "bytes": 335038,
+      "sha256": "e3c04bb152394fd23db55b0807fb7a7fc243411592c0d0890e8e0ae8332ba3f9"
+    },
+    "figures/Figure4_profile_breakdown.pdf": {
+      "bytes": 47366,
+      "sha256": "78d7803dd0294d67f3ed344b660f49fce8faf8627b86bbd6c418ecddc85d20ce"
+    },
+    "figures/Figure4_profile_breakdown.png": {
+      "bytes": 333779,
+      "sha256": "aa81da05d4f03da4eb1a9992d33237d320a4cff031c4ee44c450a083cb69997e"
+    },
+    "figures/Figure5_at_coldstart_poisoning.pdf": {
+      "bytes": 55439,
+      "sha256": "eca5d0143b8c30de991bdcab3f0f698ae8dec66a497a4b13e31add415b19cad5"
+    },
+    "figures/Figure5_at_coldstart_poisoning.png": {
+      "bytes": 407486,
+      "sha256": "1c2c24a4aff93cbe13b3d79d5078d6fe034949d28fc64a23809e464076306981"
+    },
+    "figures/Figure6_window_pareto_f1_latency.pdf": {
+      "bytes": 54891,
+      "sha256": "8536ac2d860fbe7834cdb649c612b89210e3c6fc7a67aaf9b9cedc4ee83f5f4d"
+    },
+    "figures/Figure6_window_pareto_f1_latency.png": {
+      "bytes": 436029,
+      "sha256": "148aae4d7766c5c65e34acc6594eb44e7eb45be909d5c3c43a9e7e7f7c9953ec"
+    },
+    "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
+      "bytes": 39590,
+      "sha256": "e93e87bc7fa73d487dd5c2007344335a233b37623569012414e1302ccba07630"
+    },
+    "figures/Figure7_t4_blind_8h_fpr_stability.png": {
+      "bytes": 224241,
+      "sha256": "bab6e9ff5ea2d5bb145b885a2837447b051d579ec88411d1df2b3bd2897a282b"
+    },
+    "tables/Table1_datasets.csv": {
+      "bytes": 712,
+      "sha256": "f26496525d9c39a6b4843640f77d6563d8b22198495582e610f54ead28400c6f"
+    },
+    "tables/Table2_main_results.csv": {
+      "bytes": 825,
+      "sha256": "3b8e0a47344643008ee998dbe62d3fc87ed47e4df2be2ae4252032bca6e67cda"
+    },
+    "tables/Table3_baselines_rpi4.csv": {
+      "bytes": 2402,
+      "sha256": "115df4bc837eee9495dfec8c2bfd124adb5add036854a74a4c3f91800561aa68"
+    },
+    "tables/Table4_ablation_5x_rpi4.csv": {
+      "bytes": 830,
+      "sha256": "184b0c398051613bb1458694882e1150c0277ec757182137da8aa4370b467545"
+    },
+    "tables/Table5_per_attack_latency.csv": {
+      "bytes": 832,
+      "sha256": "98b331d47200062759d104281dea318107c5b13ac9d00a2ebc52fe45c0826ba2"
+    },
+    "tables/Table6_t7_speedopt.csv": {
+      "bytes": 700,
+      "sha256": "23043c80391e6a8d0911979034eb08ecc39260b5f91acdd0e1c667ce79e91118"
+    },
+    "tables/Table7_t8_at_sensitivity_poisoning.csv": {
+      "bytes": 3708,
+      "sha256": "55e9a6b934d775844645832fdc5754a102163c63904e5fca65ee01ac7af4d37e"
+    },
+    "tables/Table8_t9_window_pareto.csv": {
+      "bytes": 1619,
+      "sha256": "2ef102b4e62ba57d67caa9db3222e844c34256badad70e0479398fd9c0aed94f"
+    }
+  }
+}

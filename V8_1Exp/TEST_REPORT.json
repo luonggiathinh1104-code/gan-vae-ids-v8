@@ -1,0 +1,80 @@
+{
+  "packets_tested": 5593,
+  "operational_alerts": 4195,
+  "classification_metrics": {
+    "tp": 3912,
+    "fp": 283,
+    "fn": 181,
+    "tn": 1217,
+    "precision": 0.932539,
+    "recall": 0.955778,
+    "f1": 0.944015,
+    "fpr": 0.188667
+  },
+  "predictions_exact_match": true,
+  "decoder_forward_rows_total": 1282,
+  "explanations_count": 4195,
+  "num_clusters": 15,
+  "merged_pairs_count": 2,
+  "overflow_packets": 0,
+  "interleaved_timing_3x": {
+    "default_runs_s": [
+      1.2876,
+      1.2945,
+      1.3054
+    ],
+    "exp_runs_s": [
+      1.7472,
+      1.7431,
+      1.8046
+    ],
+    "default_median_s": 1.2945,
+    "default_std_s": 0.009,
+    "exp_median_s": 1.7472,
+    "exp_std_s": 0.0344,
+    "overhead_seconds": 0.4527,
+    "overhead_pct": 34.97
+  },
+  "quantitative_xai": {
+    "attack_family_match_rate": 0.9885,
+    "cluster_purity": 0.6419,
+    "cluster_ari": 0.2402,
+    "cluster_nmi": 0.3091,
+    "family_confusion_by_capture": {
+      "normal": {
+        "Suspected False Positive / Low-Margin Drift": 94,
+        "Packet-Size / Domain-Shift Anomaly": 187,
+        "UDP / ICMP Flood Anomaly": 2
+      },
+      "malformed": {
+        "MQTT Session / Behavior Flood": 887,
+        "MQTT Flood / Oversized Payload": 2,
+        "TCP Scan / Connection Reset Anomaly": 50,
+        "MQTT Auth / Brute-Force Anomaly": 9,
+        "Flow Burst / Timing Anomaly": 14,
+        "UDP / ICMP Flood Anomaly": 2,
+        "Unclassified Anomaly Pattern": 1,
+        "Packet-Size / Domain-Shift Anomaly": 2
+      },
+      "flood": {
+        "MQTT Flood / Oversized Payload": 1496
+      },
+      "malaria": {
+        "MQTT Session / Behavior Flood": 1421,
+        "MQTT Flood / Oversized Payload": 4,
+        "MQTT Auth / Brute-Force Anomaly": 11,
+        "Flow Burst / Timing Anomaly": 11,
+        "UDP / ICMP Flood Anomaly": 2
+      }
+    },
+    "attribution_fidelity": {
+      "samples_evaluated": 500,
+      "mean_base_score": 611.8162,
+      "top3_masked_score_mean": 136.4596,
+      "rand3_masked_score_mean": 609.2673,
+      "top3_score_drop_mean": 475.3566,
+      "random3_score_drop_mean": 2.5489,
+      "fidelity_ratio": 186.49
+    }
+  }
+}

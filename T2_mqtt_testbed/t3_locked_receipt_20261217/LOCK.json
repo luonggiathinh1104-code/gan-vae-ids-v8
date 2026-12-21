@@ -1,0 +1,66 @@
+{
+  "created_at_utc": "2026-12-17T07:58:08.524903+00:00",
+  "locked_before_first_model_run": true,
+  "policy": "Submit LOCK.json SHA-256 digests to advisor/NCS before running any IDS model. Do not modify code/thresholds from this test set.",
+  "total_packets": 1069467,
+  "total_flows": 17128,
+  "attack_packets_by_type": {
+    "connect_flood": 60647,
+    "mqtt_bruteforce": 42085,
+    "mqtt_malformed_fuzz": 62638,
+    "publish_flood": 156860,
+    "slowite_dos": 11207,
+    "subscribe_wildcard": 58795,
+    "tcp_syn_flood": 13034,
+    "udp_flood_portscan": 522912
+  },
+  "flows_by_type": {
+    "benign": 1027,
+    "connect_flood": 6050,
+    "mqtt_bruteforce": 1947,
+    "mqtt_malformed_fuzz": 4323,
+    "publish_flood": 9,
+    "slowite_dos": 1103,
+    "subscribe_wildcard": 2648,
+    "tcp_syn_flood": 8,
+    "udp_flood_portscan": 13
+  },
+  "inputs_pcaps": [
+    {
+      "file": "/home/admin/sdcard/t3_blind/pcaps/benign/benign_20261217_125726.pcap",
+      "name": "benign_20261217_125726.pcap",
+      "role": "benign",
+      "packets": 62490,
+      "attack_packets": 0,
+      "benign_packets": 62490,
+      "bytes": 8012436,
+      "sha256": "eac98b90878ef246a20401087e5282fab96e98e43a386d4b1ee648cfa05fd545"
+    },
+    {
+      "file": "/home/admin/sdcard/t3_blind/pcaps/benign/benign_20261217_135726.pcap",
+      "name": "benign_20261217_135726.pcap",
+      "role": "benign",
+      "packets": 31166,
+      "attack_packets": 0,
+      "benign_packets": 31166,
+      "bytes": 3980715,
+      "sha256": "d095513adeeff10022006502ed3f0e253e7c2c3d87745880299716bb2933fc54"
+    },
+    {
+      "file": "/home/admin/sdcard/t3_blind/pcaps/attack_session.pcap",
+      "name": "attack_session.pcap",
+      "role": "attack_mix",
+      "packets": 975811,
+      "attack_packets": 928178,
+      "benign_packets": 47633,
+      "bytes": 436990908,
+      "sha256": "ceab04f68a8da5f9f9ec8fd39c320c196b7ac35de708676eebe67b9838a2e494"
+    }
+  ],
+  "artifacts": {
+    "attack_log.csv": "7a4846aa20ce782ecc4af307675800c13202f2ef07036d4048b9a4d58dae0f7f",
+    "flow_labels.csv": "7298e5ae87c3f3cb5d49d00ce6177896787bdd4140aa6a6d06297ecc62414c25",
+    "packet_labels.u8": "4d785a8412eaedb880c2564d22985956eb0222165c31a328b529151cf78342c1",
+    "sample_50_flows_audit.csv": "48b711f47d3803286876342e95fb3f64e54211677c72cbcd44dec271ff2f0d14"
+  }
+}

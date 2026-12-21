@@ -1,0 +1,81 @@
+{
+  "source": "Original source UDP envelope retained; separate frozen QUIC byte cap from authorized benign train0/cal2 only.",
+  "rows": [
+    {
+      "capture": 14,
+      "packets": 40000,
+      "seconds": 51,
+      "max_packets": 1129,
+      "max_bytes": 66368,
+      "prefix_sha256": "005cc5b1a9343097c79e8c751c8971034bbd3c154897264d5aaa22c35077310a",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\14.pcap"
+    },
+    {
+      "capture": 15,
+      "packets": 40000,
+      "seconds": 53,
+      "max_packets": 1065,
+      "max_bytes": 62170,
+      "prefix_sha256": "8a2afc3aced14cd772bc888197550b572ce949f261c8412b67ebe445880c9224",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\15.pcap"
+    },
+    {
+      "capture": 17,
+      "packets": 40000,
+      "seconds": 52,
+      "max_packets": 1065,
+      "max_bytes": 61919,
+      "prefix_sha256": "910dbf2f10d07e1ff961a9c0508332e3e6405d359260550dc5f843ed1162a899",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\17.pcap"
+    },
+    {
+      "capture": 18,
+      "packets": 40000,
+      "seconds": 1418,
+      "max_packets": 130,
+      "max_bytes": 10116,
+      "prefix_sha256": "2c4f1033282339ff3add5c929fc9160cb953c5ec0c2ce4fa50930f43eb3e962a",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\18.pcap"
+    },
+    {
+      "capture": 19,
+      "packets": 40000,
+      "seconds": 234,
+      "max_packets": 536,
+      "max_bytes": 31608,
+      "prefix_sha256": "c318042ea610dadbb5abaf12739bca8a37603be6c19fd93182ec1602c0c25024",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\19.pcap"
+    },
+    {
+      "capture": 20,
+      "packets": 40000,
+      "seconds": 51,
+      "max_packets": 1160,
+      "max_bytes": 67487,
+      "prefix_sha256": "ed4aadd349d90c34e72abfe58c394e375d37b827121561ed3096fb14d69d1a77",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\20.pcap"
+    },
+    {
+      "capture": 21,
+      "packets": 40000,
+      "seconds": 2366,
+      "max_packets": 95,
+      "max_bytes": 5640,
+      "prefix_sha256": "5fb1070e385963e1990c4680d221de098c2ebd8f9cf7bbe8c7704461dfa3f94e",
+      "path": "V5_baseline\\v5_clean_data\\pcaps\\21.pcap"
+    }
+  ],
+  "quantile": 0.999,
+  "margin": 2.0,
+  "packet_cap": 2213,
+  "byte_cap": 129803,
+  "source_packets": 280000,
+  "notes": "Aggregate observed UDP rate bounded by conservative source aggregate envelope;1s buckets,0.1s minimum estimation span,30s cooldown. Admission veto only, not a ground-truth or universal DoS classifier.",
+  "original_byte_cap": 129803,
+  "additional_benign_training": true,
+  "roles": [
+    0,
+    2
+  ],
+  "quic_byte_cap": 2471957
+}

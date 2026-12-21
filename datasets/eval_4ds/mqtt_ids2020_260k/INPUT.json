@@ -1,0 +1,131 @@
+{
+  "pcap": "mqtt_ids2020_mixed_260000.pcap",
+  "packets": 260000,
+  "pcap_sha256": "6356f01a61c8600c696d4a031f2b5ed7b01ea83584656a83d1b044c01a9a5817",
+  "labels_sha256": "f24efbf19f159633b4ba620815ff72585d1d92b320603be5dcfb4ec39a4bbd98",
+  "labels": {
+    "0": 142246,
+    "255": 4476,
+    "1": 113278
+  },
+  "phases": [
+    {
+      "phase": "normal_before",
+      "source_packet_start_inclusive": 100000,
+      "source_packet_end_exclusive": 150000,
+      "test_start": 0,
+      "test_end": 50000,
+      "packets": 50000,
+      "labels": {
+        "0": 49388,
+        "255": 612
+      },
+      "original_first_epoch": 1581675588.486579,
+      "original_last_epoch": 1581675899.454223,
+      "test_first_epoch": 1700000000.0,
+      "test_last_epoch": 1700000310.967644,
+      "timestamp_backwards_clamped": 4,
+      "packet_bytes_sha256": "6f66f59e3aaa7bb499f4ff95875840094c2b827f14f84709356a2640f923314c",
+      "source_pcap_sha256_from_prior_audit": "532060e972657333125f5410d557b5a8a25e8908a2a069c9daca28f50bdadc80"
+    },
+    {
+      "phase": "mqtt_bruteforce",
+      "source_packet_start_inclusive": 100000,
+      "source_packet_end_exclusive": 150000,
+      "test_start": 50000,
+      "test_end": 100000,
+      "packets": 50000,
+      "labels": {
+        "1": 49892,
+        "0": 95,
+        "255": 13
+      },
+      "original_first_epoch": 1581687947.321337,
+      "original_last_epoch": 1581687953.578667,
+      "test_first_epoch": 1700000370.967644,
+      "test_last_epoch": 1700000377.224974,
+      "timestamp_backwards_clamped": 0,
+      "packet_bytes_sha256": "6acd8d4436837373f65785d059e34b44efd8b94788f4143cfc52f5ce2eb34be2",
+      "source_pcap_sha256_from_prior_audit": "13e6f1a94a96d51ec8b7a2f8de97d14cba0a8ead08a5074a100d3539ce34469c"
+    },
+    {
+      "phase": "scan_A",
+      "source_packet_start_inclusive": 50000,
+      "source_packet_end_exclusive": 80000,
+      "test_start": 100000,
+      "test_end": 130000,
+      "packets": 30000,
+      "labels": {
+        "1": 12705,
+        "255": 263,
+        "0": 17032
+      },
+      "original_first_epoch": 1581690444.009495,
+      "original_last_epoch": 1581690552.693632,
+      "test_first_epoch": 1700000437.224974,
+      "test_last_epoch": 1700000545.909111,
+      "timestamp_backwards_clamped": 15,
+      "packet_bytes_sha256": "d254816aa3c7c76ff84eaa63c92c98b94d1d58ebd157641fced73945fa273684",
+      "source_pcap_sha256_from_prior_audit": "8aec82deb518b7dd69dc8f85fc06e952200be303c457d052df0ed1f9b1e9d5e5"
+    },
+    {
+      "phase": "scan_sU",
+      "source_packet_start_inclusive": 50000,
+      "source_packet_end_exclusive": 80000,
+      "test_start": 130000,
+      "test_end": 160000,
+      "packets": 30000,
+      "labels": {
+        "0": 24054,
+        "1": 2991,
+        "255": 2955
+      },
+      "original_first_epoch": 1581691283.6096,
+      "original_last_epoch": 1581691436.888104,
+      "test_first_epoch": 1700000605.909111,
+      "test_last_epoch": 1700000759.187615,
+      "timestamp_backwards_clamped": 2,
+      "packet_bytes_sha256": "f38314587bccb7c6346b0152bfd22318cebbb219b41b3570ba14c22a502edbca",
+      "source_pcap_sha256_from_prior_audit": "f03190edd94307331b1d0f05037a8f780d426198bcd329069be5e0db172f0793"
+    },
+    {
+      "phase": "sparta",
+      "source_packet_start_inclusive": 100000,
+      "source_packet_end_exclusive": 150000,
+      "test_start": 160000,
+      "test_end": 210000,
+      "packets": 50000,
+      "labels": {
+        "1": 47690,
+        "255": 33,
+        "0": 2277
+      },
+      "original_first_epoch": 1581698662.117048,
+      "original_last_epoch": 1581698676.602666,
+      "test_first_epoch": 1700000819.187615,
+      "test_last_epoch": 1700000833.673233,
+      "timestamp_backwards_clamped": 20,
+      "packet_bytes_sha256": "f82567074dcfc2ed9aed15cd9ff55b204ee41160460425d7a8444a577e0c3af2",
+      "source_pcap_sha256_from_prior_audit": "148dd2b3b49d0b9cc0de811625ee2fe7e845b0d35c9496e4905d3515ca33269e"
+    },
+    {
+      "phase": "normal_after",
+      "source_packet_start_inclusive": 200000,
+      "source_packet_end_exclusive": 250000,
+      "test_start": 210000,
+      "test_end": 260000,
+      "packets": 50000,
+      "labels": {
+        "0": 49400,
+        "255": 600
+      },
+      "original_first_epoch": 1581676212.731559,
+      "original_last_epoch": 1581676523.610903,
+      "test_first_epoch": 1700000893.673233,
+      "test_last_epoch": 1700001204.552577,
+      "timestamp_backwards_clamped": 4,
+      "packet_bytes_sha256": "8eb3e240f1ac65c9462721bda99d8652a2dded5086610713a9c65e43255c984e",
+      "source_pcap_sha256_from_prior_audit": "532060e972657333125f5410d557b5a8a25e8908a2a069c9daca28f50bdadc80"
+    }
+  ]
+}

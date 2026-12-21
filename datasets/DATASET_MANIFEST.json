@@ -1,0 +1,322 @@
+{
+  "datasets": {
+    "train_benign_edge": [
+      {
+        "file": "edge_distance.pcap",
+        "packets": 5000,
+        "bytes": 373359,
+        "file_sha256": "bb93523e506b1138aa1cb85d4ab99eb978990d43e02971093e935f4b36a7e656",
+        "packet_bytes_sha256": "28cfa53e5a538778015016f449a9148d9ebb3d3fffc4527c7ef7bbe2395175c8",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_flame.pcap",
+        "packets": 5000,
+        "bytes": 371622,
+        "file_sha256": "02fdbaec65909695650ed51ffcc1056a87d275beb41e50532669b9ed24a8fc2c",
+        "packet_bytes_sha256": "336b685856e9813d1327071af827c86f6f883fe73b183139cf713f8e9b8c5d26",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_heart.pcap",
+        "packets": 5000,
+        "bytes": 376324,
+        "file_sha256": "e78b8e9bb866220843cfc222a9b79658c00c647ce7aa3690a68f3e9da677984e",
+        "packet_bytes_sha256": "b66a0ffb71d0afae2881c6a45ccddadd646b466611db114986f48d5e806b25f6",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_ir.pcap",
+        "packets": 5000,
+        "bytes": 370457,
+        "file_sha256": "8e60ecd80e22b0087395b42cb48e0e857af429e40d56bb03ad1ffabe0a0cee19",
+        "packet_bytes_sha256": "8e654b18a0c269ab6d255e084bfab5b4f3ddcafe68c5959e6846d1ecb2507b7b",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_modbus.pcap",
+        "packets": 5000,
+        "bytes": 421305,
+        "file_sha256": "8bb655ee1d066915c02f979a28d49469b41f7ea25f3719937acf7dad502e0301",
+        "packet_bytes_sha256": "799fc23442344b60e593e556d62338b5721e22c1115f05f6b28b6247d7a86763",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_ph.pcap",
+        "packets": 5000,
+        "bytes": 372360,
+        "file_sha256": "7b6b25abb89571c03cdfe41e53ea291014866a3be7b6dbb7e6694e63644d4eab",
+        "packet_bytes_sha256": "493960ee303ccadd4a26fb5c86704654909aec9ec122c9d7f5c0ba471e5978b4",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_soil.pcap",
+        "packets": 5000,
+        "bytes": 373552,
+        "file_sha256": "654dcf3c9ee1f530926d082ce8dfdf31e98f0f2b739d059a9dfbbc8159688591",
+        "packet_bytes_sha256": "673997248e742496989edc34650f438eab71c887cebe8bccd531ec228616825a",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_sound.pcap",
+        "packets": 5000,
+        "bytes": 370430,
+        "file_sha256": "8d1b909fba2cafcb15627100710f3456a1fab2a1f4ef1bd1e13fed5f525e425e",
+        "packet_bytes_sha256": "bca80ecb4aa2ce1eedcbfdd980c88d59b88a91f2677a4fad3c08f96c81bc2ce7",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_temp.pcap",
+        "packets": 5000,
+        "bytes": 386509,
+        "file_sha256": "6c62a68111932edced3e9dd4e570a35dd8187ca2f7941e36334f423d8c17707e",
+        "packet_bytes_sha256": "4d1da5fde37bd5b1a38a81ca8c2196285c8e8d1f73478e9ead1bd2a59f112442",
+        "role": "benign_train_source"
+      },
+      {
+        "file": "edge_water.pcap",
+        "packets": 5000,
+        "bytes": 374547,
+        "file_sha256": "a474de4f97c9bf03863eb11f0c49f0b84d0bfad002c01fd6621a5f4efb5d7343",
+        "packet_bytes_sha256": "b66cc8efbf278b1f9d19b8992b4feaed18f2073a4a322805e918d51d10db8880",
+        "role": "benign_train_source"
+      }
+    ],
+    "dev_unlabeled": [
+      {
+        "file": "ids2020_normal_0_30k.pcap",
+        "packets": 30000,
+        "bytes": 5248711,
+        "file_sha256": "be47f74813e8aabdd69ab46a63b5bc31f4f371886812058b1a720c5527d9001d",
+        "packet_bytes_sha256": "91adaa1053474aadb6eeb5709f28f45c8d87a4f0a87960c29958478dcd1bf943",
+        "role": "benign_cal",
+        "sup_ceiling_label": 0
+      },
+      {
+        "file": "edge_modbus_60k_75k.pcap",
+        "packets": 15000,
+        "bytes": 1345916,
+        "file_sha256": "817144cc0215a0b429ce837e8a74e687c64e6284ea27d4500845cd88384c9e97",
+        "packet_bytes_sha256": "ada2dfbdc848100c757e468fbe12ac257e451e7bae8d93fc75b97442b5b5f62a",
+        "role": "benign_cal",
+        "sup_ceiling_label": 0
+      },
+      {
+        "file": "edge_temp_60k_75k.pcap",
+        "packets": 15000,
+        "bytes": 1158250,
+        "file_sha256": "60695ed913840cb546cc13dbd8213132ac4d43a426a1e932f2cef66bbdd38392",
+        "packet_bytes_sha256": "7d8d3b9534b3ce215d9b1faec002bef01ed4af1c4f265be1efd337b13993f9f0",
+        "role": "benign_cal",
+        "sup_ceiling_label": 0
+      },
+      {
+        "file": "mqttset_benign_120k_140k.pcap",
+        "packets": 20000,
+        "bytes": 1835713,
+        "file_sha256": "6bd8c091a04132816f20e8cd4925f6daa970af09abf4172b1c6c2f12c0a4994c",
+        "packet_bytes_sha256": "af432e1fc95d047d330f059b8658ce187ce37fc818b5d729981eb7aa6cdbcafe",
+        "role": "benign_cal",
+        "sup_ceiling_label": 0
+      },
+      {
+        "file": "mqttset_malaria_60k_80k.pcap",
+        "packets": 20000,
+        "bytes": 7899805,
+        "file_sha256": "29a3f330f8dd926b6532ac8ce8322dd07d6047c1f19a531323b524af68cc3009",
+        "packet_bytes_sha256": "115d0ff9b7f53ffef0ee7501c3f85ad0f4674c2006776ad0cdef7321039cba3a",
+        "role": "unlabeled_stream",
+        "sup_ceiling_label": 1
+      },
+      {
+        "file": "ids2020_bruteforce_0_15k.pcap",
+        "packets": 15000,
+        "bytes": 1452480,
+        "file_sha256": "a64bcd988bfe7f7c8182bc34b86035f0262aa8e1d026312a4871f236e932accc",
+        "packet_bytes_sha256": "8aae1493dc71b26a7f4c94e5cebb7165f3d6e2594f54e40d3ead6b8ff2b4f242",
+        "role": "unlabeled_stream",
+        "sup_ceiling_label": 1
+      },
+      {
+        "file": "edge_syn_60k_70k.pcap",
+        "packets": 10000,
+        "bytes": 1332216,
+        "file_sha256": "b978340b82b62c43d97b680c095ff1bdc4d503c0104224222ef31ac6b96d32b4",
+        "packet_bytes_sha256": "79494e78c17aabd9ad4dd90b400fdeabcdd263cd516461102436a2f69526ae17",
+        "role": "unlabeled_stream",
+        "sup_ceiling_label": 1
+      },
+      {
+        "file": "edge_udp_60k_68k.pcap",
+        "packets": 8000,
+        "bytes": 617694,
+        "file_sha256": "e5afc11cfc2d4f686fabfa298388f19c0b466a512b3b6b149532625ed88d32fc",
+        "packet_bytes_sha256": "ab89eb102dcfcd90553d7b4be178cf3c22a9e9995230f7013bd02c63cb223b6f",
+        "role": "unlabeled_stream",
+        "sup_ceiling_label": 1
+      },
+      {
+        "file": "edge_http_60k_67k.pcap",
+        "packets": 7000,
+        "bytes": 742952,
+        "file_sha256": "861b6b94dc386948dbca6bb273f91450cffc1e9583631df99e9be43e2436a935",
+        "packet_bytes_sha256": "7f02623a437114f4407ca6d8e6d032dd4fdec09e7f1a1d42aa92cad38f094a14",
+        "role": "unlabeled_stream",
+        "sup_ceiling_label": 1
+      }
+    ],
+    "eval_4ds": [
+      {
+        "file": "mqtt_ids2020_260k/mqtt_ids2020_mixed_260000.pcap",
+        "packets": 260000,
+        "bytes": 39707982,
+        "file_sha256": "6356f01a61c8600c696d4a031f2b5ed7b01ea83584656a83d1b044c01a9a5817"
+      },
+      {
+        "file": "mqttset/00_capture_1w.pcap",
+        "packets": 100000,
+        "bytes": 9178475,
+        "file_sha256": "fc535ff876c565dd5918c30ee69643ce0fdfd4d9803e05fcd98cb97def017a27"
+      },
+      {
+        "file": "mqttset/01_bruteforce.pcap",
+        "packets": 14501,
+        "bytes": 1145163,
+        "file_sha256": "73de803b77f8da2561b3ca199b710b4515e96cfc01ac64d2ab6206335782db2e"
+      },
+      {
+        "file": "mqttset/02_malformed.pcap",
+        "packets": 10924,
+        "bytes": 1038590,
+        "file_sha256": "b52c189e261f86ee318c8b6b6ca662e8ddc84a369ec5b8a8b7456768b8779f71"
+      },
+      {
+        "file": "mqttset/03_capture_flood.pcap",
+        "packets": 613,
+        "bytes": 8212656,
+        "file_sha256": "0d1d491b5fb1dca1c14424f48893d1de6b904805d086819d83584863183bc1d1"
+      },
+      {
+        "file": "mqttset/04_capture_malariaDoS.pcap",
+        "packets": 50000,
+        "bytes": 18066924,
+        "file_sha256": "4d45493c527fdf2e6adec030862814f503ef0dcca89a547e49ed80bb06e576af"
+      },
+      {
+        "file": "mqttset/05_slowite.pcap",
+        "packets": 9202,
+        "bytes": 807678,
+        "file_sha256": "65f77b197ae8127daf6b2f13eb3a54afc0da3b02102ddab0d618cc6f0b329558"
+      },
+      {
+        "file": "edge/00_Distance.pcap",
+        "packets": 10000,
+        "bytes": 746549,
+        "file_sha256": "8eed03ce4c2a4377ce08738464d51cefe3f22e48f3ac1b3a687514da9fee2f3c"
+      },
+      {
+        "file": "edge/01_Flame_Sensor.pcap",
+        "packets": 10000,
+        "bytes": 743544,
+        "file_sha256": "bd599968b01ba577ce0c31e1e76c5a59b93c0f7654c53fb3f54bb6e00474129f"
+      },
+      {
+        "file": "edge/02_Heart_Rate.pcap",
+        "packets": 10000,
+        "bytes": 752982,
+        "file_sha256": "8698a9842b1a5f3a2bb1552d8561ee3fdec0a0e5450ee65e401b874d9c36fd2f"
+      },
+      {
+        "file": "edge/03_IR_Receiver.pcap",
+        "packets": 10000,
+        "bytes": 741554,
+        "file_sha256": "fec1a980b05028d938a3f23230d57c89c2388db38ea024931acb35ddf87c67e7"
+      },
+      {
+        "file": "edge/04_Modbus.pcap",
+        "packets": 10000,
+        "bytes": 871156,
+        "file_sha256": "dc91c1433fb6f17bd03d3c88c9509fce816b51cbc212c2e0857b9abb0ff75f93"
+      },
+      {
+        "file": "edge/05_phValue.pcap",
+        "packets": 10000,
+        "bytes": 745041,
+        "file_sha256": "4de0ec0f668fad0f35f0a245e07b460f72710d8d7138d44716b070610089cb2a"
+      },
+      {
+        "file": "edge/06_Soil_Moisture.pcap",
+        "packets": 10000,
+        "bytes": 747766,
+        "file_sha256": "e0b8bc57188037ac962580b3d35025caa000162c495044048f0a742ed11027c5"
+      },
+      {
+        "file": "edge/07_Sound_Sensor.pcap",
+        "packets": 10000,
+        "bytes": 741131,
+        "file_sha256": "3c54aadcd24bab14efa2b8107712e41ddf54cd34a5241f93781c87ce71bd8a10"
+      },
+      {
+        "file": "edge/08_Temperature_and_Humidity.pcap",
+        "packets": 10000,
+        "bytes": 772819,
+        "file_sha256": "eae2706527607833fd69b6f52f7ede97cfce3357843bb9d612e294efb71fd906"
+      },
+      {
+        "file": "edge/09_Water_Level.pcap",
+        "packets": 10000,
+        "bytes": 750199,
+        "file_sha256": "518e2c9cf35f3c8c8ca54061e9126251b77e3e11273e506813b6ebdbb312b17c"
+      },
+      {
+        "file": "edge/10_DDoS HTTP Flood Attacks.pcap",
+        "packets": 50000,
+        "bytes": 5956146,
+        "file_sha256": "c78874dcae0614d7801ffdd5f10486b299e506a6e443af7babfbeb073f12482b"
+      },
+      {
+        "file": "edge/11_DDoS ICMP Flood Attacks.pcap",
+        "packets": 50000,
+        "bytes": 3444206,
+        "file_sha256": "f290a43900fdccf86695983508d1c09226741c4db72a482f9d7834ab5a1bb2f9"
+      },
+      {
+        "file": "edge/12_DDoS TCP SYN Flood Attacks.pcap",
+        "packets": 50000,
+        "bytes": 6977872,
+        "file_sha256": "14e00326a74c8598e1dee934f33703bd951c954f1aee16162e0e0fa9dad0ae0d"
+      },
+      {
+        "file": "edge/13_DDoS UDP Flood Attacks.pcap",
+        "packets": 50000,
+        "bytes": 3866040,
+        "file_sha256": "af326aca6dafb217110524877f97a4001f1294730abfa3ac62ce7dbe17fc0a1e"
+      },
+      {
+        "file": "gothx_v1/00_mqttset_repro_normal.pcap",
+        "packets": 100000,
+        "bytes": 9081631,
+        "file_sha256": "17d5185d3cf5f5bf9a5824ce2914c77142d82a66bc4c68188f68b77a67461095"
+      },
+      {
+        "file": "gothx_v1/01_mqttset_repro_malformed1.pcap",
+        "packets": 1093,
+        "bytes": 121085,
+        "file_sha256": "79d4e42b7b12239e8c7ec992c9ecd8fd6c3f655607c428ca73229d666f42f07c"
+      },
+      {
+        "file": "gothx_v1/02_mqttset_repro_flood1.pcap",
+        "packets": 7287,
+        "bytes": 8516551,
+        "file_sha256": "be5724a3d1724cf5fd2625e0e25f2b4471bfd54653617854c1d7dbb029320d52"
+      },
+      {
+        "file": "gothx_v1/03_mqttset_repro_malaria.pcap",
+        "packets": 90181,
+        "bytes": 67177027,
+        "file_sha256": "6b2c3a264679321866749a9442de424c6ce7290368240dde67043095f705ea12"
+      }
+    ]
+  },
+  "total_pcap_bytes": 216334969
+}

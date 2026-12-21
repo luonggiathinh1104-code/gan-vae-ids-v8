@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "minimum_distinct_sessions": 7,
+  "horizon_seconds": 30.0,
+  "formula": "max(source minimum, largest known benign fast-unclean-session burst + 1)",
+  "calibration_source": "Known synthetic legitimate outage control; not an independent outage validation.",
+  "calibration_sha256": "c265970fa13e5f7575bf51c2943b38da217529d0f96c3fcc0d5a4c34025486fb",
+  "maximum_benign_distinct_sessions": 6,
+  "attacker_or_test_labels_used_for_fit": false,
+  "neural_fit": false,
+  "limitation": "An unseen legitimate outage larger than calibrated support can still trigger. Risk/anomaly is not verified attack intent."
+}

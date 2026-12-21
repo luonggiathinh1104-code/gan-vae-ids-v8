@@ -1,0 +1,6 @@
+{
+  "precision": "int8_ptq_mixed",
+  "rows": 2500,
+  "exact_match": true,
+  "mismatches": 0
+}

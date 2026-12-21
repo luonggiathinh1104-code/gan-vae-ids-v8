@@ -1,0 +1,23 @@
+{
+  "horizon_seconds": 30.0,
+  "fast_close_seconds": 5.088804244995117,
+  "minimum_repeated_sessions": 3,
+  "calibration_source": "Edge benign only, eight existing capture prefixes; no target neural training.",
+  "source_ids": [
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    15
+  ],
+  "source_clean_sessions": 84716,
+  "source_unclean_sessions": 0,
+  "source_largest_unclean_count": 0,
+  "rule": "Fast limit4times source clean-duration q99.5; repeat count above maximum source30s count, minimum3.",
+  "limitations": "Known-source calibration, not independent FPR guarantee. Network failure/reconnects can trigger this hypothesis.",
+  "labels_or_reviewer_at_runtime": false,
+  "target_or_attack_opened": false
+}

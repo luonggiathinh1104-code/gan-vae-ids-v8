@@ -1,0 +1,68 @@
+# GAN-VAE IDS V8.5.2+T3 — Self-Contained Release (Train → Export → Eval → Edge Pi 4)
+
+Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
+
+---
+
+## 1. Cấu trúc thư mục
+
+| Thư mục / Tệp | Nội dung |
+|---|---|
+| `datasets/train_benign_edge/` | 10 lát PCAP benign nguồn Edge (`50,000` gói, 0 nhãn tấn công) để train **Stage-1 GAN-VAE** & **T4 Unsupervised** |
+| `datasets/dev_unlabeled/` | 9 lát PCAP dev/calibration tách rời hoàn toàn (`140,000` gói, 0 gói GothX) cho **T3 Conformal+LTT**, **Export Q8_0** và **T4 Supervised Ceiling** |
+| `datasets/eval_4ds/` | Đầy đủ **4 dataset đánh giá (`1,243,801` gói, `182 MB`)**: `mqtt_ids2020_260k`, `gothx_v1`, `mqttset`, `edge` kèm `INPUT.json` & `PLAN.json` đường dẫn tương đối |
+| `training/train_base_ganvae.py` | Huấn luyện **Stage-1 GAN-VAE** benign-only từ đầu |
+| `checkpoints/source_v8_eefp/` | Teacher artifacts đóng băng (`model.joblib`, `runtime_bundle.joblib`, `eefp_model.joblib`, `dev_eefp_dataset.npz`, ...) phục vụ tái xuất ONNX/Q8_0 |
+| `V8_1_edge_int8/` | Runtime Torch-free ONNX (`fp32`, `int8_ptq_mixed` **Q8_0 W8A32**, `int8_w8a32_qat`), đã tối ưu T7, kèm script T3/T4/T5/T8/T9/T12 & `verify_*.py` |
+| `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |
+| `T2_mqtt_testbed/` | Bộ công cụ thu/gán nhãn/khóa SHA-256 `LOCK.json` trên Raspberry Pi 4 + bằng chứng `t4_blind_8h_eval_rpi4/` & `t3_locked_receipt_20261217/` |
+| `results/` | Gói tái lập T12 (`Table1..Table8` CSV, `Figure1..Figure7` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`) |
+| `reports/` | `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx` (báo cáo đầy đủ T0–T9 & T12) |
+
+---
+
+## 2. Cài đặt & Chạy nhanh ngay sau `git clone`
+
+```bash
+pip install -r requirements.txt
+# Kiểm thử trọn luồng (train base 2 epoch + T7 + pause/resume + inference + XAI + T2 + T12):
+python run_pipeline.py --stage quick
+```
+
+### Các giai đoạn đầy đủ (từ train tới cuối)
+
+```bash
+python run_pipeline.py --stage train-base   # 1. Train GAN-VAE benign-only từ đầu
+python run_pipeline.py --stage export-q8    # 2. Xuất ONNX FP32 & nén trọng số Q8_0 (W8A32)
+python run_pipeline.py --stage train-t3     # 3. Huấn luyện & hiệu chỉnh T3 Conformal+LTT (0 nhãn tấn công)
+python run_pipeline.py --stage train-t4     # 4. Train lại 11 mô hình đối chứng T4
+python run_pipeline.py --stage eval-4ds     # 5. Đánh giá 1,243,801 gói (4 dataset)
+python run_pipeline.py --stage eval-t8      # 6. T8: Độ nhạy AT, đầu độc, khởi động lạnh
+python run_pipeline.py --stage eval-t9      # 7. T9: Pareto cửa sổ - độ trễ - F1
+python run_pipeline.py --stage xai          # 8. V8_1Exp: Kiểm thử parity & XAI định lượng
+python run_pipeline.py --stage t2-verify    # 9. Kiểm thử bộ công cụ Testbed Pi 4
+```
+
+Trên **Raspberry Pi 4** (không cần PyTorch):
+```bash
+pip install -r requirements-rpi4.txt
+python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1   --conformal-eefp --adaptive-behavior --max-packets 512 --max-buffer-seconds 10.0   --pcap datasets/eval_4ds/gothx_v1/00_mqttset_repro_normal.pcap --out outputs/demo_pi4
+```
+
+---
+
+## 3. Tóm tắt kết quả chính (đã kiểm chứng trên PC & Raspberry Pi 4)
+
+| Hạng mục | Kết quả |
+|---|---|
+| **4DS PC (`V8.5.2+T3 Q8_0`, 1000/30s)** | `mqtt_ids2020_260k` F1 `95.628%` / FPR `7.279%`; `gothx_v1` `97.992%` / `1.969%`; `mqttset` `99.964%` / `0.028%`; `edge` `99.778%` / `0.436%` |
+| **Tập mù độc lập `t4_blind_8h` (Pi 4, 1.24M gói)** | `Q8_0`: F1 **`98.367%`**, Recall **`99.967%`**, FPR **`4.254%`** (giờ 2–8: `3.26%–3.63%`); `FP32`: F1 **`99.161%`**, FPR **`2.148%`** |
+| **T7 Tối ưu tốc độ (SHA-256 100% khớp)** | PC 4DS **`1.56×`** (`489.67s → 314.01s`); Pi 4 `t3_blind` **`1,243.5 pkt/s`** (**`1.72×`** mốc `723.8 pkt/s`); Stress 0% drop **`1,372.6 pkt/s`** (**`2.10×`**) |
+| **T9 Cửa sổ `512 / 10s` (Pi 4 `t3_blind`)** | F1 **`99.589%`**, FPR **`6.435%`**, `p50=62.55ms`, `p95=676.89ms`, `p99=2,263.83ms`, `1,047.1 pkt/s` (vượt trội `1000/30s`) |
+
+## 4. Giới hạn trung thực
+
+- **`Q8_0`** là **nén trọng số 8-bit (`W8A32`)**, giải lượng tử hóa về `FP32` khi tính toán (chưa phải `W8A8`).
+- **Công suất (`J/gói`):** `NOT_MEASURED` (chưa có đồng hồ USB/INA219). **`Pi Zero 2W / Pi 3`:** `NOT_TESTED`.
+- **Testbed `t4_blind_8h`:** thu nền `7.67h` liên tục (chưa phải `24h`).
+- **Phân tách dữ liệu:** 4 bộ dữ liệu công khai trong `datasets/eval_4ds/` là tập phát triển/đối chứng; đánh giá mù độc lập thuộc riêng về các bản thu đã khóa `LOCK.json` trong `T2_mqtt_testbed/`.

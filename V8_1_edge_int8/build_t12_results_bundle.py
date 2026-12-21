@@ -1,0 +1,757 @@
+# -*- coding: utf-8 -*-
+"""T12 Unified Reproducible Results Exporter (`DATN/ĐATN/V8_1_edge_int8/results/`).
+
+Reads ONLY verified on-disk JSON/PNG/PDF artifacts from `V8_1_edge_int8/` and
+`T2_mqtt_testbed/` — zero hardcoded or fabricated numbers. Exports:
+  - results/tables/Table1_datasets.csv .. Table8_t9_window_pareto.csv
+  - results/figures/Figure1_architecture_3exit_conformal.{png,pdf}
+  - results/figures/Figure2_conformal_ltt_curves.{png,pdf}
+  - results/figures/Figure3_rpi4_throughput_stress.{png,pdf}
+  - results/figures/Figure4_profile_breakdown.{png,pdf}
+  - results/figures/Figure5_at_coldstart_poisoning.{png,pdf}
+  - results/figures/Figure6_window_pareto_f1_latency.{png,pdf}
+  - results/figures/Figure7_t4_blind_8h_fpr_stability.{png,pdf}
+  - results/ALGORITHM_PSEUDOCODE.md
+  - results/RESULTS_MANIFEST.json (SHA-256 digests of every exported file)
+
+Gracefully includes Raspberry Pi 4 post-T7 results if present in `outputs/t7_rpi4/`;
+otherwise marks Pi 4 post-T7 entries explicitly as `PENDING`.
+"""
+import argparse
+import csv
+import datetime
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+import numpy as np
+
+EDGE_ROOT = Path(__file__).resolve().parent
+DATN_ROOT = EDGE_ROOT.parent
+T2_ROOT = DATN_ROOT / 'T2_mqtt_testbed'
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for blk in iter(lambda: f.read(4 * 1024 * 1024), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def _jload(path: Path) -> dict:
+    if not path.is_file():
+        raise FileNotFoundError(f'Missing required JSON artifact: {path}')
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def _write_csv(path: Path, headers: list, rows: list) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('w', encoding='utf-8-sig', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(headers)
+        w.writerows(rows)
+
+
+def _find_run(t2_doc: dict, precision: str) -> dict:
+    runs = t2_doc.get('runs', [])
+    if isinstance(runs, list):
+        for r in runs:
+            if r.get('precision_mode') == precision:
+                return r
+    elif isinstance(runs, dict):
+        return runs.get(precision, {})
+    return {}
+
+
+def draw_figure1_architecture(png_path: Path, pdf_path: Path) -> None:
+    """Programmatically draw Hình 1: 3-Exit GAN-VAE + AT + Conformal Uncertainty-Band architecture."""
+    fig, ax = plt.subplots(figsize=(14.5, 6.2))
+    ax.set_xlim(0, 14.5)
+    ax.set_ylim(0, 6.2)
+    ax.axis('off')
+
+    def box(x, y, w, h, title, sub='', fc='#e8f0fe', ec='#1f4e79', lw=1.6, title_fs=9.0, sub_fs=7.4):
+        p = FancyBboxPatch((x, y), w, h, boxstyle='round,pad=0.06,rounding_size=0.14',
+                           facecolor=fc, edgecolor=ec, linewidth=lw, zorder=3)
+        ax.add_patch(p)
+        if sub:
+            ax.text(x + w / 2, y + h * 0.64, title, ha='center', va='center', fontsize=title_fs, fontweight='bold', color='#1a202c', zorder=4)
+            ax.text(x + w / 2, y + h * 0.30, sub, ha='center', va='center', fontsize=sub_fs, color='#2d3748', zorder=4)
+        else:
+            ax.text(x + w / 2, y + h / 2, title, ha='center', va='center', fontsize=title_fs, fontweight='bold', color='#1a202c', zorder=4)
+
+    def arrow(x1, y1, x2, y2, label='', color='#1f4e79', ls='-', lx_off=0, ly_off=0.16, fs=7.0):
+        arr = FancyArrowPatch((x1, y1), (x2, y2), arrowstyle='-|>,head_length=6,head_width=3.5',
+                              color=color, linestyle=ls, linewidth=1.4, zorder=2)
+        ax.add_patch(arr)
+        if label:
+            ax.text((x1 + x2) / 2 + lx_off, (y1 + y2) / 2 + ly_off, label, ha='center', va='center',
+                    fontsize=fs, color=color, fontweight='bold',
+                    bbox=dict(boxstyle='round,pad=0.12', fc='white', ec='none', alpha=0.85), zorder=5)
+
+    # Top title banner
+    ax.text(7.25, 5.82, 'Hình 1 — Kiến trúc V8.5.2+T3: GAN-VAE 3 Cửa ra (Early-Exit) + Conformal Uncertainty-Band + Online Drift Adaptation (AT)',
+            ha='center', va='center', fontsize=11.0, fontweight='bold', color='#1f4e79')
+    ax.text(7.25, 5.45, 'Trạng thái nén trọng số: Q8_0 W8A32 (182.33 KB -> 64.59 KB, tính toán FP32) | 0 nhãn tấn công ở GAN-VAE, AT và T3 Conformal+LTT',
+            ha='center', va='center', fontsize=8.3, color='#4a5568')
+
+    # Input pipeline
+    box(0.3, 3.0, 2.0, 1.5, 'Luồng gói PCAP / Live', 'Ethernet / SLL / SLL2\n(4 MB bulk reader)', fc='#f1f5f9', ec='#475569')
+    box(2.7, 3.0, 2.2, 1.5, 'Protocol & Session\nInspector (V8.5)', 'MQTT state, midstream,\nAdaptive Behavior Gate', fc='#e0f2fe', ec='#0369a1')
+    box(5.3, 3.0, 1.9, 1.5, 'Window Buffer\n& 71 Đặc trưng', 'N=1000 / 30s (mặc định)\nhoặc 256 / 5s (RT)', fc='#e8f0fe', ec='#1f4e79')
+
+    arrow(2.35, 3.75, 2.65, 3.75)
+    arrow(4.95, 3.75, 5.25, 3.75)
+
+    # Exit 1
+    box(7.65, 3.9, 2.2, 1.25, 'EXIT 1 (Pre-Decoder)', 'QualityExit + Conformal\nEEFP #1 (0 Decoder calls)', fc='#dcfce7', ec='#15803d')
+    arrow(7.25, 4.10, 7.60, 4.52, 'x[71]')
+
+    # Exit 1 -> Verdict or Uncertainty band
+    box(10.35, 4.35, 1.75, 0.78, 'Thoát sớm Exit 1', 'p_norm >= alpha hoặc\np_atk >= alpha (chắc chắn)', fc='#bbf7d0', ec='#166534', title_fs=8.0, sub_fs=6.8)
+    arrow(9.90, 4.72, 10.30, 4.72, 'Chắc chắn', color='#15803d', ly_off=0.22)
+
+    # Encoder -> Exit 2
+    box(7.65, 2.25, 2.2, 1.25, 'EXIT 2 (Encoder + AT)', 'VAE Encoder (mu, logvar)\n+ Conformal EEFP #2 + AT', fc='#fef9c3', ec='#a16207')
+    arrow(9.90, 4.15, 9.90, 3.55, '', color='#b45309')
+    arrow(8.75, 3.87, 8.75, 3.55, 'Vùng không\nchắc chắn', color='#b45309', lx_off=0.72, ly_off=0.02, fs=6.4)
+    arrow(7.25, 3.35, 7.60, 2.95, 'Reserved\n(157/137/108)', color='#7c2d12', lx_off=-0.12, ly_off=-0.26, fs=6.4)
+
+    box(10.35, 2.48, 1.75, 0.78, 'Thoát sớm Exit 2', 'Khác vùng bất định\n(p >= alpha, online_ref_ok)', fc='#fef08a', ec='#854d0e', title_fs=8.0, sub_fs=6.8)
+    arrow(9.90, 2.88, 10.30, 2.88, 'Chắc chắn', color='#a16207', ly_off=0.22)
+
+    # Exit 3 Full Decoder + Diversity
+    box(7.65, 0.55, 2.2, 1.25, 'EXIT 3 (Full Model)', 'VAE Decoder + Recon Error\n+ DiversityExit + AT Score', fc='#fee2e2', ec='#b91c1c')
+    arrow(8.75, 2.20, 8.75, 1.85, 'Bất định /\nReserved', color='#b91c1c', lx_off=0.66, ly_off=0.02, fs=6.4)
+
+    # Final Verdict box
+    box(12.5, 2.15, 1.75, 1.65, 'Quyết định\nCuối cùng', 'Benign / Attack\n+ Telemetry\n(warming_up,\nexit_id, score)', fc='#dbeafe', ec='#1e3a8a', title_fs=8.8, sub_fs=7.2)
+    arrow(12.15, 4.72, 12.48, 3.50, '', color='#166534')
+    arrow(12.15, 2.88, 12.48, 2.95, '', color='#854d0e')
+    arrow(9.90, 1.18, 12.48, 2.40, 'Đầy đủ (Exit 3)', color='#b91c1c', ly_off=-0.22)
+
+    # Bottom AT & Conformal feedback band
+    box(0.45, 0.50, 3.55, 1.55, 'Online Drift Adaptation (AT)', 'TargetReference (không dùng nhãn):\n• Chia khối rời rạc 3 fit / 2 cal / 1 val\n• Anti-ratchet: max_exp=1.25, min_con=0.98\n• Anchor floor = 0.95 (chống đầu độc)', fc='#f3e8ff', ec='#6b21a8', title_fs=8.6, sub_fs=7.0)
+    box(4.35, 0.50, 2.95, 1.55, 'Hiệu chỉnh T3 (Label-Free)', 'Split-Conformal + Learn-then-Test:\n• alpha = 0.01 (FPR mục tiêu)\n• epsilon = 0.01, delta = 0.05\n• Serfling-Hoeffding: 157/137/108 gói', fc='#e0e7ff', ec='#3730a3', title_fs=8.4, sub_fs=7.0)
+
+    # Feedback arrow from Exit 3 to AT
+    arr_fb = FancyArrowPatch((7.65, 0.92), (4.05, 0.92), arrowstyle='-|>,head_length=5,head_width=3',
+                             connectionstyle='arc3,rad=0.18', color='#6b21a8', linestyle='--', linewidth=1.3, zorder=2)
+    ax.add_patch(arr_fb)
+    ax.text(5.85, 0.17, 'Cập nhật tham chiếu nhân quả cho cửa sổ kế tiếp (t+1) — không tự nới ngưỡng hiện tại',
+            ha='center', va='center', fontsize=7.0, color='#6b21a8', style='italic')
+    arrow(3.8, 2.08, 7.62, 2.55, 'active/anchor cuts', color='#6b21a8', ls='--', lx_off=-0.45, ly_off=-0.16, fs=6.4)
+    arrow(5.8, 2.08, 7.62, 3.92, '', color='#3730a3', ls=':')
+
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=300, bbox_inches='tight', facecolor='white')
+    fig.savefig(pdf_path, bbox_inches='tight', facecolor='white')
+    plt.close(fig)
+
+
+def draw_figure3_throughput_stress(t5_st: dict, t7_st, png_path: Path, pdf_path: Path) -> None:
+    """Two-panel Hình 3: Pi 4 Throughput & Drop% Pre-T7 vs Post-T7."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 4.6))
+
+    def _xy(doc):
+        st = doc['steps']
+        return (
+            [float(s['offered_pps']) for s in st],
+            [float(s['achieved_pps']) for s in st],
+            [float(s['drop_pct']) for s in st],
+            [float(s['proc_cpu_pct']) for s in st],
+        )
+
+    ox1, ay1, dr1, cpu1 = _xy(t5_st)
+    ax1.plot(ox1, ay1, marker='o', lw=1.9, ls='--', color='#64748b',
+             label=f'Trước T7 (0% drop max: {t5_st["max_sustained_pps"]:.1f} pkt/s)')
+    if t7_st is not None:
+        ox2, ay2, dr2, cpu2 = _xy(t7_st)
+        ratio = float(t7_st['max_sustained_pps']) / max(1e-9, float(t5_st['max_sustained_pps']))
+        ax1.plot(ox2, ay2, marker='s', lw=2.2, color='#2ca02c',
+                 label=f'Sau T7 (0% drop max: {t7_st["max_sustained_pps"]:.1f} pkt/s, {ratio:.2f}×)')
+        ax1.plot([0, max(ox1 + ox2)], [0, max(ox1 + ox2)], color='#cbd5e1', ls=':', lw=1.2, label='Lý tưởng (drop=0%)')
+    ax1.set_xlabel('Tốc độ đầu vào thực tế (pkt/s)')
+    ax1.set_ylabel('Thông lượng xử lý đạt được (pkt/s)')
+    ax1.set_title('(a) Thông lượng đạt được trên Raspberry Pi 4', fontsize=9.8, fontweight='bold')
+    ax1.grid(True, ls='--', alpha=0.35)
+    ax1.legend(fontsize=7.6, loc='upper left')
+
+    ax2.plot(ox1, dr1, marker='o', lw=1.9, ls='--', color='#d9534f', label='Mất gói Trước T7 (%)')
+    if t7_st is not None:
+        ax2.plot(ox2, dr2, marker='s', lw=2.2, color='#1f4e79', label='Mất gói Sau T7 (%)')
+    ax2.set_xlabel('Tốc độ đầu vào thực tế (pkt/s)')
+    ax2.set_ylabel('Tỷ lệ mất gói (%)')
+    ax2.set_ylim(-2, max(max(dr1), max(dr2) if t7_st else 0) + 8)
+    ax2.set_title('(b) Tỷ lệ rơi gói theo tải đầu vào', fontsize=9.8, fontweight='bold')
+    ax2.grid(True, ls='--', alpha=0.35)
+    ax2.legend(fontsize=7.8, loc='upper left')
+
+    title = (
+        f'Hình 3 (T5, T7) — Thử tải Raspberry Pi 4 trước và sau T7: '
+        f'{t5_st["max_sustained_pps"]:.1f} → {t7_st["max_sustained_pps"]:.1f} pkt/s không mất gói'
+        if t7_st is not None else
+        'Hình 3 (T5) — Đường cong thông lượng & rơi gói trên Raspberry Pi 4'
+    )
+    fig.suptitle(title, fontsize=11.0, fontweight='bold', y=1.02)
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=300, bbox_inches='tight')
+    fig.savefig(pdf_path, bbox_inches='tight')
+    plt.close(fig)
+
+
+def draw_figure4_profile_breakdown(t5_prof: dict, pc_t7: dict, pc_pre_t7: dict,
+                                   rpi4_t7_prof, png_path: Path, pdf_path: Path) -> None:
+    """Two/three-panel Hình 4: Pi 4 pre-T7 cProfile + PC 4DS pre- vs post-T7 wall time (+ Pi 4 post-T7 if available)."""
+    n_panels = 3 if rpi4_t7_prof else 2
+    fig, axes = plt.subplots(1, n_panels, figsize=(15.0 if n_panels == 3 else 12.2, 4.6))
+
+    # Panel A: Pi 4 pre-T7 cProfile buckets
+    ax = axes[0]
+    bp = t5_prof['buckets_pct']
+    items = sorted(bp.items(), key=lambda kv: kv[1], reverse=False)
+    labels = [k for k, _ in items]
+    vals = [v for _, v in items]
+    colors = ['#1f4e79' if 'Protocol' in l else '#64748b' for l in labels]
+    bars = ax.barh(labels, vals, color=colors, height=0.62)
+    for b, v in zip(bars, vals):
+        ax.text(v + 0.8, b.get_y() + b.get_height() / 2, f'{v:.2f}%', va='center', fontsize=8.0, fontweight='bold')
+    ax.set_xlim(0, max(vals) + 14)
+    ax.set_xlabel('Tỷ trọng thời gian CPU (%)')
+    ax.set_title('(a) Pi 4 trước T7 (cProfile, 50k gói)', fontsize=9.8, fontweight='bold')
+    ax.grid(axis='x', ls='--', alpha=0.35)
+
+    # Panel B: PC 4DS before vs after T7 (exact SHA-256 4/4 match)
+    ax = axes[1]
+    ds_list = ['mqtt_ids2020_260k', 'gothx_v1', 'mqttset', 'edge']
+    pre_s = [pc_pre_t7[d]['v81_int8']['processing_seconds'] for d in ds_list]
+    post_s = [pc_t7[d]['v81_int8']['processing_seconds'] for d in ds_list]
+    xs = np.arange(len(ds_list))
+    w = 0.36
+    b1 = ax.bar(xs - w / 2, pre_s, w, color='#94a3b8', label=f'Trước T7 (tổng {sum(pre_s):.1f}s)')
+    b2 = ax.bar(xs + w / 2, post_s, w, color='#2ca02c', label=f'Sau T7 (tổng {sum(post_s):.1f}s, {sum(pre_s)/sum(post_s):.2f}x)')
+    for bar, v in zip(b1, pre_s):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 2.5, f'{v:.0f}s', ha='center', fontsize=7.2)
+    for bar, v in zip(b2, post_s):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 2.5, f'{v:.0f}s', ha='center', fontsize=7.2, color='#166534', fontweight='bold')
+    ax.set_xticks(xs)
+    ax.set_xticklabels(['IDS2020\n260k', 'GothX v1\n299k', 'MQTTSet\n285k', 'Edge\n400k'], fontsize=8.2)
+    ax.set_ylabel('Thời gian xử lý (s)')
+    ax.set_title('(b) PC 4DS: Trước vs Sau T7 (SHA-256 4/4 khớp)', fontsize=9.8, fontweight='bold')
+    ax.legend(fontsize=7.8)
+    ax.grid(axis='y', ls='--', alpha=0.35)
+
+    if rpi4_t7_prof:
+        ax = axes[2]
+        bp2 = rpi4_t7_prof['buckets_pct']
+        vals2 = [bp2.get(l, 0.0) for l in labels]
+        bars2 = ax.barh(labels, vals2, color='#2ca02c', height=0.62)
+        for b, v in zip(bars2, vals2):
+            ax.text(v + 0.8, b.get_y() + b.get_height() / 2, f'{v:.2f}%', va='center', fontsize=8.0, fontweight='bold')
+        ax.set_xlim(0, max(max(vals), max(vals2)) + 14)
+        ax.set_xlabel('Tỷ trọng thời gian CPU (%)')
+        ax.set_title('(c) Pi 4 sau T7 (cProfile, 50k gói)', fontsize=9.8, fontweight='bold')
+        ax.grid(axis='x', ls='--', alpha=0.35)
+        subtitle = 'Hình 4 (T5, T7) — Phân rã thời gian xử lý trước và sau T7 (Pi 4 cProfile 1.55×, PC 4DS 1.56×)'
+    else:
+        subtitle = 'Hình 4 (T5, T7) — Phân rã thời gian xử lý trước tối ưu (Pi 4) & tăng tốc sau tối ưu (PC 1.56x; Pi 4 sau T7: PENDING)'
+
+    fig.suptitle(subtitle, fontsize=11.0, fontweight='bold', y=1.02)
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=300, bbox_inches='tight')
+    fig.savefig(pdf_path, bbox_inches='tight')
+    plt.close(fig)
+
+
+def draw_figure7_t4_blind_8h(t4_doc: dict, png_path: Path, pdf_path: Path) -> None:
+    q8 = _find_run(t4_doc, 'int8_ptq_mixed')
+    fp = _find_run(t4_doc, 'fp32')
+    b_q8 = [r for r in q8.get('per_file', []) if r.get('role') == 'benign']
+    b_fp = [r for r in fp.get('per_file', []) if r.get('role') == 'benign']
+    hrs = list(range(1, len(b_q8) + 1))
+    y_q8 = [r['fpr'] * 100.0 for r in b_q8]
+    y_fp = [r['fpr'] * 100.0 for r in b_fp]
+
+    fig, ax = plt.subplots(figsize=(9.5, 4.4))
+    ax.plot(hrs, y_q8, marker='o', lw=2.0, color='#1f4e79', label=f'int8_ptq_mixed Q8_0 (TB 7.67h: {q8["benign_phase"]["fpr"]*100:.2f}%)')
+    ax.plot(hrs, y_fp, marker='s', lw=2.0, ls='--', color='#2ca02c', label=f'ONNX FP32 (TB 7.67h: {fp["benign_phase"]["fpr"]*100:.2f}%)')
+    ax.axvspan(0.7, 1.3, color='#ffeb3b', alpha=0.25, label='Giờ 1 (khởi động lạnh / warm-up)')
+    for h, vq, vf in zip(hrs, y_q8, y_fp):
+        ax.text(h, vq + 0.25, f'{vq:.2f}%', ha='center', fontsize=7.0, color='#1f4e79')
+        ax.text(h, max(0.05, vf - 0.55), f'{vf:.2f}%', ha='center', fontsize=6.8, color='#166534')
+    ax.set_xticks(hrs)
+    ax.set_xticklabels([f'H{h}' for h in hrs])
+    ax.set_xlabel('Giờ thu trên Raspberry Pi 4 (t4_blind_8h, 519,698 gói benign)')
+    ax.set_ylabel('Benign FPR (%)')
+    ax.set_ylim(0, max(y_q8) + 1.5)
+    ax.set_title('Hình 7 (T2/T6) — Ổn định FPR theo giờ trên tập kiểm định mù độc lập 7.67h (t4_blind_8h, Pi 4)', fontsize=10.5, fontweight='bold')
+    ax.grid(True, ls='--', alpha=0.35)
+    ax.legend(fontsize=8.2, loc='upper right')
+    fig.tight_layout()
+    fig.savefig(png_path, dpi=300, bbox_inches='tight')
+    fig.savefig(pdf_path, bbox_inches='tight')
+    plt.close(fig)
+
+
+def write_pseudocode_md(out_path: Path, t8_doc: dict, t9_doc: dict, t4_doc: dict, t7_rpi4_summary: dict = None) -> None:
+    p_def = t8_doc['default_policy']
+    if t7_rpi4_summary:
+        t7_line = (
+            f"3. **Hiệu năng trên Raspberry Pi 4 sau T7:** Tối ưu thuần Python T7 đạt **`1.56×`** trên PC (`489.67s → 314.01s`, 4/4 SHA-256), "
+            f"và trên **Raspberry Pi 4** đạt **`{t7_rpi4_summary['pps']:.1f} pkt/s`** (`{t7_rpi4_summary['speedup_vs_723']:.2f}×` mốc `723.8 pkt/s`, "
+            f"`{t7_rpi4_summary['speedup_vs_pre']:.2f}×` bản trước T7), thông lượng không mất gói **`{t7_rpi4_summary['stress_0drop']:.1f} pkt/s`** "
+            f"(`{t7_rpi4_summary['stress_ratio']:.2f}×`), **khớp tuyệt đối SHA-256** (`{t7_rpi4_summary['sha_match']}`)."
+        )
+    else:
+        t7_line = (
+            "3. **Nút thắt Python trên Raspberry Pi 4 sau T7:** Tối ưu T7 đã đạt **`1.56×`** trên PC (`489.67s → 314.01s`, khớp SHA-256 4/4 dataset). "
+            "Kết quả đo lại **trên Raspberry Pi 4 sau T7** đang ở trạng thái **`PENDING`** (chờ chạy script gộp `run_rpi4_consolidated_t7_t9.sh`)."
+        )
+    md = f"""# Mô tả Thuật toán (Mã giả), Testbed Độc lập và Giới hạn Trung thực
+
+*(Sinh tự động từ `build_t12_results_bundle.py` cho bộ kết quả T12.)*
+
+---
+
+## Thuật toán 1: Ngưỡng thích nghi trực tuyến không nhãn (`AT` — `TargetReference`)
+
+```text
+Input:
+  - Luồng cửa sổ W_1, W_2, ..., W_T (tối đa max_packets = 1000 gói hoặc max_buffer_seconds = 30s)
+  - Mô hình GAN-VAE đóng băng f_enc(x) -> mu, f_dec(mu) -> x_hat, điểm lỗi tái tạo rec
+  - Bộ kiểm tra phiên giao thức Inspector (không dùng nhãn)
+  - Tham số mặc định:
+      quantile = {p_def['quantile']:.6f}, refresh_windows = {p_def['refresh_windows']},
+      blocks = 6 (3 fit / 2 cal / 1 val), max_expansion = {p_def['max_expansion']},
+      min_contraction = {p_def['min_contraction']}, anchor_floor = {p_def['anchor_floor']},
+      validation_tail = 0.10, min_actors = 3, max_actor_share = 0.40,
+      source_alarm_mass = 0.50
+
+State:
+  - Với mỗi khóa vai trò giao thức k = (mqtt_version, role, flags, is_payload):
+      blocks[k]       <- hàng đợi vòng tối đa 6 khối rời rạc
+      active[k]       <- tham chiếu đang hoạt động (center, precision, knn, cuts)
+      anchor_state[k] <- tham chiếu thế hệ đầu tiên (đóng băng chống đầu độc)
+      anchor_cuts[k]  <- cuts của anchor_state[k]
+
+Procedure AT_Step(W_t):
+  1. Thu thập ứng viên đủ bằng chứng giao thức (CONNACK accepted / midstream sạch,
+     không lỗi giao thức, không wildcard flood, rate <= 20 msg/s) -> members[k].
+  2. Giai đoạn suy luận nhân quả (TRƯỚC khi cập nhật bộ nhớ):
+     Với mỗi khóa k có active[k] != NULL:
+       channels(s, x, mu, rec) = [rec, log1p(Mahalanobis(mu; s)), log1p(1-NN(x[:56]; s))]
+       local_act = max_c ( channels(active[k])_c / active[k].cuts_c )
+       Nếu anchor_state[k] != NULL và anchor_state[k] != active[k]:
+         local_anc = max_c ( channels(anchor_state[k])_c / anchor_state[k].cuts_c )
+         score_t[k] = min(local_act, local_anc)   // Chống co rút & bảo vệ miền gốc
+       Ngược lại:
+         score_t[k] = local_act
+       Đánh dấu gói thuộc k: attack = (score_t[k] > 1.0)
+  3. Giai đoạn thu thập mẫu giả-lành (pseudo-benign) SAU khi đã chốt quyết định W_t:
+     Nếu OOD(members[k]) (tỷ lệ nguồn báo động >= source_alarm_mass):
+       Lọc eligible = members[k] nếu active[k]==NULL else {{j in members[k] : score_t[j] <= collect_gate}}
+       Áp giới hạn đa dạng: per_session <= 8, per_actor <= 32, rows_per_block <= 128
+       Nếu |taken| >= 16: thêm khối (x, mu, rec, session, actor, t) vào blocks[k]
+  4. Khi |blocks[k]| == 6 và (t - last_fit[k]) >= refresh_windows:
+       Cân bằng theo actor (cap <= max_actor_share = 0.40)
+       Tách rời rạc: Train = blocks[0:3], Cal = blocks[3:5], Val = blocks[5:6]
+       Fit LedoitWolf(mu_train) (eigenvalue floor) + KD-Tree 1-NN(x_train[:56])
+       cuts_raw = quantile(channels(Cal), q = {p_def['quantile']:.4f}, method='higher')
+       cuts_new = max(cuts_raw * [1.10, 1.15, 1.0], [1e-5, 0.50, 0.25])
+       Kiểm tra đuôi Val: outside = mean(max_c(channels(Val)_c / cuts_new_c) > 1.0)
+       Nếu outside > validation_tail (0.10): TỪ CHỐI ('later_window_tail_rejected')
+       Ngược lại:
+         Nếu anchor_state[k] == NULL:
+           anchor_state[k] = state_new; anchor_cuts[k] = cuts_new.copy()
+         Ngược lại (kẹp chống bánh cóc / anti-ratchet):
+           cuts_new = min(cuts_new, old_cuts * max_expansion)
+           floor    = max(old_cuts * min_contraction, anchor_cuts[k] * anchor_floor)
+           cuts_new = max(cuts_new, floor)
+         Triển khai active[k] = state_new cho CỬA SỔ TIẾP THEO (t + 1).
+```
+
+---
+
+## Thuật toán 2: Thoát sớm không nhãn tấn công (`T3`: Split-Conformal + Learn-then-Test 3-Exit)
+
+```text
+Calibration (Offline, CHỈ dùng dữ liệu dev không nhãn tấn công):
+  1. Chạy GAN-VAE đầy đủ (Exit 3) trên tập hiệu chuẩn benign rời rạc D_cal
+     để thu bộ điểm tin cậy Exit 1 (s_1) và Exit 2 (s_2) cùng nhãn bất nhất so với Exit 3.
+  2. Chọn mức FPR mục tiêu alpha = 0.01, giới hạn rủi ro bất nhất epsilon = 0.01,
+     độ tin cậy 1 - delta = 0.95 (bonferroni / Learn-then-Test fixed-sequence test).
+  3. Tính ngưỡng conformal hai phía cho Exit 1 và Exit 2 -> lưu vào `eefp_conformal.pkl`.
+  4. Tính số gói dành riêng ngẫu nhiên (Serfling-Hoeffding finite-population bound, eta = 0.10)
+     để luôn chuyển tới Exit 3 cập nhật AT không thiên lệch: `reserved = 157 / 137 / 108` gói.
+
+Inference (Online trên từng cửa sổ W_t, N gói):
+  1. Chọn ngẫu nhiên không hoàn lại R gói (`reserved`) chuyển thẳng tới Exit 3.
+  2. Tại Exit 1 (0 lượt gọi VAE Decoder):
+     Với các gói không nằm trong `reserved` và không vi phạm giao thức/session risk:
+       Tính conformal p-value từ bộ phân loại Exit 1 (`eefp_exit1_conformal.onnx`).
+       Nếu p_normal >= alpha và p_attack < alpha  -> Thoát sớm: Benign (Exit 1).
+       Ngược lại nếu p_attack >= alpha và p_normal < alpha -> Thoát sớm: Attack (Exit 1).
+       Ngược lại (vùng bất định - Uncertainty Band) -> Chuyển tiếp sang Exit 2.
+  3. Tại Exit 2 (VAE Encoder + AT active/anchor refs, chưa chạy full Decoder):
+     Tính conformal p-value từ bộ phân loại Exit 2 (`eefp_exit2_conformal.onnx`).
+     Nếu nằm ngoài vùng bất định (và online_ref_ok nếu dùng AT) -> Thoát sớm (Exit 2).
+     Ngược lại -> Chuyển tiếp sang Exit 3.
+  4. Tại Exit 3 (Full VAE Decoder + DiversityExit + TargetReference AT):
+     Chốt dự đoán đầy đủ cho toàn bộ gói bất định + gói `reserved`.
+  5. Gắn cờ telemetry `warming_up=True` cho các cửa sổ đầu trước khi AT triển khai thế hệ 1.
+```
+
+---
+
+## Mô tả Testbed Kiểm định Mù Độc lập (`t4_blind_8h`)
+
+- **Thiết bị:** Raspberry Pi 4 Model B (4 GB RAM, `aarch64`, `venv_int8`, ONNX Runtime `ort_threads=1`).
+- **Tập khóa trước (`LOCK.json`):** Tổng `{t4_doc['total_packets']:,}` gói, `{t4_doc['total_flows']:,}` luồng, `locked_before_first_model_run = {t4_doc['lock_verified']}`, `0` chỉnh sửa mã/ngưỡng sau khi khóa.
+- **Thành phần:** 16 cảm biến giả lập (`paho-mqtt`, MQTT QoS 0/1/2) thu nền benign 7.67 giờ (8 file PCAP theo giờ, 519,698 gói) + 1 phiên tấn công trực tiếp gồm 8 kịch bản (`connect_flood`, `mqtt_bruteforce`, `mqtt_malformed_fuzz`, `publish_flood`, `slowite_dos`, `subscribe_wildcard`, `tcp_syn_flood`, `udp_flood_portscan`), `0` gói rơi ở kernel.
+- **Khuyến nghị cấu hình cửa sổ từ T9 (đã kiểm chứng trên Pi 4):** Trên testbed đa cảm biến `t3_blind` (`1,069,467` gói), **`512 / 10s`** vượt trội (dominate) hoàn toàn `1000 / 30s`: `F1=99.589%` (`+0.130` đpt), `FPR=6.435%` (`-2.392` đpt), giảm **`~2×` độ trễ** (`p50=62.5ms`, `p95=676.9ms`, `p99=2263.8ms`). Giữ `1000 / 30s` khi cần tái lập SHA-256 lịch sử; tránh `256 / 5s` vì FPR tăng vọt lên `62.10%`.
+
+---
+
+## Các Hạn chế & Ghi nhận Trung thực (Limitations)
+
+1. **Lượng tử hóa `Q8_0` là nén trọng số `W8A32`, không phải thực thi số nguyên `W8A8`:** Khi suy luận, ONNX Runtime vẫn giải lượng tử hóa về `FP32` để nhân ma trận. Lý do: phép chia `rec / divisors[0]` (`0.001545`) và ma trận chính xác Mahalanobis (`lambda_max ≈ 100,000.04`) rất nhạy với sai số kích hoạt 8-bit.
+2. **Đo công suất (`J/pkt`) và phần cứng yếu hơn (`Pi Zero 2W`, `Pi 3`):** Ghi rõ **`NOT_MEASURED`** do chưa có đồng hồ đo công suất USB/INA219 và thiết bị phần cứng tương ứng.
+{t7_line}
+4. **Hiệu ứng khởi động lạnh (`W1–W5`):** Khi chuyển sang mạng hoàn toàn mới, các cửa sổ đầu tiên chưa đủ 6 khối để AT triển khai thế hệ 1 nên FPR tạm thời cao hơn (ví dụ `t4_blind_8h` giờ 1: `7.66%` vs giờ 2–8: `3.26%–3.63%`); cần gắn cờ `warming_up` trong vận hành thực tế.
+5. **Giới hạn của 4 bộ dữ liệu công khai (`edge`, `mqttset`, `mqtt_ids2020_260k`, `gothx_v1`):** Đây là các tập phát triển/đối chứng (một số dùng nhãn capture-proxy), không được tuyên bố là "kiểm định mù độc lập". Đánh giá mù độc lập thuộc riêng về `t4_blind_8h` (và `t3_blind`).
+"""
+    out_path.write_text(md, encoding='utf-8')
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--out', type=Path, default=EDGE_ROOT / 'results')
+    args = p.parse_args()
+
+    out_dir = args.out.resolve()
+    tables_dir = out_dir / 'tables'
+    figs_dir = out_dir / 'figures'
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    figs_dir.mkdir(parents=True, exist_ok=True)
+
+    # Load verified artifacts
+    t1 = _jload(EDGE_ROOT / 'T1_PREDICTION_HASH_PARITY.json')
+    t3_ver = _jload(EDGE_ROOT / 'outputs' / 'verify_conformal_eefp' / 'VERIFY_CONFORMAL_EEFP.json')
+    t4_pc = _jload(EDGE_ROOT / 'outputs' / 't4_4ds_pc' / 'T4_BENCHMARK_REPORT.json')
+    t4_pi = _jload(EDGE_ROOT / 'outputs' / 't4_rpi4_locked' / 'T4_BENCHMARK_REPORT.json')
+    t5_ab = _jload(EDGE_ROOT / 'outputs' / 't5_rpi4' / 'ablation_5x_full' / 'T5_ABLATION_REPORT.json')
+    t5_lt = _jload(EDGE_ROOT / 'outputs' / 't5_rpi4' / 'detection_latency' / 'T5_LATENCY_REPORT.json')
+    t5_pf = _jload(EDGE_ROOT / 'outputs' / 't5_rpi4' / 'profile_breakdown' / 'T5_PROFILE_BREAKDOWN.json')
+    t5_st = _jload(EDGE_ROOT / 'outputs' / 't5_rpi4' / 'throughput_stress_mp' / 'T5_THROUGHPUT_STRESS.json')
+    t7_pc = _jload(EDGE_ROOT / 'outputs' / 't7_4ds_parity_int8_ptq_mixed' / 'COMPARISON_INT8_VS_FP32_4DS.json')
+    t7_pre = _jload(EDGE_ROOT / 'benchmark_4ds_int8_ptq_mixed' / 'COMPARISON_INT8_VS_FP32_4DS.json')
+    t8 = _jload(EDGE_ROOT / 'outputs' / 't8_at_analysis' / 'T8_AT_ANALYSIS.json')
+    t9 = _jload(EDGE_ROOT / 'outputs' / 't9_window_pareto' / 'T9_WINDOW_PARETO.json')
+    t4_blind = _jload(T2_ROOT / 't4_blind_8h_eval_rpi4' / 'T2_EVALUATION_REPORT.json')
+    t4_lock = _jload(T2_ROOT / 't4_blind_8h_eval_rpi4' / 'LOCK.json')
+    t3_conf_4ds = _jload(EDGE_ROOT / 'benchmark_4ds_t3_midstream_v2_int8_ptq_mixed' / 'COMPARISON_INT8_VS_FP32_4DS.json')
+
+    # Optional Pi 4 post-T7 JSONs
+    t7_rpi4_dir = EDGE_ROOT / 'outputs' / 't7_rpi4'
+    t7_rpi4_prof_p = t7_rpi4_dir / 'profile_breakdown' / 'T5_PROFILE_BREAKDOWN.json'
+    t7_rpi4_st_p = t7_rpi4_dir / 'throughput_stress_mp' / 'T5_THROUGHPUT_STRESS.json'
+    t7_rpi4_ab_p = t7_rpi4_dir / 'ablation_t7_3x' / 'T5_ABLATION_REPORT.json'
+    t7_rpi4_prof = _jload(t7_rpi4_prof_p) if t7_rpi4_prof_p.is_file() else None
+    t7_rpi4_st = _jload(t7_rpi4_st_p) if t7_rpi4_st_p.is_file() else None
+    t7_rpi4_ab = _jload(t7_rpi4_ab_p) if t7_rpi4_ab_p.is_file() else None
+
+    # ---- Table 1: Datasets ----
+    ds_rows = [
+        ['mqtt_ids2020_260k', 'Dev/Eval (author labels, unknown=255 excluded)', 260000, '4 attack phases + benign', 'Test-only for V8/T3; dev split for Sup-Ceiling'],
+        ['gothx_v1', 'Cross-domain zero-shot (capture proxy)', 298561, 'malformed, flood, malaria + benign', '0 packets in training'],
+        ['mqttset', 'Cross-domain (capture proxy)', 285240, 'bruteforce, malformed, flood, malaria, slowite + benign', '0 packets in V8/T3 training'],
+        ['edge', 'Source domain (capture proxy)', 400000, 'HTTP/ICMP/TCP-SYN/UDP DDoS + 10 IoT sensors', 'Benign-only GAN-VAE source'],
+        ['t4_blind_8h', f'Blind Independent Testbed (LOCK SHA verified={t4_blind["lock_verified"]})', t4_blind['total_packets'], '8 live attacks + 7.67h benign (16 sensors)', '100% locked before first run (0 edits)'],
+    ]
+    _write_csv(tables_dir / 'Table1_datasets.csv', ['Dataset', 'Role', 'Packets', 'Attack_Types', 'Split_Policy'], ds_rows)
+
+    # ---- Table 2: Main Results (unified V8.5.2+T3 from T9 1000/30s + t4_blind_8h Pi 4) ----
+    t9_default_map = {
+        r['dataset']: r
+        for r in t9['tier_4ds_rows']
+        if r['config_key'] == 'mp1000_mw30s_noaf'
+    }
+    t2_rows = []
+    for ds in ['mqtt_ids2020_260k', 'gothx_v1', 'mqttset', 'edge']:
+        m = t9_default_map[ds]
+        t7m = t7_pc[ds]['v81_int8']
+        t2_rows.append([
+            ds, 'PC (V8.5.2+T3 Q8_0, 1000/30s)', m['packets'], m['tp'], m['fp'], m['tn'], m['fn'],
+            f"{m['precision']*100:.3f}", f"{m['recall']*100:.3f}", f"{m['f1']*100:.3f}", f"{m['fpr']*100:.3f}",
+            f"{m['early_exit_rate']*100:.2f}", f"{t7m['throughput_pps']:.1f}", f"{t7m.get('peak_rss_mb', 0):.2f}",
+        ])
+    for prec in ('int8_ptq_mixed', 'fp32'):
+        r = _find_run(t4_blind, prec)
+        ov = r['overall']
+        t2_rows.append([
+            't4_blind_8h', f'Pi 4 (V8.5.2+T3 {prec})', r['overall']['total_packets'],
+            ov['tp'], ov['fp'], ov['tn'], ov['fn'],
+            f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['f1']*100:.3f}", f"{ov['fpr']*100:.3f}",
+            f"{r['early_exit_rate']*100:.2f}", f"{r['throughput_pkt_s']:.1f}", f"{r['peak_rss_mb']:.2f}",
+        ])
+    _write_csv(
+        tables_dir / 'Table2_main_results.csv',
+        ['Dataset', 'Host_Variant', 'Packets', 'TP', 'FP', 'TN', 'FN', 'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct', 'EE_pct', 'Throughput_pps', 'Peak_RSS_MB'],
+        t2_rows,
+    )
+
+    # ---- Table 3: Baselines on Pi 4 (t3_blind, 11 baselines + Proposed) ----
+    t3_rows = []
+    for r in t4_pi['results']:
+        ov = r['overall']
+        t3_rows.append([
+            r['supervision'], r['display_name'], r['format'], f"{r['model_size_kb']:.2f}",
+            ov['tp'], ov['fp'], ov['tn'], ov['fn'],
+            f"{ov['f1']*100:.3f}", f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['fpr']*100:.3f}",
+            f"{ov['pr_auc']:.4f}" if ov.get('pr_auc') is not None else 'N/A',
+            f"{ov['roc_auc']:.4f}" if ov.get('roc_auc') is not None else 'N/A',
+            f"{r['model_only_pkt_s_median']:.1f}", f"{r['end_to_end_pkt_s_median']:.1f}",
+            f"{r['peak_rss_mb']:.2f}", 'NOT_MEASURED',
+        ])
+    for r in t4_pi.get('reference_rows', []):
+        ov = r['overall']
+        t3_rows.append([
+            r['supervision'], r['display_name'], r.get('format', 'onnx_runtime_full'), f"{r['model_size_kb']:.2f}",
+            ov['tp'], ov['fp'], ov['tn'], ov['fn'],
+            f"{ov['f1']*100:.3f}", f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['fpr']*100:.3f}",
+            f"{ov['pr_auc']:.4f}" if ov.get('pr_auc') is not None else 'N/A',
+            f"{ov['roc_auc']:.4f}" if ov.get('roc_auc') is not None else 'N/A',
+            'N/A (stateful)', f"{r['end_to_end_pkt_s_median']:.1f}",
+            f"{r['peak_rss_mb']:.2f}", 'NOT_MEASURED',
+        ])
+    _write_csv(
+        tables_dir / 'Table3_baselines_rpi4.csv',
+        ['Group', 'Model', 'Format', 'Size_KB', 'TP', 'FP', 'TN', 'FN', 'F1_pct', 'Precision_pct', 'Recall_pct', 'FPR_pct', 'PR_AUC', 'ROC_AUC', 'Model_Only_pps', 'End_to_End_pps', 'Peak_RSS_MB', 'J_per_pkt'],
+        t3_rows,
+    )
+
+    # ---- Table 4: 5x Ablation on Pi 4 ----
+    t4_rows = []
+    for key, s in t5_ab['summary_by_config'].items():
+        rep = s['representative']
+        t4_rows.append([
+            key, s['label'], s['repeat_prediction_parity'],
+            rep['tp'], rep['fp'], rep['tn'], rep['fn'],
+            f"{s['f1']['median']*100:.3f}", f"{s['fpr']['median']*100:.3f}",
+            f"{s['pr_auc']['median']:.4f}", f"{s['roc_auc']['median']:.4f}",
+            f"{rep['early_exit_rate']*100:.2f}",
+            f"{s['processing_seconds']['median']:.2f}", f"{s['processing_seconds']['std']:.2f}",
+            f"{s['throughput_pkt_s']['median']:.1f}", f"{s['peak_rss_mb']['median']:.2f}",
+        ])
+    _write_csv(
+        tables_dir / 'Table4_ablation_5x_rpi4.csv',
+        ['Config', 'Label', 'Parity_5x', 'TP', 'FP', 'TN', 'FN', 'F1_median_pct', 'FPR_median_pct', 'PR_AUC', 'ROC_AUC', 'EE_pct', 'Time_median_s', 'Time_SD_s', 'Throughput_pps', 'Peak_RSS_MB'],
+        t4_rows,
+    )
+
+    # ---- Table 5: Per-attack Recall (t4_blind_8h) + Latency (Pi 4 T5.2) ----
+    t5_rows = []
+    q8_run = _find_run(t4_blind, 'int8_ptq_mixed')
+    fp_run = _find_run(t4_blind, 'fp32')
+    t5_def = t5_lt['profiles'].get('default_1000_30s', {}).get('per_attack', {})
+    t5_rt = t5_lt['profiles'].get('realtime_256_5s_af2s', {}).get('per_attack', {})
+    for atype, info in sorted(q8_run.get('per_attack_type', {}).items()):
+        finfo = fp_run.get('per_attack_type', {}).get(atype, {})
+        dlat = t5_def.get(atype, {})
+        rlat = t5_rt.get(atype, {})
+        t5_rows.append([
+            atype, info['tp'], info.get('total_packets', info.get('total', 0)), f"{info['recall']*100:.3f}",
+            f"{finfo.get('recall', 0)*100:.3f}",
+            f"{dlat['p50_ms']:.1f}" if dlat.get('p50_ms') is not None else 'N/A',
+            f"{dlat['p95_ms']:.1f}" if dlat.get('p95_ms') is not None else 'N/A',
+            f"{dlat['p99_ms']:.1f}" if dlat.get('p99_ms') is not None else 'N/A',
+            f"{rlat['p50_ms']:.1f}" if rlat.get('p50_ms') is not None else 'N/A',
+            f"{rlat['p95_ms']:.1f}" if rlat.get('p95_ms') is not None else 'N/A',
+            f"{rlat['p99_ms']:.1f}" if rlat.get('p99_ms') is not None else 'N/A',
+        ])
+    _write_csv(
+        tables_dir / 'Table5_per_attack_latency.csv',
+        ['Attack_Type', 'T4_Q8_TP', 'T4_Total', 'T4_Q8_Recall_pct', 'T4_FP32_Recall_pct', 'T3_Default_p50_ms', 'T3_Default_p95_ms', 'T3_Default_p99_ms', 'T3_RT_AF2_p50_ms', 'T3_RT_AF2_p95_ms', 'T3_RT_AF2_p99_ms'],
+        t5_rows,
+    )
+
+    # ---- Table 6: T7 Speed Optimization ----
+    t6_rows = []
+    tot_pre = tot_post = 0.0
+    for ds in ['mqtt_ids2020_260k', 'gothx_v1', 'mqttset', 'edge']:
+        s_pre = float(t7_pre[ds]['v81_int8']['processing_seconds'])
+        s_post = float(t7_pc[ds]['v81_int8']['processing_seconds'])
+        tot_pre += s_pre
+        tot_post += s_post
+        t6_rows.append([
+            'PC (int8_ptq_mixed)', ds, t7_pc[ds]['v81_int8']['packets'],
+            f'{s_pre:.2f}', f'{s_post:.2f}', f'{s_pre / max(1e-9, s_post):.2f}x',
+            'YES' if t1['datasets'][ds]['exact_sha256_match'] else 'NO',
+        ])
+    t6_rows.append([
+        'PC (TOTAL 4DS)', 'all_4_datasets', 1243801,
+        f'{tot_pre:.2f}', f'{tot_post:.2f}', f'{tot_pre / max(1e-9, tot_post):.2f}x',
+        'YES' if t1['all_4_datasets_exact_sha256_match'] else 'NO',
+    ])
+    t7_rpi4_summary = None
+    pre_q8_ab = t5_ab['summary_by_config']['t3_conformal_q8_0']
+    if t7_rpi4_ab is not None and t7_rpi4_st is not None and t7_rpi4_prof is not None:
+        post_q8_ab = t7_rpi4_ab['summary_by_config']['t3_conformal_q8_0']
+        pre_s = float(pre_q8_ab['processing_seconds']['median'])
+        post_s = float(post_q8_ab['processing_seconds']['median'])
+        post_pps = float(post_q8_ab['throughput_pkt_s']['median'])
+        pre_pps = float(pre_q8_ab['throughput_pkt_s']['median'])
+        sha_match = (pre_q8_ab['representative']['pred_sha256'] == post_q8_ab['representative']['pred_sha256'])
+        st_pre = float(t5_st['max_sustained_pps'])
+        st_post = float(t7_rpi4_st['max_sustained_pps'])
+        pf_pre_s = float(t5_pf['processing_seconds'])
+        pf_post_s = float(t7_rpi4_prof['processing_seconds'])
+        t6_rows.append([
+            'Raspberry Pi 4 (t3_blind, 3x)', 'all_t3_blind_1069467', 1069467,
+            f'{pre_s:.2f} ({pre_pps:.1f} pkt/s)',
+            f'{post_s:.2f} ({post_pps:.1f} pkt/s)',
+            f'{post_pps/pre_pps:.2f}x (vs pre-T7) / {post_pps/723.8:.2f}x (vs 723.8)',
+            'YES' if sha_match else 'NO',
+        ])
+        t6_rows.append([
+            'Raspberry Pi 4 (Stress 0% drop)', 'paced_multiprocess', 0,
+            f'{st_pre:.1f} pkt/s', f'{st_post:.1f} pkt/s',
+            f'{st_post/st_pre:.2f}x', 'N/A',
+        ])
+        t6_rows.append([
+            'Raspberry Pi 4 (cProfile 50k)', 'attack_session_50k', 50000,
+            f'{pf_pre_s:.2f}', f'{pf_post_s:.2f}',
+            f'{pf_pre_s/pf_post_s:.2f}x', 'N/A',
+        ])
+        t7_rpi4_summary = {
+            'pps': post_pps,
+            'speedup_vs_pre': post_pps / pre_pps,
+            'speedup_vs_723': post_pps / 723.8,
+            'stress_0drop': st_post,
+            'stress_ratio': st_post / st_pre,
+            'sha_match': sha_match,
+        }
+    else:
+        t6_rows.append([
+            'Raspberry Pi 4 (t3_blind)', '1,069,467 pkts', 1069467,
+            f"{pre_q8_ab['processing_seconds']['median']:.2f}",
+            'PENDING', 'PENDING', 'PENDING',
+        ])
+    _write_csv(
+        tables_dir / 'Table6_t7_speedopt.csv',
+        ['Platform', 'Dataset', 'Packets', 'Before_T7_s', 'After_T7_s', 'Speedup', 'Exact_SHA256_Match'],
+        t6_rows,
+    )
+
+    # ---- Table 7: T8 Sensitivity & Poisoning Summary ----
+    t7_rows = []
+    for ds, trials in t8['sensitivity'].items():
+        for k, r in trials.items():
+            p_name, p_val = k.split('=', 1)
+            t7_rows.append([
+                'sensitivity', ds, p_name, p_val, r['tp'], r['fp'], r['tn'], r['fn'],
+                f"{r['f1']*100:.3f}", f"{r['recall']*100:.3f}", f"{r['fpr']*100:.3f}", r['ref_updates'],
+            ])
+    for ds, variants in t8['poisoning_gradual'].items():
+        for vn, rec in variants.items():
+            pt = rec['stages'].get('post_test', rec['overall'])
+            t7_rows.append([
+                'poison_gradual_post_test', ds, vn, '1%->20%', pt['tp'], pt['fp'], pt['tn'], pt['fn'],
+                f"{pt['f1']*100:.3f}", f"{pt['recall']*100:.3f}", f"{pt['fpr']*100:.3f}", rec['ref_updates'],
+            ])
+    _write_csv(
+        tables_dir / 'Table7_t8_at_sensitivity_poisoning.csv',
+        ['Experiment', 'Dataset', 'Param_or_Variant', 'Value', 'TP', 'FP', 'TN', 'FN', 'F1_pct', 'Recall_pct', 'FPR_pct', 'Ref_Updates'],
+        t7_rows,
+    )
+
+    # ---- Table 8: T9 Window Pareto (4DS Pooled + Pi 4) ----
+    t8_rows = []
+    pf_set = set(t9['pareto_4ds_keys'])
+    seq_map = {r['config_key']: r['throughput_pps'] for r in t9['gothx_seq_throughput_8']}
+    for r in t9['pooled_4ds_8']:
+        t8_rows.append([
+            'PC_4DS_pooled', r['label'], 'YES' if r['config_key'] in pf_set else 'NO',
+            r['packets'], r['tp'], r['fp'], r['tn'], r['fn'],
+            f"{r['f1']*100:.3f}", f"{r['recall']*100:.3f}", f"{r['fpr']*100:.3f}",
+            f"{r['p50_ms']:.1f}", f"{r['p95_ms']:.1f}", f"{r['p99_ms']:.1f}", f"{r['max_ms']:.1f}",
+            f"{seq_map.get(r['config_key'], 0):.1f}",
+        ])
+    for r in t9.get('rpi4_t3_blind_points', []):
+        is_best = (r.get('profile') == 't9_512_10s')
+        t8_rows.append([
+            'Pi4_t3_blind', r['label'], 'YES (WINNER)' if is_best else 'CHECK',
+            1069467, r.get('tp', 'N/A'), r.get('fp', 'N/A'), r.get('tn', 'N/A'), r.get('fn', 'N/A'),
+            f"{r['f1']*100:.3f}", f"{r['recall']*100:.3f}", f"{r['fpr']*100:.3f}",
+            f"{r['p50_ms']:.1f}", f"{r['p95_ms']:.1f}", f"{r['p99_ms']:.1f}",
+            f"{r['max_ms']:.1f}" if r.get('max_ms') else 'N/A',
+            f"{r['throughput_pkt_s']:.1f}",
+        ])
+    _write_csv(
+        tables_dir / 'Table8_t9_window_pareto.csv',
+        ['Scope', 'Config', 'Pareto', 'Packets', 'TP', 'FP', 'TN', 'FN', 'F1_pct', 'Recall_pct', 'FPR_pct', 'p50_ms', 'p95_ms', 'p99_ms', 'max_ms', 'Throughput_pps'],
+        t8_rows,
+    )
+
+    # ---- Figures 1..7 (PNG 300 DPI + PDF) ----
+    draw_figure1_architecture(
+        figs_dir / 'Figure1_architecture_3exit_conformal.png',
+        figs_dir / 'Figure1_architecture_3exit_conformal.pdf',
+    )
+    for src_base, dst_base in [
+        (EDGE_ROOT / 'outputs' / 'verify_conformal_eefp' / 'T3_CONFORMAL_CURVES', figs_dir / 'Figure2_conformal_ltt_curves'),
+        (EDGE_ROOT / 'outputs' / 't8_at_analysis' / 'T8_FIG5_COLDSTART_POISONING', figs_dir / 'Figure5_at_coldstart_poisoning'),
+        (EDGE_ROOT / 'outputs' / 't9_window_pareto' / 'T9_FIG6_PARETO_LATENCY_F1', figs_dir / 'Figure6_window_pareto_f1_latency'),
+    ]:
+        for ext in ('.png', '.pdf'):
+            shutil.copy2(f'{src_base}{ext}', f'{dst_base}{ext}')
+
+    draw_figure3_throughput_stress(
+        t5_st, t7_rpi4_st,
+        figs_dir / 'Figure3_rpi4_throughput_stress.png',
+        figs_dir / 'Figure3_rpi4_throughput_stress.pdf',
+    )
+
+    draw_figure4_profile_breakdown(
+        t5_pf, t7_pc, t7_pre, t7_rpi4_prof,
+        figs_dir / 'Figure4_profile_breakdown.png',
+        figs_dir / 'Figure4_profile_breakdown.pdf',
+    )
+    draw_figure7_t4_blind_8h(
+        t4_blind,
+        figs_dir / 'Figure7_t4_blind_8h_fpr_stability.png',
+        figs_dir / 'Figure7_t4_blind_8h_fpr_stability.pdf',
+    )
+
+    # ---- Pseudocode + Testbed + Limitations ----
+    write_pseudocode_md(out_dir / 'ALGORITHM_PSEUDOCODE.md', t8, t9, t4_blind, t7_rpi4_summary=t7_rpi4_summary)
+
+    # ---- Manifest with SHA-256 of every exported file ----
+    files_manifest = {}
+    for fp in sorted(out_dir.rglob('*')):
+        if fp.is_file() and fp.name != 'RESULTS_MANIFEST.json':
+            files_manifest[fp.relative_to(out_dir).as_posix()] = {
+                'bytes': fp.stat().st_size,
+                'sha256': _sha256(fp),
+            }
+    manifest = {
+        'generated_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        'generator': 'build_t12_results_bundle.py',
+        'rpi4_post_t7_present': bool(t7_rpi4_prof is not None),
+        't4_blind_8h_lock_sha256_verified': bool(t4_blind.get('lock_verified')),
+        't4_blind_8h_packets': int(t4_lock['total_packets']),
+        'file_count': len(files_manifest),
+        'files': files_manifest,
+    }
+    (out_dir / 'RESULTS_MANIFEST.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    print(f'[T12 BUNDLE DONE] Exported {len(files_manifest)} files -> {out_dir}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

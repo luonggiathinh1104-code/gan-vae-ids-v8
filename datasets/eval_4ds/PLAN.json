@@ -1,0 +1,416 @@
+{
+  "model": "R7.4.6 media target v2",
+  "label_mode": "capture_proxy: 0 normal capture, 1 attack scenario capture; NOT packet-level verified malicious truth",
+  "selection": "fixed before inference, no label/score sampling",
+  "independent_final_validation": false,
+  "datasets": {
+    "mqttset": {
+      "files": [
+        {
+          "input_file_index": 0,
+          "capture_label": 0,
+          "phase": "normal_before",
+          "packets": 100000,
+          "first_epoch": 1591954801.290201,
+          "last_epoch": 1591959875.473459,
+          "test_pcap": "mqttset/00_capture_1w.pcap",
+          "test_sha256": "fc535ff876c565dd5918c30ee69643ce0fdfd4d9803e05fcd98cb97def017a27",
+          "packet_bytes_sha256": "9113e576ad7201939590d79c2ff6ef7a7b736588af51a188c7dc9f1f1d337003"
+        },
+        {
+          "input_file_index": 1,
+          "capture_label": 1,
+          "phase": "bruteforce.pcapng",
+          "packets": 14501,
+          "first_epoch": 1592812177.370831,
+          "last_epoch": 1592814414.793105,
+          "test_pcap": "mqttset/01_bruteforce.pcap",
+          "test_sha256": "73de803b77f8da2561b3ca199b710b4515e96cfc01ac64d2ab6206335782db2e",
+          "packet_bytes_sha256": "05509e96ced9f0d5cc2a731e1e2755ad4371e984a115bbb8aa5d7d6253125f35"
+        },
+        {
+          "input_file_index": 2,
+          "capture_label": 1,
+          "phase": "malformed.pcap",
+          "packets": 10924,
+          "first_epoch": 1593619876.359352,
+          "last_epoch": 1593620250.956929,
+          "test_pcap": "mqttset/02_malformed.pcap",
+          "test_sha256": "b52c189e261f86ee318c8b6b6ca662e8ddc84a369ec5b8a8b7456768b8779f71",
+          "packet_bytes_sha256": "718469d3e88db82d921b6df51e65b91a68bf8bb5ca163e3d29c439337b2de214"
+        },
+        {
+          "input_file_index": 3,
+          "capture_label": 1,
+          "phase": "capture_flood.pcap",
+          "packets": 613,
+          "first_epoch": 1591954552.21077,
+          "last_epoch": 1591954759.619093,
+          "test_pcap": "mqttset/03_capture_flood.pcap",
+          "test_sha256": "0d1d491b5fb1dca1c14424f48893d1de6b904805d086819d83584863183bc1d1",
+          "packet_bytes_sha256": "07c9491d5f41cc3792243e1b0f819ac1dc1c87ae2fa49326bf370ab08e51182c"
+        },
+        {
+          "input_file_index": 4,
+          "capture_label": 1,
+          "phase": "capture_malariaDoS.pcap",
+          "packets": 50000,
+          "first_epoch": 1591799819.003272,
+          "last_epoch": 1591799872.714878,
+          "test_pcap": "mqttset/04_capture_malariaDoS.pcap",
+          "test_sha256": "4d45493c527fdf2e6adec030862814f503ef0dcca89a547e49ed80bb06e576af",
+          "packet_bytes_sha256": "03554b496073f43a5d5037a5ad2a978028f90646ac8240732f70a6a9e2940aee"
+        },
+        {
+          "input_file_index": 5,
+          "capture_label": 1,
+          "phase": "slowite.pcap",
+          "packets": 9202,
+          "first_epoch": 1563978993.223513,
+          "last_epoch": 1563978993.920345,
+          "test_pcap": "mqttset/05_slowite.pcap",
+          "test_sha256": "65f77b197ae8127daf6b2f13eb3a54afc0da3b02102ddab0d618cc6f0b329558",
+          "packet_bytes_sha256": "70405a1dd4358079dbb624c0b95ac6f8db7276a791713986c306268c6ad4214b"
+        },
+        {
+          "input_file_index": 6,
+          "capture_label": 0,
+          "phase": "normal_after",
+          "packets": 100000,
+          "first_epoch": 1591954801.290201,
+          "last_epoch": 1591959875.473459,
+          "test_pcap": "mqttset/00_capture_1w.pcap",
+          "test_sha256": "fc535ff876c565dd5918c30ee69643ce0fdfd4d9803e05fcd98cb97def017a27",
+          "packet_bytes_sha256": "9113e576ad7201939590d79c2ff6ef7a7b736588af51a188c7dc9f1f1d337003"
+        }
+      ]
+    },
+    "edge": {
+      "files": [
+        {
+          "input_file_index": 0,
+          "capture_label": 0,
+          "phase": "normal_before:Distance",
+          "packets": 10000,
+          "first_epoch": 1640645901.314757,
+          "last_epoch": 1640645914.68642,
+          "test_pcap": "edge/00_Distance.pcap",
+          "test_sha256": "8eed03ce4c2a4377ce08738464d51cefe3f22e48f3ac1b3a687514da9fee2f3c",
+          "packet_bytes_sha256": "5b0771557555072ad80dfef9dc434c0fc067fd6ff33327a547c85d54b27ede6b"
+        },
+        {
+          "input_file_index": 1,
+          "capture_label": 0,
+          "phase": "normal_before:Flame_Sensor",
+          "packets": 10000,
+          "first_epoch": 1641357724.726256,
+          "last_epoch": 1641357739.748596,
+          "test_pcap": "edge/01_Flame_Sensor.pcap",
+          "test_sha256": "bd599968b01ba577ce0c31e1e76c5a59b93c0f7654c53fb3f54bb6e00474129f",
+          "packet_bytes_sha256": "1dd2477e57cfa760894eba9585be6c7e5c9d8e39f84d8040eabb5ab107f5401b"
+        },
+        {
+          "input_file_index": 2,
+          "capture_label": 0,
+          "phase": "normal_before:Heart_Rate",
+          "packets": 10000,
+          "first_epoch": 1640655579.986982,
+          "last_epoch": 1640655662.827473,
+          "test_pcap": "edge/02_Heart_Rate.pcap",
+          "test_sha256": "8698a9842b1a5f3a2bb1552d8561ee3fdec0a0e5450ee65e401b874d9c36fd2f",
+          "packet_bytes_sha256": "4da7402ac28256ac4bbf33067deeb87d10f107bdb90dee88258c8e483050b46c"
+        },
+        {
+          "input_file_index": 3,
+          "capture_label": 0,
+          "phase": "normal_before:IR_Receiver",
+          "packets": 10000,
+          "first_epoch": 1641340089.473535,
+          "last_epoch": 1641340107.082395,
+          "test_pcap": "edge/03_IR_Receiver.pcap",
+          "test_sha256": "fec1a980b05028d938a3f23230d57c89c2388db38ea024931acb35ddf87c67e7",
+          "packet_bytes_sha256": "429223a3a3d3bc02b55cf573277883184e5f4cce4245f6b4bc91f9d373d050b9"
+        },
+        {
+          "input_file_index": 4,
+          "capture_label": 0,
+          "phase": "normal_before:Modbus",
+          "packets": 10000,
+          "first_epoch": 1639959767.981993,
+          "last_epoch": 1641360179.693559,
+          "test_pcap": "edge/04_Modbus.pcap",
+          "test_sha256": "dc91c1433fb6f17bd03d3c88c9509fce816b51cbc212c2e0857b9abb0ff75f93",
+          "packet_bytes_sha256": "bdb9b65df092cb4b328dbc510fed56e02a730252cc0ea20e2ef2bb11161ec0e8"
+        },
+        {
+          "input_file_index": 5,
+          "capture_label": 0,
+          "phase": "normal_before:phValue",
+          "packets": 10000,
+          "first_epoch": 1640648077.189507,
+          "last_epoch": 1640648136.175571,
+          "test_pcap": "edge/05_phValue.pcap",
+          "test_sha256": "4de0ec0f668fad0f35f0a245e07b460f72710d8d7138d44716b070610089cb2a",
+          "packet_bytes_sha256": "9b9dbaf17de5517cbb03824b107a7069e3c1ffe52dd1ed5c438eb7af868c63be"
+        },
+        {
+          "input_file_index": 6,
+          "capture_label": 0,
+          "phase": "normal_before:Soil_Moisture",
+          "packets": 10000,
+          "first_epoch": 1641368773.592934,
+          "last_epoch": 1641368831.970475,
+          "test_pcap": "edge/06_Soil_Moisture.pcap",
+          "test_sha256": "e0b8bc57188037ac962580b3d35025caa000162c495044048f0a742ed11027c5",
+          "packet_bytes_sha256": "21c6cbe13b4a2393db06bdedb083ae3ba06ee59255bab6ed98638e7069768be7"
+        },
+        {
+          "input_file_index": 7,
+          "capture_label": 0,
+          "phase": "normal_before:Sound_Sensor",
+          "packets": 10000,
+          "first_epoch": 1641353636.369336,
+          "last_epoch": 1641353648.566407,
+          "test_pcap": "edge/07_Sound_Sensor.pcap",
+          "test_sha256": "3c54aadcd24bab14efa2b8107712e41ddf54cd34a5241f93781c87ce71bd8a10",
+          "packet_bytes_sha256": "75f61b25f3d6fefbed0ce0cc7dc5eff283403768aa3d7fb2d2188b85c2f313ec"
+        },
+        {
+          "input_file_index": 8,
+          "capture_label": 0,
+          "phase": "normal_before:Temperature_and_Humidity",
+          "packets": 10000,
+          "first_epoch": 1637491450.081753,
+          "last_epoch": 1637492061.765514,
+          "test_pcap": "edge/08_Temperature_and_Humidity.pcap",
+          "test_sha256": "eae2706527607833fd69b6f52f7ede97cfce3357843bb9d612e294efb71fd906",
+          "packet_bytes_sha256": "cc87524b6d1a9507b7faae9e79366fe3fe7964017bbace3868f0b97a916932be"
+        },
+        {
+          "input_file_index": 9,
+          "capture_label": 0,
+          "phase": "normal_before:Water_Level",
+          "packets": 10000,
+          "first_epoch": 1640663297.156663,
+          "last_epoch": 1640663310.783786,
+          "test_pcap": "edge/09_Water_Level.pcap",
+          "test_sha256": "518e2c9cf35f3c8c8ca54061e9126251b77e3e11273e506813b6ebdbb312b17c",
+          "packet_bytes_sha256": "22c6b49374cfbaff6c4dd99df83c5e41d49c63bab355d1305193dead60b6d0e3"
+        },
+        {
+          "input_file_index": 10,
+          "capture_label": 1,
+          "phase": "DDoS HTTP Flood Attacks",
+          "packets": 50000,
+          "first_epoch": 1637836529.350784,
+          "last_epoch": 1637836585.114693,
+          "test_pcap": "edge/10_DDoS HTTP Flood Attacks.pcap",
+          "test_sha256": "c78874dcae0614d7801ffdd5f10486b299e506a6e443af7babfbeb073f12482b",
+          "packet_bytes_sha256": "f5f5f523d91dfa035718b97ed9a2cc5143c2505823e4cebf09f72a083a98be7b"
+        },
+        {
+          "input_file_index": 11,
+          "capture_label": 1,
+          "phase": "DDoS ICMP Flood Attacks",
+          "packets": 50000,
+          "first_epoch": 1637792269.149462,
+          "last_epoch": 1637792279.357934,
+          "test_pcap": "edge/11_DDoS ICMP Flood Attacks.pcap",
+          "test_sha256": "f290a43900fdccf86695983508d1c09226741c4db72a482f9d7834ab5a1bb2f9",
+          "packet_bytes_sha256": "99b7d71560de039f28b7b37407a519be3faacf565b6577edcdb31dadd92b44c4"
+        },
+        {
+          "input_file_index": 12,
+          "capture_label": 1,
+          "phase": "DDoS TCP SYN Flood Attacks",
+          "packets": 50000,
+          "first_epoch": 1637776957.608273,
+          "last_epoch": 1637776970.402183,
+          "test_pcap": "edge/12_DDoS TCP SYN Flood Attacks.pcap",
+          "test_sha256": "14e00326a74c8598e1dee934f33703bd951c954f1aee16162e0e0fa9dad0ae0d",
+          "packet_bytes_sha256": "659ae1395e29a68ca731e3687f9053ea365cb2a3a8acd836aa76a91394fda394"
+        },
+        {
+          "input_file_index": 13,
+          "capture_label": 1,
+          "phase": "DDoS UDP Flood Attacks",
+          "packets": 50000,
+          "first_epoch": 1637792830.139612,
+          "last_epoch": 1637792836.625484,
+          "test_pcap": "edge/13_DDoS UDP Flood Attacks.pcap",
+          "test_sha256": "af326aca6dafb217110524877f97a4001f1294730abfa3ac62ce7dbe17fc0a1e",
+          "packet_bytes_sha256": "9f002ba2b2aa47577d24f1a8dd5311107f93cb3c84efb2785fa9c47b3c076661"
+        },
+        {
+          "input_file_index": 14,
+          "capture_label": 0,
+          "phase": "normal_after:Distance",
+          "packets": 10000,
+          "first_epoch": 1640645901.314757,
+          "last_epoch": 1640645914.68642,
+          "test_pcap": "edge/00_Distance.pcap",
+          "test_sha256": "8eed03ce4c2a4377ce08738464d51cefe3f22e48f3ac1b3a687514da9fee2f3c",
+          "packet_bytes_sha256": "5b0771557555072ad80dfef9dc434c0fc067fd6ff33327a547c85d54b27ede6b"
+        },
+        {
+          "input_file_index": 15,
+          "capture_label": 0,
+          "phase": "normal_after:Flame_Sensor",
+          "packets": 10000,
+          "first_epoch": 1641357724.726256,
+          "last_epoch": 1641357739.748596,
+          "test_pcap": "edge/01_Flame_Sensor.pcap",
+          "test_sha256": "bd599968b01ba577ce0c31e1e76c5a59b93c0f7654c53fb3f54bb6e00474129f",
+          "packet_bytes_sha256": "1dd2477e57cfa760894eba9585be6c7e5c9d8e39f84d8040eabb5ab107f5401b"
+        },
+        {
+          "input_file_index": 16,
+          "capture_label": 0,
+          "phase": "normal_after:Heart_Rate",
+          "packets": 10000,
+          "first_epoch": 1640655579.986982,
+          "last_epoch": 1640655662.827473,
+          "test_pcap": "edge/02_Heart_Rate.pcap",
+          "test_sha256": "8698a9842b1a5f3a2bb1552d8561ee3fdec0a0e5450ee65e401b874d9c36fd2f",
+          "packet_bytes_sha256": "4da7402ac28256ac4bbf33067deeb87d10f107bdb90dee88258c8e483050b46c"
+        },
+        {
+          "input_file_index": 17,
+          "capture_label": 0,
+          "phase": "normal_after:IR_Receiver",
+          "packets": 10000,
+          "first_epoch": 1641340089.473535,
+          "last_epoch": 1641340107.082395,
+          "test_pcap": "edge/03_IR_Receiver.pcap",
+          "test_sha256": "fec1a980b05028d938a3f23230d57c89c2388db38ea024931acb35ddf87c67e7",
+          "packet_bytes_sha256": "429223a3a3d3bc02b55cf573277883184e5f4cce4245f6b4bc91f9d373d050b9"
+        },
+        {
+          "input_file_index": 18,
+          "capture_label": 0,
+          "phase": "normal_after:Modbus",
+          "packets": 10000,
+          "first_epoch": 1639959767.981993,
+          "last_epoch": 1641360179.693559,
+          "test_pcap": "edge/04_Modbus.pcap",
+          "test_sha256": "dc91c1433fb6f17bd03d3c88c9509fce816b51cbc212c2e0857b9abb0ff75f93",
+          "packet_bytes_sha256": "bdb9b65df092cb4b328dbc510fed56e02a730252cc0ea20e2ef2bb11161ec0e8"
+        },
+        {
+          "input_file_index": 19,
+          "capture_label": 0,
+          "phase": "normal_after:phValue",
+          "packets": 10000,
+          "first_epoch": 1640648077.189507,
+          "last_epoch": 1640648136.175571,
+          "test_pcap": "edge/05_phValue.pcap",
+          "test_sha256": "4de0ec0f668fad0f35f0a245e07b460f72710d8d7138d44716b070610089cb2a",
+          "packet_bytes_sha256": "9b9dbaf17de5517cbb03824b107a7069e3c1ffe52dd1ed5c438eb7af868c63be"
+        },
+        {
+          "input_file_index": 20,
+          "capture_label": 0,
+          "phase": "normal_after:Soil_Moisture",
+          "packets": 10000,
+          "first_epoch": 1641368773.592934,
+          "last_epoch": 1641368831.970475,
+          "test_pcap": "edge/06_Soil_Moisture.pcap",
+          "test_sha256": "e0b8bc57188037ac962580b3d35025caa000162c495044048f0a742ed11027c5",
+          "packet_bytes_sha256": "21c6cbe13b4a2393db06bdedb083ae3ba06ee59255bab6ed98638e7069768be7"
+        },
+        {
+          "input_file_index": 21,
+          "capture_label": 0,
+          "phase": "normal_after:Sound_Sensor",
+          "packets": 10000,
+          "first_epoch": 1641353636.369336,
+          "last_epoch": 1641353648.566407,
+          "test_pcap": "edge/07_Sound_Sensor.pcap",
+          "test_sha256": "3c54aadcd24bab14efa2b8107712e41ddf54cd34a5241f93781c87ce71bd8a10",
+          "packet_bytes_sha256": "75f61b25f3d6fefbed0ce0cc7dc5eff283403768aa3d7fb2d2188b85c2f313ec"
+        },
+        {
+          "input_file_index": 22,
+          "capture_label": 0,
+          "phase": "normal_after:Temperature_and_Humidity",
+          "packets": 10000,
+          "first_epoch": 1637491450.081753,
+          "last_epoch": 1637492061.765514,
+          "test_pcap": "edge/08_Temperature_and_Humidity.pcap",
+          "test_sha256": "eae2706527607833fd69b6f52f7ede97cfce3357843bb9d612e294efb71fd906",
+          "packet_bytes_sha256": "cc87524b6d1a9507b7faae9e79366fe3fe7964017bbace3868f0b97a916932be"
+        },
+        {
+          "input_file_index": 23,
+          "capture_label": 0,
+          "phase": "normal_after:Water_Level",
+          "packets": 10000,
+          "first_epoch": 1640663297.156663,
+          "last_epoch": 1640663310.783786,
+          "test_pcap": "edge/09_Water_Level.pcap",
+          "test_sha256": "518e2c9cf35f3c8c8ca54061e9126251b77e3e11273e506813b6ebdbb312b17c",
+          "packet_bytes_sha256": "22c6b49374cfbaff6c4dd99df83c5e41d49c63bab355d1305193dead60b6d0e3"
+        }
+      ]
+    },
+    "gothx_v1": {
+      "files": [
+        {
+          "input_file_index": 0,
+          "capture_label": 0,
+          "phase": "normal_before",
+          "packets": 100000,
+          "first_epoch": 1701917398.099997,
+          "last_epoch": 1701918679.380767,
+          "test_pcap": "gothx_v1/00_mqttset_repro_normal.pcap",
+          "test_sha256": "17d5185d3cf5f5bf9a5824ce2914c77142d82a66bc4c68188f68b77a67461095",
+          "packet_bytes_sha256": "a6727e0dc4d62ff8423c53e7817a52331eb31ebaec2211fa6dcb2b79e87a4e72"
+        },
+        {
+          "input_file_index": 1,
+          "capture_label": 1,
+          "phase": "mqttset_repro_malformed1.pcapng",
+          "packets": 1093,
+          "first_epoch": 1701926812.883055,
+          "last_epoch": 1701926883.401464,
+          "test_pcap": "gothx_v1/01_mqttset_repro_malformed1.pcap",
+          "test_sha256": "79d4e42b7b12239e8c7ec992c9ecd8fd6c3f655607c428ca73229d666f42f07c",
+          "packet_bytes_sha256": "0c76154dc0e24bbccddc21d22046d704af3d1079d3918e1a24aceddaa48597e1"
+        },
+        {
+          "input_file_index": 2,
+          "capture_label": 1,
+          "phase": "mqttset_repro_flood1.pcapng",
+          "packets": 7287,
+          "first_epoch": 1702250760.069036,
+          "last_epoch": 1702250777.972264,
+          "test_pcap": "gothx_v1/02_mqttset_repro_flood1.pcap",
+          "test_sha256": "be5724a3d1724cf5fd2625e0e25f2b4471bfd54653617854c1d7dbb029320d52",
+          "packet_bytes_sha256": "c176c23c26d8ad26081ba3408551b93f201acac20f1fb040ba52450dc5480dfa"
+        },
+        {
+          "input_file_index": 3,
+          "capture_label": 1,
+          "phase": "mqttset_repro_malaria.pcapng",
+          "packets": 90181,
+          "first_epoch": 1702005405.557732,
+          "last_epoch": 1702006273.740488,
+          "test_pcap": "gothx_v1/03_mqttset_repro_malaria.pcap",
+          "test_sha256": "6b2c3a264679321866749a9442de424c6ce7290368240dde67043095f705ea12",
+          "packet_bytes_sha256": "9ebc87c5616047c199ebe5280fcb2f32da18aef6b74bd7529c52218cbdfb30de"
+        },
+        {
+          "input_file_index": 4,
+          "capture_label": 0,
+          "phase": "normal_after",
+          "packets": 100000,
+          "first_epoch": 1701917398.099997,
+          "last_epoch": 1701918679.380767,
+          "test_pcap": "gothx_v1/00_mqttset_repro_normal.pcap",
+          "test_sha256": "17d5185d3cf5f5bf9a5824ce2914c77142d82a66bc4c68188f68b77a67461095",
+          "packet_bytes_sha256": "a6727e0dc4d62ff8423c53e7817a52331eb31ebaec2211fa6dcb2b79e87a4e72"
+        }
+      ]
+    }
+  }
+}

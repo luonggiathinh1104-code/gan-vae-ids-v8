@@ -1,0 +1,30 @@
+{
+  "precision": "int8_ptq_mixed",
+  "all_4_datasets_exact_sha256_match": true,
+  "datasets": {
+    "mqtt_ids2020_260k": {
+      "bytes": 51165645,
+      "sha256_before_t1": "5867ff07c89783d5cac2a38a1f2bedb2cfbb85c1557d027f477bb12bdf04795d",
+      "sha256_after_t1": "5867ff07c89783d5cac2a38a1f2bedb2cfbb85c1557d027f477bb12bdf04795d",
+      "exact_sha256_match": true
+    },
+    "gothx_v1": {
+      "bytes": 57547946,
+      "sha256_before_t1": "947ee6b6c805c84fc1e52393587e16a09f95783df05613b7c969b253bb641301",
+      "sha256_after_t1": "947ee6b6c805c84fc1e52393587e16a09f95783df05613b7c969b253bb641301",
+      "exact_sha256_match": true
+    },
+    "mqttset": {
+      "bytes": 54638590,
+      "sha256_before_t1": "433703c03ba59cdf75090b4a94092886ec9aa2320b16e747f19628c259c8ae65",
+      "sha256_after_t1": "433703c03ba59cdf75090b4a94092886ec9aa2320b16e747f19628c259c8ae65",
+      "exact_sha256_match": true
+    },
+    "edge": {
+      "bytes": 75716855,
+      "sha256_before_t1": "18bb0a400059c2b7de48dd68108ad3d4cf81fdee458ba882d200083e74a4b6f0",
+      "sha256_after_t1": "18bb0a400059c2b7de48dd68108ad3d4cf81fdee458ba882d200083e74a4b6f0",
+      "exact_sha256_match": true
+    }
+  }
+}

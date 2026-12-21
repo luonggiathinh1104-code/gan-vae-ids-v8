@@ -11,7 +11,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `datasets/train_benign_edge/` | 10 lát PCAP benign nguồn Edge (`50,000` gói, 0 nhãn tấn công) để train **Stage-1 GAN-VAE** & **T4 Unsupervised** |
 | `datasets/dev_unlabeled/` | 9 lát PCAP dev/calibration tách rời hoàn toàn (`140,000` gói, 0 gói GothX) cho **T3 Conformal+LTT**, **Export Q8_0** và **T4 Supervised Ceiling** |
 | `datasets/eval_4ds/` | Đầy đủ **4 dataset đánh giá (`1,243,801` gói, `182 MB`)**: `mqtt_ids2020_260k`, `gothx_v1`, `mqttset`, `edge` kèm `INPUT.json` & `PLAN.json` đường dẫn tương đối |
-| `training/train_base_ganvae.py` | Huấn luyện **Stage-1 GAN-VAE** benign-only từ đầu |
+| `training/train_base_ganvae.py` | Huấn luyện **Stage-1 GAN-VAE** đúng chuẩn `edge-only-frozen-v1` (`VAE(71, 48)` + `Discriminator`, `seed=104`, `beta=0.001`, `adv=0.01`, `100` epoch / `patience=10`, LedoitWolf Mahalanobis + KD-Tree `prototypes`, xuất `model.joblib` tương thích trực tiếp `BenignIDS`; hỗ trợ `--data-dir` trỏ vào bộ full `DNN_EDGE_PCAP` ~1.2 GB) |
 | `checkpoints/source_v8_eefp/` | Teacher artifacts đóng băng (`model.joblib`, `runtime_bundle.joblib`, `eefp_model.joblib`, `dev_eefp_dataset.npz`, ...) phục vụ tái xuất ONNX/Q8_0 |
 | `V8_1_edge_int8/` | Runtime Torch-free ONNX (`fp32`, `int8_ptq_mixed` **Q8_0 W8A32**, `int8_w8a32_qat`), đã tối ưu T7, kèm script T3/T4/T5/T8/T9/T12 & `verify_*.py` |
 | `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |

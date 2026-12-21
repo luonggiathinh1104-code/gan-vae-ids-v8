@@ -94,10 +94,25 @@ def find_attack_type(ts: float, events: list, tol: float) -> str:
     return 'unmatched_attack'
 
 
+def _resolve_locked_pcap(lock_dir: Path, entry: dict) -> Path:
+    raw = Path(entry['file'])
+    if raw.is_file():
+        return raw
+    name = entry.get('name') or raw.name
+    for cand in (
+        lock_dir.parent / 'pcaps' / 'benign' / name,
+        lock_dir.parent / 'pcaps' / name,
+        lock_dir / name,
+    ):
+        if cand.is_file():
+            return cand
+    return raw
+
+
 def resolve_attack_log(lock_dir: Path, lock_doc: dict, explicit: Path) -> Path:
     if explicit is not None:
         return explicit
-    candidates = [lock_dir / 'attack_log.csv']
+    candidates = [lock_dir / 'attack_log.csv', lock_dir.parent / 'pcaps' / 'attack_log.csv']
     for item in lock_doc.get('inputs_pcaps', []):
         if item.get('role') == 'attack_mix':
             candidates.append(Path(item['file']).parent / 'attack_log.csv')
@@ -118,7 +133,7 @@ def verify_lock(lock_dir: Path, attack_log_path: Path) -> dict:
     resolved_log = resolve_attack_log(lock_dir, lock_doc, attack_log_path)
 
     for entry in lock_doc.get('inputs_pcaps', []):
-        p = Path(entry['file'])
+        p = _resolve_locked_pcap(lock_dir, entry)
         if not p.is_file():
             raise SystemExit(f'[LOCK FAIL] Missing locked PCAP: {p}')
         actual = sha256_file(p)
@@ -126,6 +141,7 @@ def verify_lock(lock_dir: Path, attack_log_path: Path) -> dict:
             raise SystemExit(
                 f'[LOCK FAIL] SHA-256 mismatch for PCAP {p.name}: expected {entry["sha256"]}, got {actual}'
             )
+        entry['file'] = str(p)
 
     artifacts = lock_doc.get('artifacts', {})
     for name in ('flow_labels.csv', 'packet_labels.u8', 'sample_50_flows_audit.csv'):

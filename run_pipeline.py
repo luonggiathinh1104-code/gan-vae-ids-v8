@@ -3,6 +3,7 @@
 import argparse
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -21,7 +22,7 @@ def main():
     p.add_argument(
         '--stage',
         default='quick',
-        choices=['quick', 'train-base', 'train-t3', 'export-q8', 'train-t4', 'eval-4ds', 'eval-t8', 'eval-t9', 'xai', 't2-verify', 'all'],
+        choices=['quick', 'train-base', 'train-t3', 'export-q8', 'train-t4', 'eval-4ds', 'eval-t4-blind', 'eval-t8', 'eval-t9', 'xai', 't2-verify', 'all'],
     )
     args = p.parse_args()
     py = sys.executable
@@ -54,6 +55,22 @@ def main():
         _run([py, EDGE / 't4_train_baselines.py', '--out', ROOT / 'outputs' / 't4_baselines_trained'])
     if args.stage in ('eval-4ds', 'all'):
         _run([py, EDGE / 'benchmark_all_4_datasets.py', '--precision', 'int8_ptq_mixed', '--adaptive-behavior', '--conformal-eefp', '--out', ROOT / 'outputs' / 'eval_4ds_t3'])
+    if args.stage in ('eval-t4-blind',):
+        archive = ROOT / 'datasets' / 't4_blind_8h' / 't4_blind_8h_locked_dataset.tar.gz'
+        extract_dir = ROOT / 'outputs' / 't4_blind_8h_data'
+        if not (extract_dir / 'locked' / 'LOCK.json').is_file():
+            extract_dir.mkdir(parents=True, exist_ok=True)
+            print(f'[EXTRACT] {archive} -> {extract_dir}', flush=True)
+            with tarfile.open(archive, 'r:gz') as tf:
+                tf.extractall(extract_dir)
+        _run([
+            py, T2 / 'evaluate_t2_locked.py',
+            '--lock-dir', extract_dir / 'locked',
+            '--edge-root', EDGE,
+            '--precisions', 'int8_ptq_mixed', 'fp32',
+            '--adaptive-behavior', '--continuous-stream', '--conformal-eefp',
+            '--out-dir', ROOT / 'outputs' / 'eval_t4_blind_8h',
+        ])
     if args.stage in ('eval-t8', 'all'):
         _run([py, EDGE / 't8_at_analysis.py', '--workers', '4', '--out', ROOT / 'outputs' / 't8_at_analysis'])
     if args.stage in ('eval-t9', 'all'):

@@ -316,7 +316,16 @@
         "bytes": 67177027,
         "file_sha256": "6b2c3a264679321866749a9442de424c6ce7290368240dde67043095f705ea12"
       }
+    ],
+    "t4_blind_8h": [
+      {
+        "file": "t4_blind_8h_locked_dataset.tar.gz",
+        "packets": 1237447,
+        "bytes": 30033377,
+        "file_sha256": "cd1e594bfae31d1595b2158a891a14ee5f496c616c9f3fc6b69f6060e52822d8",
+        "role": "blind_independent_testbed_locked"
+      }
     ]
   },
-  "total_pcap_bytes": 216334969
+  "total_pcap_bytes": 246368346
 }

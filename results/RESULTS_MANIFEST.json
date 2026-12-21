@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-21T08:38:04.992232+00:00",
+  "generated_at_utc": "2026-12-21T14:18:00.271123+00:00",
   "generator": "build_t12_results_bundle.py",
   "rpi4_post_t7_present": true,
   "t4_blind_8h_lock_sha256_verified": true,
   "t4_blind_8h_packets": 1237447,
-  "file_count": 23,
+  "file_count": 27,
   "files": {
     "ALGORITHM_PSEUDOCODE.md": {
       "bytes": 8955,
@@ -12,7 +12,7 @@
     },
     "figures/Figure1_architecture_3exit_conformal.pdf": {
       "bytes": 85187,
-      "sha256": "b32c8c891cec5a5c6c688accf6e898d0ac01482134d661d1efad8e7da0c0dce3"
+      "sha256": "741293bd4b26a0d8ca30bb33514507163eb102d5ed0f8b57e8a8ecf940f2f5cf"
     },
     "figures/Figure1_architecture_3exit_conformal.png": {
       "bytes": 594913,
@@ -28,7 +28,7 @@
     },
     "figures/Figure3_rpi4_throughput_stress.pdf": {
       "bytes": 49918,
-      "sha256": "6b18a3aa667cc70f0d1296158b947c74cc8d33d2ec1b01f2ecdc8af238f3d6a0"
+      "sha256": "04790023dd45d9877c355485939602624b7e88e9181003da64c7103cdcbba1c9"
     },
     "figures/Figure3_rpi4_throughput_stress.png": {
       "bytes": 335038,
@@ -36,7 +36,7 @@
     },
     "figures/Figure4_profile_breakdown.pdf": {
       "bytes": 47366,
-      "sha256": "78d7803dd0294d67f3ed344b660f49fce8faf8627b86bbd6c418ecddc85d20ce"
+      "sha256": "dc9fe2adb9e72c63d94f975963479bf696740434e6073125c1b5f29cf89bb131"
     },
     "figures/Figure4_profile_breakdown.png": {
       "bytes": 333779,
@@ -60,19 +60,31 @@
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
       "bytes": 39590,
-      "sha256": "e93e87bc7fa73d487dd5c2007344335a233b37623569012414e1302ccba07630"
+      "sha256": "17ad16a07695a5ca32239ee63f807fe857239f191e33844af04f7518fd4b1724"
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.png": {
       "bytes": 224241,
       "sha256": "bab6e9ff5ea2d5bb145b885a2837447b051d579ec88411d1df2b3bd2897a282b"
+    },
+    "figures/Figure8_t10_quant_sensitivity.pdf": {
+      "bytes": 24325,
+      "sha256": "a50a6518b82bb9fd69991ba575a032cbae5f2815cda9e4c59215fc17d836d3c8"
+    },
+    "figures/Figure8_t10_quant_sensitivity.png": {
+      "bytes": 190901,
+      "sha256": "4e8613680aa7a1608594122e70ecc5628599295636c444ceb9193aa4054d62e4"
+    },
+    "tables/Table10_t11_xai_4ds_shap.csv": {
+      "bytes": 613,
+      "sha256": "9bc819fb8cde290392c415bf52a7c70e1ad4cd150e7a2c11b24784b452b7853a"
     },
     "tables/Table1_datasets.csv": {
       "bytes": 712,
       "sha256": "f26496525d9c39a6b4843640f77d6563d8b22198495582e610f54ead28400c6f"
     },
     "tables/Table2_main_results.csv": {
-      "bytes": 825,
-      "sha256": "3b8e0a47344643008ee998dbe62d3fc87ed47e4df2be2ae4252032bca6e67cda"
+      "bytes": 1204,
+      "sha256": "d989e8ed3d499c796e79862a3a1d66670bdf66b162641a81b45a46c4621eb34e"
     },
     "tables/Table3_baselines_rpi4.csv": {
       "bytes": 2402,
@@ -97,6 +109,10 @@
     "tables/Table8_t9_window_pareto.csv": {
       "bytes": 1619,
       "sha256": "2ef102b4e62ba57d67caa9db3222e844c34256badad70e0479398fd9c0aed94f"
+    },
+    "tables/Table9_t10_quant_sensitivity.csv": {
+      "bytes": 1155,
+      "sha256": "7f8944dc3ddb502d1534a9a11603deececcf495c51785967fadecfb28f650597"
     }
   }
 }

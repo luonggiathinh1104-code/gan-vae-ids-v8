@@ -39,6 +39,16 @@ def _feature_bucket(feat_name, scorer, score, behavior_bad=False):
     return 'Unclassified Anomaly Pattern'
 
 
+def _raw_val(raw_row, idx_map, name):
+    idx = idx_map.get(name)
+    if idx is None or idx >= len(raw_row):
+        return 0.0
+    try:
+        return float(raw_row[idx])
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def infer_attack_family(
     top_features,
     dominant_scorer,
@@ -46,9 +56,69 @@ def infer_attack_family(
     protocol_error=False,
     behavior_bad=False,
     scalar_threshold=1.0517,
+    raw_row=None,
+    feature_names=None,
 ):
-    """Weighted-majority heuristic family label from XAI top features & scorer (no attack labels used)."""
+    """Weighted-majority + protocol-header heuristic family label (ZERO attack labels used)."""
     scorer = str(dominant_scorer or '').lower()
+
+    # Check Suspected FP / Low-Margin Drift first only after we check concrete non-MQTT headers below
+    if raw_row is not None:
+        fnames = FEATURES if feature_names is None else feature_names
+        idx_map = {str(n).lower(): i for i, n in enumerate(fnames)}
+        p_icmp = _raw_val(raw_row, idx_map, 'protocol.icmp')
+        p_udp = _raw_val(raw_row, idx_map, 'protocol.udp')
+        p_tcp = _raw_val(raw_row, idx_map, 'protocol.tcp')
+        s_ssh = _raw_val(raw_row, idx_map, 'service.ssh')
+        s_http = _raw_val(raw_row, idx_map, 'service.http')
+        s_mqtt = _raw_val(raw_row, idx_map, 'service.mqtt')
+        m_pres = _raw_val(raw_row, idx_map, 'mqtt.present')
+        m_conn = _raw_val(raw_row, idx_map, 'mqtt.connect')
+        m_cerr = _raw_val(raw_row, idx_map, 'mqtt.connack_error')
+        m_user = _raw_val(raw_row, idx_map, 'mqtt.username_length')
+        m_pass = _raw_val(raw_row, idx_map, 'mqtt.password_length')
+        m_inv = _raw_val(raw_row, idx_map, 'mqtt.invalid_header')
+        m_trf = _raw_val(raw_row, idx_map, 'mqtt.trailing_fragment')
+        f_cerr = _raw_val(raw_row, idx_map, 'flow.connack_error_count')
+        f_inv = _raw_val(raw_row, idx_map, 'flow.invalid_count')
+        f_syn = _raw_val(raw_row, idx_map, 'flow.syn_fraction')
+        f_finrst = _raw_val(raw_row, idx_map, 'flow.finrst_fraction')
+        t_syn = _raw_val(raw_row, idx_map, 'tcp.syn')
+        t_ack = _raw_val(raw_row, idx_map, 'tcp.ack')
+        t_rst = _raw_val(raw_row, idx_map, 'tcp.rst')
+        t_plen = _raw_val(raw_row, idx_map, 'canonical.tcp.payload_len')
+
+        # 1. Pure L3/L4 ICMP or UDP anomaly (never mislabeled as MQTT Flood)
+        if p_icmp > 0.0 or p_udp > 0.0:
+            return 'UDP / ICMP Flood Anomaly'
+
+        # 2. SSH brute-force / scan
+        if s_ssh > 0.0:
+            return 'SSH / TCP Brute-Force & Scan Anomaly'
+
+        # 3. Non-MQTT TCP traffic (HTTP Flood vs TCP SYN / Scan / Reset)
+        if p_tcp > 0.0 and s_mqtt <= 0.0 and m_pres <= 0.0:
+            if (t_syn > 0.0 and t_ack <= 0.0) or t_rst > 0.0:
+                return 'TCP Scan / Connection Reset Anomaly'
+            if s_http > 0.0:
+                # Edge TCP SYN flood uses HTTP port 80 with SYN+payload/RST bursts; distinguish via SYN+RST ratio
+                if (t_syn > 0.0 and t_plen > 0.0) or f_finrst >= 0.25:
+                    return 'TCP Scan / Connection Reset Anomaly'
+                return 'HTTP / Application Flood Anomaly'
+            if t_plen <= 0.0 or f_syn >= 0.30 or f_finrst >= 0.30:
+                return 'TCP Scan / Connection Reset Anomaly'
+
+        f_pub = _raw_val(raw_row, idx_map, 'flow.mqtt_publish_count')
+
+        # 4. MQTT Auth / Brute-force: strictly per-packet failed CONNACK on low-publish flows
+        #    (on high-rate MQTT publish/Malaria DoS floods, CONNACK refusals are broker overload side effects)
+        if (s_mqtt > 0.0 or m_pres > 0.0) and m_cerr > 0.0 and not behavior_bad and f_pub < 10.0:
+            return 'MQTT Auth / Brute-Force Anomaly'
+
+        # 5. MQTT Malformed: untruncated per-packet invalid MQTT header on non-flood flows
+        if (s_mqtt > 0.0 or m_pres > 0.0) and m_inv > 0.0 and m_trf <= 0.0 and not behavior_bad and f_pub < 10.0:
+            return 'MQTT Malformed / Protocol Anomaly'
+
     votes = {}
     for item in (top_features or ()):
         fname = item.get('feature', '')
@@ -177,6 +247,8 @@ class FeatureExplainer:
             protocol_error=protocol_error,
             behavior_bad=behavior_bad,
             scalar_threshold=scalar_threshold,
+            raw_row=raw_row,
+            feature_names=self.feature_names,
         )
         return {
             'attribution_mode': mode,

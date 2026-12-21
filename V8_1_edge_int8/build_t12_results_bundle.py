@@ -456,6 +456,12 @@ def main():
     t4_blind = _jload(T2_ROOT / 't4_blind_8h_eval_rpi4' / 'T2_EVALUATION_REPORT.json')
     t4_lock = _jload(T2_ROOT / 't4_blind_8h_eval_rpi4' / 'LOCK.json')
     t3_conf_4ds = _jload(EDGE_ROOT / 'benchmark_4ds_t3_midstream_v2_int8_ptq_mixed' / 'COMPARISON_INT8_VS_FP32_4DS.json')
+    t6_p = EDGE_ROOT / 'outputs' / 't6_standardized_eval' / 'T6_STANDARDIZED_EVAL.json'
+    t10_p = EDGE_ROOT / 'outputs' / 't10_quant_sensitivity' / 'T10_QUANT_SENSITIVITY.json'
+    t11_p = DATN_ROOT / 'V8_1Exp' / 'outputs' / 't11_xai_eval' / 'T11_XAI_EVAL_4DS_SHAP.json'
+    t6_doc = _jload(t6_p) if t6_p.is_file() else None
+    t10_doc = _jload(t10_p) if t10_p.is_file() else None
+    t11_doc = _jload(t11_p) if t11_p.is_file() else None
 
     # Optional Pi 4 post-T7 JSONs
     t7_rpi4_dir = EDGE_ROOT / 'outputs' / 't7_rpi4'
@@ -476,33 +482,66 @@ def main():
     ]
     _write_csv(tables_dir / 'Table1_datasets.csv', ['Dataset', 'Role', 'Packets', 'Attack_Types', 'Split_Policy'], ds_rows)
 
-    # ---- Table 2: Main Results (unified V8.5.2+T3 from T9 1000/30s + t4_blind_8h Pi 4) ----
+    # ---- Table 2: Main Results (unified V8.5.2+T3 with T6 PR-AUC/ROC-AUC/Flow-level/5x SD + t4_blind_8h Pi 4) ----
     t9_default_map = {
         r['dataset']: r
         for r in t9['tier_4ds_rows']
         if r['config_key'] == 'mp1000_mw30s_noaf'
     }
+    t6_ds = t6_doc['datasets'] if t6_doc else {}
     t2_rows = []
     for ds in ['mqtt_ids2020_260k', 'gothx_v1', 'mqttset', 'edge']:
         m = t9_default_map[ds]
         t7m = t7_pc[ds]['v81_int8']
-        t2_rows.append([
-            ds, 'PC (V8.5.2+T3 Q8_0, 1000/30s)', m['packets'], m['tp'], m['fp'], m['tn'], m['fn'],
-            f"{m['precision']*100:.3f}", f"{m['recall']*100:.3f}", f"{m['f1']*100:.3f}", f"{m['fpr']*100:.3f}",
-            f"{m['early_exit_rate']*100:.2f}", f"{t7m['throughput_pps']:.1f}", f"{t7m.get('peak_rss_mb', 0):.2f}",
-        ])
+        t6r = t6_ds.get(ds)
+        if t6r:
+            p6 = t6r['packet_level']
+            fm = t6r['flow_level']['majority_vote_rule']
+            fa = t6r['flow_level']['any_alert_rule']
+            tp_s = t6r['throughput_pkt_s']
+            t2_rows.append([
+                ds, 'PC (V8.5.2+T3 Q8_0, 1000/30s, 5x)', p6['total'], p6['tp'], p6['fp'], p6['tn'], p6['fn'],
+                f"{p6['precision']*100:.3f}", f"{p6['recall']*100:.3f}", f"{p6['f1']*100:.3f}", f"{p6['fpr']*100:.3f}",
+                f"{p6['pr_auc']:.4f}" if p6.get('pr_auc') is not None else 'N/A',
+                f"{p6['roc_auc']:.4f}" if p6.get('roc_auc') is not None else 'N/A',
+                f"{fm['f1']*100:.3f}", f"{fm['fpr']*100:.3f}",
+                f"{fa['f1']*100:.3f}", f"{fa['fpr']*100:.3f}",
+                f"{t6r['early_exit_rate']*100:.2f}",
+                f"{tp_s['median']:.1f} ± {tp_s['std']:.1f}",
+                f"{t6r['peak_rss_mb']['median']:.2f}",
+            ])
+        else:
+            t2_rows.append([
+                ds, 'PC (V8.5.2+T3 Q8_0, 1000/30s)', m['packets'], m['tp'], m['fp'], m['tn'], m['fn'],
+                f"{m['precision']*100:.3f}", f"{m['recall']*100:.3f}", f"{m['f1']*100:.3f}", f"{m['fpr']*100:.3f}",
+                'N/A', 'N/A', 'N/A', 'N/A', 'N/A', 'N/A',
+                f"{m['early_exit_rate']*100:.2f}", f"{t7m['throughput_pps']:.1f}", f"{t7m.get('peak_rss_mb', 0):.2f}",
+            ])
     for prec in ('int8_ptq_mixed', 'fp32'):
         r = _find_run(t4_blind, prec)
         ov = r['overall']
+        t6r = t6_ds.get(f't4_blind_8h_{prec}')
+        pr_auc = f"{t6r['packet_level']['pr_auc']:.4f}" if t6r and t6r['packet_level'].get('pr_auc') is not None else 'N/A'
+        roc_auc = f"{t6r['packet_level']['roc_auc']:.4f}" if t6r and t6r['packet_level'].get('roc_auc') is not None else 'N/A'
+        ff1_m = f"{t6r['flow_level']['majority_vote_rule']['f1']*100:.3f}" if t6r else 'N/A'
+        ffpr_m = f"{t6r['flow_level']['majority_vote_rule']['fpr']*100:.3f}" if t6r else 'N/A'
+        ff1_a = f"{t6r['flow_level']['any_alert_rule']['f1']*100:.3f}" if t6r else 'N/A'
+        ffpr_a = f"{t6r['flow_level']['any_alert_rule']['fpr']*100:.3f}" if t6r else 'N/A'
         t2_rows.append([
             't4_blind_8h', f'Pi 4 (V8.5.2+T3 {prec})', r['overall']['total_packets'],
             ov['tp'], ov['fp'], ov['tn'], ov['fn'],
             f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['f1']*100:.3f}", f"{ov['fpr']*100:.3f}",
+            pr_auc, roc_auc, ff1_m, ffpr_m, ff1_a, ffpr_a,
             f"{r['early_exit_rate']*100:.2f}", f"{r['throughput_pkt_s']:.1f}", f"{r['peak_rss_mb']:.2f}",
         ])
     _write_csv(
         tables_dir / 'Table2_main_results.csv',
-        ['Dataset', 'Host_Variant', 'Packets', 'TP', 'FP', 'TN', 'FN', 'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct', 'EE_pct', 'Throughput_pps', 'Peak_RSS_MB'],
+        [
+            'Dataset', 'Host_Variant', 'Packets', 'TP', 'FP', 'TN', 'FN',
+            'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct',
+            'PR_AUC', 'ROC_AUC', 'Flow_F1_maj_pct', 'Flow_FPR_maj_pct',
+            'Flow_F1_any_pct', 'Flow_FPR_any_pct', 'EE_pct', 'Throughput_pps', 'Peak_RSS_MB',
+        ],
         t2_rows,
     )
 
@@ -728,6 +767,67 @@ def main():
         figs_dir / 'Figure7_t4_blind_8h_fpr_stability.png',
         figs_dir / 'Figure7_t4_blind_8h_fpr_stability.pdf',
     )
+
+    # ---- Table 9 & Figure 8: T10(b) Quantization Sensitivity (W8A32 vs W8A8) ----
+    if t10_doc is not None:
+        t9q_rows = []
+        for v in t10_doc['variants']:
+            cs = v['channel_sensitivity']
+            g = v['gothx_20k']
+            en = v['per_network']['vae_encoder']
+            dc = v['per_network']['vae_decoder']
+            t9q_rows.append([
+                v['precision'], v['label'], v['quant_mode'], f"{v['total_size_kb']:.2f}",
+                f"{en['lat_256_median_ms']:.4f}", f"{en['lat_256_std_ms']:.4f}",
+                f"{dc['lat_256_median_ms']:.4f}", f"{dc['lat_256_std_ms']:.4f}",
+                f"{cs['max_abs_rec_div0_err']:.6f}", f"{cs['max_abs_maha_div1_err']:.6f}",
+                cs['rec_threshold_flips_on_2560_benign'], cs['maha_threshold_flips_on_2560_benign'],
+                g['tp'], g['fp'], g['tn'], g['fn'],
+                f"{g['f1']*100:.3f}", f"{g['fpr']*100:.3f}",
+                g['delta_fp_vs_fp32'], g['delta_fn_vs_fp32'],
+            ])
+        _write_csv(
+            tables_dir / 'Table9_t10_quant_sensitivity.csv',
+            [
+                'Precision', 'Label', 'Quant_Mode', 'Size_KB',
+                'Enc_ms_med', 'Enc_ms_SD', 'Dec_ms_med', 'Dec_ms_SD',
+                'Max_Abs_Rec_Div0_Err', 'Max_Abs_Maha_Div1_Err',
+                'Rec_Flips_2560', 'Maha_Flips_2560',
+                'GothX_TP', 'GothX_FP', 'GothX_TN', 'GothX_FN',
+                'GothX_F1_pct', 'GothX_FPR_pct', 'Delta_FP', 'Delta_FN',
+            ],
+            t9q_rows,
+        )
+        for ext in ('.png', '.pdf'):
+            src_f = EDGE_ROOT / 'outputs' / 't10_quant_sensitivity' / f'T10_QUANT_SENSITIVITY{ext}'
+            if src_f.is_file():
+                shutil.copy2(src_f, figs_dir / f'Figure8_t10_quant_sensitivity{ext}')
+
+    # ---- Table 10: T11 XAI 4DS Family Accuracy + SHAP 1,000-pkt Comparison ----
+    if t11_doc is not None:
+        t10x_rows = []
+        sh = t11_doc['shap_comparison_1000']
+        tm = t11_doc['interleaved_timing_5x']
+        for ds_name, r in t11_doc['per_dataset'].items():
+            t10x_rows.append([
+                ds_name, r['attack_packets_evaluated'], r['family_match_count'],
+                f"{r['family_accuracy_pct']:.2f}", 'YES' if r['meets_80pct_target'] else 'NO',
+                r['cluster_purity_ref'], r['cluster_ari_ref'], r['cluster_nmi_ref'],
+                sh['samples_evaluated'], f"{sh['top3_feature_overlap_mean']*100:.2f}",
+                f"{sh['spearman_rank_corr_mean']:.4f}",
+                f"{sh['mse_vs_random_fidelity_ratio']:.2f}x", f"{sh['shap_vs_random_fidelity_ratio']:.2f}x",
+                f"{sh['speedup_vs_shap']:.1f}x", f"+{tm['overhead_pct']:.2f}%",
+            ])
+        _write_csv(
+            tables_dir / 'Table10_t11_xai_4ds_shap.csv',
+            [
+                'Dataset', 'Attack_Packets', 'Family_Match_Count', 'Family_Acc_pct', 'Meets_80pct',
+                'Purity_ref', 'ARI_ref', 'NMI_ref',
+                'SHAP_Samples', 'Top3_Overlap_pct', 'Spearman_r',
+                'MSE_Fidelity_Ratio', 'SHAP_Fidelity_Ratio', 'Speedup_vs_SHAP', 'XAI_Overhead_5x',
+            ],
+            t10x_rows,
+        )
 
     # ---- Pseudocode + Testbed + Limitations ----
     write_pseudocode_md(out_dir / 'ALGORITHM_PSEUDOCODE.md', t8, t9, t4_blind, t7_rpi4_summary=t7_rpi4_summary)

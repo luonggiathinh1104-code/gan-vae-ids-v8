@@ -228,6 +228,11 @@ def score_prediction_run(
     for ev in events:
         per_attack_cm.setdefault(ev['attack_type'], empty_cm())
 
+    # Collect continuous scores for exact PR-AUC / ROC-AUC and per-session flow-level metrics
+    y_true_list = []
+    score_list = []
+    flow_stats = {}  # session_id -> [total_pkts, atk_true_pkts, pred_alert_pkts]
+
     row_count = 0
     with pred_csv.open('r', encoding='utf-8', newline='') as f:
         reader = csv.reader(f)
@@ -237,6 +242,8 @@ def score_prediction_run(
         idx_ts = header.index('epoch_time')
         idx_src = header.index('source_attack')
         idx_pred = header.index('operational_attack')
+        idx_score = header.index('score') if 'score' in header else -1
+        idx_sess = header.index('session_id') if 'session_id' in header else -1
 
         for row in reader:
             g_idx = int(row[idx_pkt])
@@ -254,6 +261,28 @@ def score_prediction_run(
             add_cm(cm_all, y_true, y_pred)
             if y_src in (0, 1):
                 add_cm(cm_src_all, y_true, y_src)
+
+            if y_true in (0, 1) and idx_score >= 0:
+                try:
+                    sc = float(row[idx_score])
+                except ValueError:
+                    sc = float(y_pred)
+                if sc != sc:  # NaN guard
+                    sc = float(y_pred)
+                y_true_list.append(y_true)
+                score_list.append(sc)
+
+            if y_true in (0, 1) and idx_sess >= 0:
+                sid = row[idx_sess] or f'pkt:{g_idx}'
+                fs = flow_stats.get(sid)
+                if fs is None:
+                    flow_stats[sid] = [1, 1 if y_true == 1 else 0, 1 if y_pred == 1 else 0]
+                else:
+                    fs[0] += 1
+                    if y_true == 1:
+                        fs[1] += 1
+                    if y_pred == 1:
+                        fs[2] += 1
 
             role = inputs[f_idx]['role']
             add_cm(per_file_cm[f_idx], y_true, y_pred)
@@ -275,6 +304,36 @@ def score_prediction_run(
 
     if row_count != expected_total:
         raise SystemExit(f'[EVAL FAIL] Row count mismatch: predictions={row_count} != locked={expected_total}')
+
+    overall_m = finalize_metrics(cm_all)
+    if y_true_list and len(set(y_true_list)) == 2:
+        try:
+            import numpy as np
+            from sklearn.metrics import average_precision_score, roc_auc_score
+            y_arr = np.asarray(y_true_list, dtype=np.uint8)
+            s_arr = np.asarray(score_list, dtype=np.float64)
+            overall_m['pr_auc'] = round(float(average_precision_score(y_arr, s_arr)), 6)
+            overall_m['roc_auc'] = round(float(roc_auc_score(y_arr, s_arr)), 6)
+        except Exception:
+            overall_m['pr_auc'] = None
+            overall_m['roc_auc'] = None
+    else:
+        overall_m['pr_auc'] = None
+        overall_m['roc_auc'] = None
+
+    cm_flow_any = empty_cm()
+    cm_flow_maj = empty_cm()
+    for tot_p, atk_p, pred_p in flow_stats.values():
+        y_f = 1 if atk_p > 0 else 0
+        p_any = 1 if pred_p > 0 else 0
+        p_maj = 1 if (pred_p * 2 >= tot_p) else 0
+        add_cm(cm_flow_any, y_f, p_any)
+        add_cm(cm_flow_maj, y_f, p_maj)
+    flow_level = {
+        'total_sessions': len(flow_stats),
+        'any_alert_rule': finalize_metrics(cm_flow_any),
+        'majority_vote_rule': finalize_metrics(cm_flow_maj),
+    } if flow_stats else None
 
     proc_s = float(summary.get('processing_seconds') or 0.0)
     e1 = int(summary.get('v8_exit1_packets', 0))
@@ -315,7 +374,8 @@ def score_prediction_run(
         'v8_exit3_packets': e3,
         'early_exit_packets': ee_pkts,
         'early_exit_rate': round(ee_rate, 6),
-        'overall': finalize_metrics(cm_all),
+        'overall': overall_m,
+        'flow_level': flow_level,
         'source_baseline_within_run': finalize_metrics(cm_src_all),
         'benign_phase': finalize_metrics(cm_benign_phase),
         'attack_mix_phase': finalize_metrics(cm_attack_mix_phase),

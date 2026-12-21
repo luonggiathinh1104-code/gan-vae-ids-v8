@@ -17,6 +17,8 @@ EXPECTED_TABLES = [
     'Table6_t7_speedopt.csv',
     'Table7_t8_at_sensitivity_poisoning.csv',
     'Table8_t9_window_pareto.csv',
+    'Table9_t10_quant_sensitivity.csv',
+    'Table10_t11_xai_4ds_shap.csv',
 ]
 
 EXPECTED_FIGS = [
@@ -27,6 +29,7 @@ EXPECTED_FIGS = [
     'Figure5_at_coldstart_poisoning',
     'Figure6_window_pareto_f1_latency',
     'Figure7_t4_blind_8h_fpr_stability',
+    'Figure8_t10_quant_sensitivity',
 ]
 
 

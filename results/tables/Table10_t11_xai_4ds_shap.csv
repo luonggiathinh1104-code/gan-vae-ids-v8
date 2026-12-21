@@ -1,0 +1,5 @@
+﻿Dataset,Attack_Packets,Family_Match_Count,Family_Acc_pct,Meets_80pct,Purity_ref,ARI_ref,NMI_ref,SHAP_Samples,Top3_Overlap_pct,Spearman_r,MSE_Fidelity_Ratio,SHAP_Fidelity_Ratio,Speedup_vs_SHAP,XAI_Overhead_5x
+mqtt_ids2020_260k,113278,113184,99.92,YES,0.97,0.5709,0.6536,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
+gothx_v1,98561,82727,83.93,YES,0.9416,0.0028,0.112,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
+mqttset,85240,76863,90.17,YES,0.8926,0.7586,0.6046,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
+edge,200000,184266,92.13,YES,0.8627,0.6162,0.7054,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%

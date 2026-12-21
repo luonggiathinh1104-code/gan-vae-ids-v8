@@ -55,9 +55,9 @@ def main():
     if args.stage in ('export-q8', 'all'):
         _run([py, EDGE / 'export_and_quantize.py'])
     if args.stage in ('train-t3', 'all'):
-        _run([py, EDGE / 'train_conformal_eefp.py', '--out-dir', ROOT / 'outputs' / 't3_conformal_trained'])
+        _run([py, EDGE / 'train_conformal_eefp.py'])
     if args.stage in ('train-t4', 'all'):
-        _run([py, EDGE / 't4_train_baselines.py', '--out', ROOT / 'outputs' / 't4_baselines_trained'])
+        _run([py, EDGE / 't4_train_baselines.py', '--out-dir', ROOT / 'outputs' / 't4_baselines_trained'])
     if args.stage in ('eval-4ds', 'all'):
         _run([py, EDGE / 'benchmark_all_4_datasets.py', '--precision', 'int8_ptq_mixed', '--adaptive-behavior', '--conformal-eefp', '--out', ROOT / 'outputs' / 'eval_4ds_t3'])
     if args.stage in ('eval-t4-blind',):

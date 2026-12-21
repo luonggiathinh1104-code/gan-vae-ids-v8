@@ -70,3 +70,5 @@ jobs:
             outputs/**/*.png
             _smoke/**/*.json
             V8_1_edge_int8/RESUME_CHECK_EDGE.json
+            V8_1_edge_int8/CONFORMAL_EEFP_CALIBRATION_REPORT.json
+            V8_1_edge_int8/QUANTIZATION_EXPORT_REPORT.json

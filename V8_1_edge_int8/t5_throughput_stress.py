@@ -28,6 +28,68 @@ import threading
 import time
 from pathlib import Path
 
+
+def _run_internal_pacer(preload_bin: Path, target_pps: float, duration_s: float) -> int:
+    raw = preload_bin.read_bytes()
+    items = []
+    pos = 0
+    total_len = len(raw)
+    while pos + 8 <= total_len:
+        link, cap = struct.unpack_from('<II', raw, pos)
+        pos += 8
+        frame = struct.pack('<II', link, cap) + raw[pos:pos + cap]
+        pos += cap
+        items.append(frame)
+    if not items:
+        raise ValueError('Empty preloaded binary stream')
+
+    sys.stderr.write('READY\n')
+    sys.stderr.flush()
+
+    out = sys.stdout.buffer
+    n_items = len(items)
+    idx = 0
+    offered = 0
+    interval = 1.0 / float(target_pps)
+    t_start = time.perf_counter()
+    deadline_end = t_start + float(duration_s)
+    try:
+        while True:
+            target_t = t_start + offered * interval
+            if target_t >= deadline_end:
+                break
+            now = time.perf_counter()
+            rem = target_t - now
+            if rem > 0.002:
+                time.sleep(rem - 0.001)
+            while time.perf_counter() < target_t:
+                pass
+            out.write(items[idx])
+            out.flush()
+            idx = (idx + 1) % n_items
+            offered += 1
+    except BrokenPipeError:
+        pass
+    finally:
+        try:
+            out.close()
+        except Exception:
+            pass
+    sys.stderr.write(json.dumps({'offered': offered}) + '\n')
+    sys.stderr.flush()
+    return 0
+
+
+if __name__ == '__main__' and '--_internal-pacer' in sys.argv:
+    _pp = argparse.ArgumentParser(add_help=False)
+    _pp.add_argument('--_internal-pacer', action='store_true')
+    _pp.add_argument('--_preloaded-bin', type=Path, required=True)
+    _pp.add_argument('--_rate', type=float, required=True)
+    _pp.add_argument('--_duration', type=float, required=True)
+    _pa, _ = _pp.parse_known_args()
+    raise SystemExit(_run_internal_pacer(_pa._preloaded_bin, _pa._rate, _pa._duration))
+
+
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -118,57 +180,6 @@ def preload_packets_to_bin(pcap_paths: list, bin_path: Path, max_preload: int = 
     return count
 
 
-def _run_internal_pacer(preload_bin: Path, target_pps: float, duration_s: float) -> int:
-    raw = preload_bin.read_bytes()
-    items = []
-    pos = 0
-    total_len = len(raw)
-    while pos + 8 <= total_len:
-        link, cap = struct.unpack_from('<II', raw, pos)
-        pos += 8
-        frame = struct.pack('<II', link, cap) + raw[pos:pos + cap]
-        pos += cap
-        items.append(frame)
-    if not items:
-        raise ValueError('Empty preloaded binary stream')
-
-    sys.stderr.write('READY\n')
-    sys.stderr.flush()
-
-    out = sys.stdout.buffer
-    n_items = len(items)
-    idx = 0
-    offered = 0
-    interval = 1.0 / float(target_pps)
-    t_start = time.perf_counter()
-    deadline_end = t_start + float(duration_s)
-    try:
-        while True:
-            target_t = t_start + offered * interval
-            if target_t >= deadline_end:
-                break
-            now = time.perf_counter()
-            rem = target_t - now
-            if rem > 0.002:
-                time.sleep(rem - 0.001)
-            while time.perf_counter() < target_t:
-                pass
-            out.write(items[idx])
-            out.flush()
-            idx = (idx + 1) % n_items
-            offered += 1
-    except BrokenPipeError:
-        pass
-    finally:
-        try:
-            out.close()
-        except Exception:
-            pass
-    sys.stderr.write(json.dumps({'offered': offered}) + '\n')
-    sys.stderr.flush()
-    return 0
-
-
 def run_paced_step(preload_bin: Path, target_pps: float, duration_s: float, queue_size: int,
                    precision: str, ort_threads: int, conformal_eefp: bool, adaptive_behavior: bool,
                    realtime_profile: bool) -> dict:
@@ -187,11 +198,24 @@ def run_paced_step(preload_bin: Path, target_pps: float, duration_s: float, queu
         '--_duration', str(duration_s),
     ]
     pacer_proc = subprocess.Popen(pacer_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    ready_line = pacer_proc.stderr.readline().decode('utf-8', errors='ignore').strip()
+    stderr_lines = []
+    ready_line = ''
+    while True:
+        raw_line = pacer_proc.stderr.readline()
+        if not raw_line:
+            break
+        line = raw_line.decode('utf-8', errors='ignore').strip()
+        if line == 'READY':
+            ready_line = line
+            break
+        if line:
+            stderr_lines.append(line)
     if ready_line != 'READY':
-        err_rest = pacer_proc.stderr.read().decode('utf-8', errors='ignore')
         pacer_proc.kill()
-        raise RuntimeError(f'Internal pacer failed to start: {ready_line!r} {err_rest}')
+        err_rest = pacer_proc.stderr.read().decode('utf-8', errors='ignore')
+        pacer_proc.wait(timeout=5)
+        joined = '\n'.join(stderr_lines + ([err_rest] if err_rest else []))
+        raise RuntimeError(f'Internal pacer failed to start: {joined!r}')
 
     def reader_thr():
         try:

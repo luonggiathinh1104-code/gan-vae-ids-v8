@@ -22,6 +22,7 @@ EXPECTED_TABLES = [
     'Table11_t4_blind8h_unified_mcc.csv',
     'Table12_mcnemar_and_t3_audit.csv',
     'Table13_peak_flood_and_rolling_q99.csv',
+    'Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv',
 ]
 
 EXPECTED_FIGS = [

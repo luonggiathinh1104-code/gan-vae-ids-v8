@@ -1,10 +1,10 @@
 {
-  "generated_at_utc": "2026-12-22T09:49:03.697208+00:00",
+  "generated_at_utc": "2026-12-22T11:01:18.481759+00:00",
   "generator": "build_t12_results_bundle.py",
   "rpi4_post_t7_present": true,
   "t4_blind_8h_lock_sha256_verified": true,
   "t4_blind_8h_packets": 1237447,
-  "file_count": 32,
+  "file_count": 33,
   "files": {
     "ALGORITHM_PSEUDOCODE.md": {
       "bytes": 8955,
@@ -12,7 +12,7 @@
     },
     "figures/Figure1_architecture_3exit_conformal.pdf": {
       "bytes": 85187,
-      "sha256": "b6d33beea7ed42e0b05ce8da3ed5f2d1c315443beb8c90865f3301dc7e29b906"
+      "sha256": "c7265d04372dd63c4127193fa19c389ca438fbe27d3cd70cd7e239e9cc046463"
     },
     "figures/Figure1_architecture_3exit_conformal.png": {
       "bytes": 594913,
@@ -28,7 +28,7 @@
     },
     "figures/Figure3_rpi4_throughput_stress.pdf": {
       "bytes": 49918,
-      "sha256": "a33a10d14ac96a57d4959f5f565d6adc77709e4129545d4a62d028eb8c4b30d3"
+      "sha256": "ee7da86d36ed0b1c8e72e7d492a19fd8ccd2632ad4d76a2896f99dc9386f5a3d"
     },
     "figures/Figure3_rpi4_throughput_stress.png": {
       "bytes": 335038,
@@ -36,7 +36,7 @@
     },
     "figures/Figure4_profile_breakdown.pdf": {
       "bytes": 47366,
-      "sha256": "52ba6870bd7d32147ac7d4e28d1f7ad33757ebdacf4f307dfd19460f4bd7ea99"
+      "sha256": "53566ceff5e2193e9f3b347a7d204950d6a20644aa56d9ffa8754624654de75f"
     },
     "figures/Figure4_profile_breakdown.png": {
       "bytes": 333779,
@@ -60,7 +60,7 @@
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
       "bytes": 39590,
-      "sha256": "793821fb5ad5ff9b389eb58f71ba5f07b852e90956fa0cbcca301ef5a65e180d"
+      "sha256": "8756a8220b5b77d3762293021735e80f1b5ec6295210f5be29143b128b616ba2"
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.png": {
       "bytes": 224241,
@@ -76,7 +76,7 @@
     },
     "figures/Figure9_roc_inversion_score_dist.pdf": {
       "bytes": 572792,
-      "sha256": "e701ac4e5c8119e950ae2af11f4ff2eb56ce4fc3a7fedf38c591bb90e15c5894"
+      "sha256": "9faaa104fb1fb28aaf424f431cc9804068bd0ccf3a3dde30b806cc0417fdf90f"
     },
     "figures/Figure9_roc_inversion_score_dist.png": {
       "bytes": 310879,
@@ -97,6 +97,10 @@
     "tables/Table13_peak_flood_and_rolling_q99.csv": {
       "bytes": 1051,
       "sha256": "cfc33c874fec5c48bc82438adb06869e9db6944d6a52c8c12f38fd062f92cc26"
+    },
+    "tables/Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv": {
+      "bytes": 1048,
+      "sha256": "6bdab3f7b8812f9d1dc8d26270399ff90ba56055a5922c5b2521f3ad2f830f7d"
     },
     "tables/Table1_datasets.csv": {
       "bytes": 712,

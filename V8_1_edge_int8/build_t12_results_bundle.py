@@ -902,6 +902,43 @@ def main():
             from PIL import Image
             Image.open(roc_png).convert('RGB').save(figs_dir / 'Figure9_roc_inversion_score_dist.pdf', 'PDF', resolution=300.0)
 
+    # ---- Table 14: Physical Control Experiments 1.1 (LAN Benign) & 1.2 (Interleaved 8-Attack Bursts) ----
+    exp_p = EDGE_ROOT / 'outputs' / 'exp_1_1_1_2_eval' / 'EXP_1_1_1_2_REPORT.json'
+    if exp_p.is_file():
+        ep = _jload(exp_p)
+        t14_rows = []
+        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+            r11 = ep['exp_1_1']['configs'][ck]
+            t14_rows.append([
+                'exp_1_1_lan_benign', ck, r11['total_packets'],
+                0, r11['fp'], r11['tn'], 0,
+                'N/A', 'N/A', 'N/A', f"{r11['overall_fpr']*100:.3f}",
+                'N/A', 'N/A', 'N/A',
+                f"{r11['ee_pct']:.2f}", r11['reference_updates'],
+                f"W1-5={r11['warmup_w1_w5']['fpr']*100:.3f}% | W6+={r11['post_warmup_w6_plus']['fpr']*100:.3f}%",
+            ])
+        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+            r12 = ep['exp_1_2']['configs'][ck]
+            bs = r12['benign_phase_split']
+            t14_rows.append([
+                'exp_1_2_interleaved', ck, r12['total_packets'],
+                r12['tp'], r12['fp'], r12['tn'], r12['fn'],
+                f"{r12['precision']*100:.3f}", f"{r12['recall']*100:.3f}", f"{r12['f1']*100:.3f}",
+                f"{r12['fpr']*100:.3f}", f"{r12['mcc']:.4f}", f"{r12['balanced_accuracy']*100:.3f}",
+                f"{r12['macro_recall_8']*100:.3f}",
+                f"{r12['ee_pct']:.2f}", r12['reference_updates'],
+                f"Pre={bs['pre_first_burst']['fpr']*100:.3f}% | Inter={bs['inter_burst_gaps']['fpr']*100:.3f}% | Burst={bs['during_burst']['fpr']*100:.3f}% | Post={bs['post_last_burst']['fpr']*100:.3f}%",
+            ])
+        _write_csv(
+            tables_dir / 'Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv',
+            [
+                'Experiment', 'Config', 'Packets', 'TP', 'FP', 'TN', 'FN',
+                'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct', 'MCC', 'BalAcc_pct',
+                'MacroRecall8_pct', 'EE_pct', 'Ref_Updates', 'Phase_Breakdown',
+            ],
+            t14_rows,
+        )
+
     # ---- Pseudocode + Testbed + Limitations ----
     write_pseudocode_md(out_dir / 'ALGORITHM_PSEUDOCODE.md', t8, t9, t4_blind, t7_rpi4_summary=t7_rpi4_summary)
 

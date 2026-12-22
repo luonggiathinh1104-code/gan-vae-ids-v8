@@ -1,4 +1,4 @@
-# GAN-VAE IDS V8.5.2+T3 — Self-Contained Release (Train → Export → Eval → Edge Pi 4)
+# GAN-VAE IDS V8.5.2+T3 & V8.5.3 — Self-Contained Release (Train → Export → Eval → Edge Pi 4)
 
 [![Run GAN-VAE IDS Pipeline](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml/badge.svg)](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml)
 
@@ -19,8 +19,8 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `V8_1_edge_int8/` | Runtime Torch-free ONNX (`fp32`, `int8_ptq_mixed` **Q8_0 W8A32**, `int8_w8a32_qat`), đã tối ưu T7, kèm script T3/T4/T5/T8/T9/T12 & `verify_*.py` |
 | `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |
 | `T2_mqtt_testbed/` | Bộ công cụ thu/gán nhãn/khóa SHA-256 `LOCK.json` trên Raspberry Pi 4 + bằng chứng `t4_blind_8h_eval_rpi4/` & `t3_locked_receipt_20261217/` |
-| `results/` | Gói tái lập T12 (`Table1..Table8` CSV, `Figure1..Figure7` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`) |
-| `reports/` | `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx` (báo cáo đầy đủ T0–T9 & T12) |
+| `results/` | Gói tái lập T12 (`Table1..Table14` CSV, `Figure1..Figure9` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`, `33` tệp) |
+| `reports/` | `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx` (báo cáo đầy đủ T0–T12, gồm `V8.5.2+T3` & `V8.5.3`) |
 
 ---
 
@@ -88,7 +88,8 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 | Hạng mục | Kết quả |
 |---|---|
 | **4DS PC (`V8.5.2+T3 Q8_0`, 1000/30s)** | `mqtt_ids2020_260k` F1 `95.628%` / FPR `7.279%`; `gothx_v1` `97.992%` / `1.969%`; `mqttset` `99.964%` / `0.028%`; `edge` `99.778%` / `0.436%` |
-| **Tập mù độc lập `t4_blind_8h` (Pi 4, 1.24M gói)** | `Q8_0`: F1 **`98.367%`**, Recall **`99.967%`**, FPR **`4.254%`** (giờ 2–8: `3.26%–3.63%`); `FP32`: F1 **`99.161%`**, FPR **`2.148%`** |
+| **Tập mù độc lập `t4_blind_8h` (Pi 4, 1.24M gói)** | `V8.5.2+T3`: `Q8_0` F1 **`98.367%`**, Recall **`99.967%`**, FPR **`4.254%`** (giờ 2–8: `3.26%–3.63%`); `FP32` F1 **`99.161%`**, FPR **`2.148%`** |
+| **Tập mù `Exp 1.1b / 1.2b` & `t4_blind_8h` (`V8.5.3 --at-v2 512/10s`, đóng băng `aafa9e7`)** | `Exp 1.1b` LAN benign: FPR **`7.101%`** (`W6+ = 3.315%`); `Exp 1.2b` xen kẽ 8 tấn công: `Q8_0` F1 **`99.685%`** / FPR **`6.648%`** / MCC **`0.9604`**, `FP32` F1 **`99.771%`** / FPR **`4.692%`** / MCC **`0.9713`**; `t4_blind_8h` PC `Q8_0`: FPR **`3.684%`** / F1 **`98.567%`** |
 | **T7 Tối ưu tốc độ (SHA-256 100% khớp)** | PC 4DS **`1.56×`** (`489.67s → 314.01s`); Pi 4 `t3_blind` **`1,243.5 pkt/s`** (**`1.72×`** mốc `723.8 pkt/s`); Stress 0% drop **`1,372.6 pkt/s`** (**`2.10×`**) |
 | **T9 Cửa sổ `512 / 10s` (Pi 4 `t3_blind`)** | F1 **`99.589%`**, FPR **`6.435%`**, `p50=62.55ms`, `p95=676.89ms`, `p99=2,263.83ms`, `1,047.1 pkt/s` (vượt trội `1000/30s`) |
 

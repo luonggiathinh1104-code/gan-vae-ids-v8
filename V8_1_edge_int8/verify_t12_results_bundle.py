@@ -65,6 +65,12 @@ def main():
         rel = fp.relative_to(out_dir).as_posix()
         assert manifest['files'][rel]['sha256'] == _sha256(fp), f'SHA mismatch: {rel}'
 
+    # Verify Table 1 has no stale "zero-shot" claim and includes the pre-locked blind sets
+    t1_txt = (out_dir / 'tables' / 'Table1_datasets.csv').read_text(encoding='utf-8-sig')
+    assert 'zero-shot' not in t1_txt.lower(), 'Table1_datasets.csv must not claim zero-shot for gothx_v1!'
+    for ds_req in ('t3_blind', 't4_blind_8h', 'exp_1_1b_lan_benign_blind', 'exp_1_2b_interleaved_blind'):
+        assert ds_req in t1_txt, f'Table1_datasets.csv missing dataset row: {ds_req}'
+
     # Verify Table 3 J_per_pkt is explicitly NOT_MEASURED (never fabricated)
     with (out_dir / 'tables' / 'Table3_baselines_rpi4.csv').open('r', encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):

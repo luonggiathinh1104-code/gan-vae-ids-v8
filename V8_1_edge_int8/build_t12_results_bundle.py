@@ -3,7 +3,7 @@
 
 Reads ONLY verified on-disk JSON/PNG/PDF artifacts from `V8_1_edge_int8/` and
 `T2_mqtt_testbed/` — zero hardcoded or fabricated numbers. Exports:
-  - results/tables/Table1_datasets.csv .. Table8_t9_window_pareto.csv
+  - results/tables/Table1_datasets.csv .. Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv
   - results/figures/Figure1_architecture_3exit_conformal.{png,pdf}
   - results/figures/Figure2_conformal_ltt_curves.{png,pdf}
   - results/figures/Figure3_rpi4_throughput_stress.{png,pdf}
@@ -473,13 +473,33 @@ def main():
     t7_rpi4_ab = _jload(t7_rpi4_ab_p) if t7_rpi4_ab_p.is_file() else None
 
     # ---- Table 1: Datasets ----
+    exp_blind_p = EDGE_ROOT / 'outputs' / 'exp_1_1b_1_2b_blind_eval' / 'EXP_1_1_1_2_REPORT.json'
+    exp_blind_doc = _jload(exp_blind_p) if exp_blind_p.is_file() else None
     ds_rows = [
         ['mqtt_ids2020_260k', 'Dev/Eval (author labels, unknown=255 excluded)', 260000, '4 attack phases + benign', 'Test-only for V8/T3; dev split for Sup-Ceiling'],
-        ['gothx_v1', 'Cross-domain zero-shot (capture proxy)', 298561, 'malformed, flood, malaria + benign', '0 packets in training'],
-        ['mqttset', 'Cross-domain (capture proxy)', 285240, 'bruteforce, malformed, flood, malaria, slowite + benign', '0 packets in V8/T3 training'],
+        ['gothx_v1', 'Dev/Cross-domain (session diagnostic; 0 NN training)', 298561, 'malformed, flood, malaria + benign', '0 packets in NN/EEFP training; used for session rule diagnosis'],
+        ['mqttset', 'Dev/Cross-domain (capture proxy)', 285240, 'bruteforce, malformed, flood, malaria, slowite + benign', '0 packets in V8/T3 training'],
         ['edge', 'Source domain (capture proxy)', 400000, 'HTTP/ICMP/TCP-SYN/UDP DDoS + 10 IoT sensors', 'Benign-only GAN-VAE source'],
+        ['t3_blind', 'Secondary Pi 4 Testbed (locked_v3_flowconsistent: 114,809 ben / 954,658 atk = 89.3%)', 1069467, '8 live attacks + ~1.5h benign', 'Used for T4/T5 Pi 4 timing & secondary check (initial receipt: 141,289/928,178 = 86.8%)'],
         ['t4_blind_8h', f'Blind Independent Testbed (LOCK SHA verified={t4_blind["lock_verified"]})', t4_blind['total_packets'], '8 live attacks + 7.67h benign (16 sensors)', '100% locked before first run (0 edits)'],
     ]
+    if exp_blind_doc is not None:
+        e11b = exp_blind_doc['exp_1_1']
+        e12b = exp_blind_doc['exp_1_2']
+        ds_rows.append([
+            'exp_1_1b_lan_benign_blind',
+            f'Blind LAN Benign Control (wlan0 EN10MB, {e11b["total_flows"]} flows, 100% benign)',
+            e11b['total_packets'],
+            '0 attacks (12 Windows LAN paho-mqtt clients)',
+            'Pre-locked 2026-12-22T13:17:48Z after freezing V8.5.3 (aafa9e7)',
+        ])
+        ds_rows.append([
+            'exp_1_2b_interleaved_blind',
+            f'Blind Interleaved Physical Control (any/LINUX_SLL2, {e12b["total_flows"]:,} flows, 8.09% benign)',
+            e12b['total_packets'],
+            '8 shuffled 15s attack bursts + 60s benign gaps',
+            'Pre-locked 2026-12-22T13:17:54Z after freezing V8.5.3 (aafa9e7)',
+        ])
     _write_csv(tables_dir / 'Table1_datasets.csv', ['Dataset', 'Role', 'Packets', 'Attack_Types', 'Split_Policy'], ds_rows)
 
     # ---- Table 2: Main Results (unified V8.5.2+T3 with T6 PR-AUC/ROC-AUC/Flow-level/5x SD + t4_blind_8h Pi 4) ----

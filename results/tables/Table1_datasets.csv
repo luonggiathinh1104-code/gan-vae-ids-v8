@@ -1,6 +1,9 @@
 ﻿Dataset,Role,Packets,Attack_Types,Split_Policy
 mqtt_ids2020_260k,"Dev/Eval (author labels, unknown=255 excluded)",260000,4 attack phases + benign,Test-only for V8/T3; dev split for Sup-Ceiling
-gothx_v1,Cross-domain zero-shot (capture proxy),298561,"malformed, flood, malaria + benign",0 packets in training
-mqttset,Cross-domain (capture proxy),285240,"bruteforce, malformed, flood, malaria, slowite + benign",0 packets in V8/T3 training
+gothx_v1,Dev/Cross-domain (session diagnostic; 0 NN training),298561,"malformed, flood, malaria + benign",0 packets in NN/EEFP training; used for session rule diagnosis
+mqttset,Dev/Cross-domain (capture proxy),285240,"bruteforce, malformed, flood, malaria, slowite + benign",0 packets in V8/T3 training
 edge,Source domain (capture proxy),400000,HTTP/ICMP/TCP-SYN/UDP DDoS + 10 IoT sensors,Benign-only GAN-VAE source
+t3_blind,"Secondary Pi 4 Testbed (locked_v3_flowconsistent: 114,809 ben / 954,658 atk = 89.3%)",1069467,8 live attacks + ~1.5h benign,"Used for T4/T5 Pi 4 timing & secondary check (initial receipt: 141,289/928,178 = 86.8%)"
 t4_blind_8h,Blind Independent Testbed (LOCK SHA verified=True),1237447,8 live attacks + 7.67h benign (16 sensors),100% locked before first run (0 edits)
+exp_1_1b_lan_benign_blind,"Blind LAN Benign Control (wlan0 EN10MB, 60 flows, 100% benign)",13012,0 attacks (12 Windows LAN paho-mqtt clients),Pre-locked 2026-12-22T13:17:48Z after freezing V8.5.3 (aafa9e7)
+exp_1_2b_interleaved_blind,"Blind Interleaved Physical Control (any/LINUX_SLL2, 6,250 flows, 8.09% benign)",178835,8 shuffled 15s attack bursts + 60s benign gaps,Pre-locked 2026-12-22T13:17:54Z after freezing V8.5.3 (aafa9e7)

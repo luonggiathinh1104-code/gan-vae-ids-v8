@@ -19,6 +19,9 @@ EXPECTED_TABLES = [
     'Table8_t9_window_pareto.csv',
     'Table9_t10_quant_sensitivity.csv',
     'Table10_t11_xai_4ds_shap.csv',
+    'Table11_t4_blind8h_unified_mcc.csv',
+    'Table12_mcnemar_and_t3_audit.csv',
+    'Table13_peak_flood_and_rolling_q99.csv',
 ]
 
 EXPECTED_FIGS = [
@@ -30,6 +33,7 @@ EXPECTED_FIGS = [
     'Figure6_window_pareto_f1_latency',
     'Figure7_t4_blind_8h_fpr_stability',
     'Figure8_t10_quant_sensitivity',
+    'Figure9_roc_inversion_score_dist',
 ]
 
 

@@ -1,0 +1,13 @@
+﻿Section,Name,Packets,Mean_pps_or_F1,Peak1s_or_FPR,P95_or_MCC,Exceed653_or_MacRec,Exceed1373_or_ThrShift
+peak_flood_rate,publish_flood,92535,1542.0,1632,1616.0,YES,YES
+peak_flood_rate,connect_flood,63358,1055.7,1332,1273.0,YES,NO
+peak_flood_rate,mqtt_bruteforce,40593,676.5,765,739.0,YES,NO
+peak_flood_rate,mqtt_malformed_fuzz,47962,799.2,1155,980.0,YES,NO
+peak_flood_rate,slowite_dos,9626,160.4,211,177.0,NO,NO
+peak_flood_rate,subscribe_wildcard,68970,1149.2,1362,1297.0,YES,NO
+peak_flood_rate,tcp_syn_flood,9787,163.1,209,197.0,NO,NO
+peak_flood_rate,udp_flood_portscan,363835,6063.3,6325,6234.0,YES,YES
+unconstrained_rolling_q99,ae_q8_0_unconstrained_q99,1237447,13.608%,13.594%,-0.0895,9.46%,0.0290->1.9829
+unconstrained_rolling_q99,vae_q8_0_unconstrained_q99,1237447,13.231%,13.486%,-0.0924,9.38%,0.0403->2.0392
+unconstrained_rolling_q99,oc_svm_unconstrained_q99,1237447,20.178%,13.991%,-0.0229,14.39%,0.0041->2.3227
+unconstrained_rolling_q99,isolation_forest_unconstrained_q99,1237447,24.855%,16.271%,-0.0040,15.85%,0.0000->0.0440

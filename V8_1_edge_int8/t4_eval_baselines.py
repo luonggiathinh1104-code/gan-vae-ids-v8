@@ -44,6 +44,8 @@ from t4_feature_extract import (
     verify_and_load_locked_dir,
 )
 
+ADAPTIVE_CANDIDATES = ('ae_q8_0', 'vae_q8_0', 'oc_svm', 'isolation_forest')
+
 POWER_NOT_MEASURED = {
     'status': 'NOT_MEASURED',
     'reason': 'No USB power meter (UM25C) or INA219 hardware sensor available',
@@ -83,7 +85,14 @@ def get_peak_rss_mb() -> float:
         return round(rss_psutil, 2)
 
 
-def calc_exact_metrics(y_true: np.ndarray, y_pred: np.ndarray, scores: np.ndarray) -> dict:
+def calc_exact_metrics(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    scores: np.ndarray,
+    pkt_type_ids: np.ndarray = None,
+    attack_type_table: list = None,
+) -> dict:
+    import math
     valid = y_true != 255
     yt = y_true[valid]
     yp = y_pred[valid]
@@ -94,30 +103,113 @@ def calc_exact_metrics(y_true: np.ndarray, y_pred: np.ndarray, scores: np.ndarra
     tn = int(np.sum((yt == 0) & (yp == 0)))
     fn = int(np.sum((yt == 1) & (yp == 0)))
     unknown = int(np.sum(~valid))
+    n_eval = tp + fp + tn + fn
 
     prec = (tp / (tp + fp)) if (tp + fp) > 0 else 0.0
     rec = (tp / (tp + fn)) if (tp + fn) > 0 else 0.0
+    tnr = (tn / (tn + fp)) if (tn + fp) > 0 else 0.0
     f1 = (2.0 * tp / (2.0 * tp + fp + fn)) if (2 * tp + fp + fn) > 0 else 0.0
     fpr = (fp / (fp + tn)) if (fp + tn) > 0 else 0.0
+    bal_acc = 0.5 * (rec + tnr)
+    mcc_denom = math.sqrt(float(tp + fp) * float(tp + fn) * float(tn + fp) * float(tn + fn))
+    mcc = ((float(tp) * float(tn) - float(fp) * float(fn)) / mcc_denom) if mcc_denom > 0.0 else 0.0
+    attack_rate = ((tp + fn) / float(n_eval)) if n_eval > 0 else 0.0
 
     has_both = (tp + fn) > 0 and (fp + tn) > 0
     pr_auc = float(average_precision_score(yt, sc)) if has_both else None
+    pr_auc_benign = float(average_precision_score(1 - yt, -sc)) if has_both else None
     roc_auc = float(roc_auc_score(yt, sc)) if has_both else None
 
-    return {
-        'evaluated_packets': int(len(yt)),
+    per_attack_recall = None
+    macro_recall = None
+    if pkt_type_ids is not None and attack_type_table:
+        tids = pkt_type_ids[valid]
+        rec_map = {}
+        for tid_idx, atype in enumerate(attack_type_table, start=1):
+            mask = (yt == 1) & (tids == tid_idx)
+            cnt = int(np.sum(mask))
+            if cnt > 0:
+                rec_map[atype] = float(np.sum(yp[mask] == 1)) / float(cnt)
+        if rec_map:
+            per_attack_recall = rec_map
+            macro_recall = float(sum(rec_map.values()) / len(rec_map))
+
+    out = {
+        'evaluated_packets': int(n_eval),
         'unknown': unknown,
         'tp': tp,
         'fp': fp,
         'tn': tn,
         'fn': fn,
+        'attack_rate': float(attack_rate),
         'precision': float(prec),
         'recall': float(rec),
         'f1': float(f1),
         'fpr': float(fpr),
+        'mcc': float(mcc),
+        'balanced_accuracy': float(bal_acc),
         'pr_auc': pr_auc,
+        'pr_auc_random_baseline': float(attack_rate),
+        'pr_auc_benign': pr_auc_benign,
         'roc_auc': roc_auc,
     }
+    if macro_recall is not None:
+        out['macro_recall_by_attack'] = macro_recall
+        out['per_attack_recall'] = per_attack_recall
+    return out
+
+
+def apply_causal_adaptive_threshold(
+    scores: np.ndarray,
+    init_thr: float,
+    window: int = 1000,
+    warmup_windows: int = 5,
+    trim_frac: float = 0.85,
+    q: float = 0.99,
+    anchor_floor: float = 0.95,
+    max_expansion: float = 1.25,
+    ema_alpha: float = 0.25,
+):
+    """Label-free causal rolling-window threshold adapter for unsupervised baselines.
+
+    Uses zero attack labels. Shifts negative/zero thresholds (e.g. IsolationForest) into
+    a strictly positive scale (+1.0 offset) so anchor_floor / max_expansion ratios behave
+    monotonically across all score families.
+    """
+    sc = np.asarray(scores, dtype=np.float64)
+    n = len(sc)
+    y_pred = np.zeros(n, dtype=np.uint8)
+    shift = 0.0
+    if init_thr <= 0.05:
+        shift = max(1.0, abs(float(init_thr)) + 1.0)
+    anchor_pos = float(init_thr) + shift
+    cur_pos = anchor_pos
+    lo_pos = anchor_pos * float(anchor_floor)
+    hi_pos = anchor_pos * float(max_expansion)
+    ref_updates = 0
+    pseudo_buf = []
+
+    for w_idx, start in enumerate(range(0, n, window)):
+        end = min(n, start + window)
+        blk = sc[start:end] + shift
+        # Causal prediction using PREVIOUS threshold only
+        y_pred[start:end] = (blk >= cur_pos).astype(np.uint8)
+        # Update pseudo-benign reference from lower trim_frac of current window (label-free)
+        if len(blk) >= 20:
+            k_cut = np.quantile(blk, float(trim_frac))
+            ben_cand = blk[blk <= k_cut]
+            if len(ben_cand) >= 10:
+                pseudo_buf.append(ben_cand)
+                if len(pseudo_buf) > 8:
+                    pseudo_buf.pop(0)
+                if w_idx + 1 >= int(warmup_windows):
+                    pool = np.concatenate(pseudo_buf)
+                    q_est = float(np.quantile(pool, float(q)))
+                    # First-gen anchor clamp prevents runaway collapse or explosion
+                    target_pos = min(max(q_est, lo_pos), hi_pos)
+                    cur_pos = (1.0 - float(ema_alpha)) * cur_pos + float(ema_alpha) * target_pos
+                    ref_updates += 1
+    return y_pred, ref_updates, float(cur_pos - shift)
 
 
 def _make_ort_session(path: Path, ort_threads: int) -> ort.InferenceSession:
@@ -262,13 +354,16 @@ def run_worker_model(args):
     per_ds_metrics = {}
     all_y = []
     all_sc = []
+    all_tid = []
     total_extract_sec = 0.0
     total_packets = 0
+    attack_type_table = worker_input.get('attack_type_table')
     for ds, _X_mm, y_arr in loaded_ds:
         sc = first_pass_scores[ds['name']]
         yt = np.asarray(y_arr, dtype=np.uint8)
         yp = (sc >= thr).astype(np.uint8)
-        m = calc_exact_metrics(yt, yp, sc)
+        tids = np.load(ds['tid_path']) if ds.get('tid_path') else None
+        m = calc_exact_metrics(yt, yp, sc, pkt_type_ids=tids, attack_type_table=attack_type_table)
         ds_med = float(statistics.median(per_ds_times[ds['name']]))
         m['model_only_seconds_median'] = ds_med
         m['extract_seconds'] = float(ds['extract_seconds'])
@@ -276,13 +371,16 @@ def run_worker_model(args):
         per_ds_metrics[ds['name']] = m
         all_y.append(yt)
         all_sc.append(sc)
+        if tids is not None:
+            all_tid.append(tids)
         total_extract_sec += float(ds['extract_seconds'])
         total_packets += int(len(yt))
 
     y_concat = np.concatenate(all_y, axis=0)
     sc_concat = np.concatenate(all_sc, axis=0)
+    tid_concat = np.concatenate(all_tid, axis=0) if len(all_tid) == len(all_y) else None
     yp_concat = (sc_concat >= thr).astype(np.uint8)
-    overall = calc_exact_metrics(y_concat, yp_concat, sc_concat)
+    overall = calc_exact_metrics(y_concat, yp_concat, sc_concat, pkt_type_ids=tid_concat, attack_type_table=attack_type_table)
 
     med_sec = float(statistics.median(repeat_model_secs))
     mean_sec = float(statistics.mean(repeat_model_secs))
@@ -299,6 +397,7 @@ def run_worker_model(args):
         'display_name': model_spec['display_name'],
         'supervision': model_spec['supervision'],
         'format': model_spec['format'],
+        'input_features': '71 shared pkt+win' + (' (note: not AfterImage)' if model_spec['name'] == 'kitnet_fp32' else ''),
         'threshold': thr,
         'model_bytes': int(model_spec['total_bytes']),
         'model_size_kb': round(model_spec['total_bytes'] / 1024.0, 2),
@@ -324,6 +423,49 @@ def run_worker_model(args):
         'per_dataset': per_ds_metrics,
         'extra_meta': {k: model_spec[k] for k in ('n_support_vectors', 'note', 'tau_e1', 'tau_e2') if k in model_spec},
     }
+    if getattr(args, '_worker_adapt', False) and model_spec['name'] in ADAPTIVE_CANDIDATES:
+        adapt_y_all = []
+        adapt_per_ds = {}
+        total_ref_updates = 0
+        final_thr = thr
+        for ds, _X_mm, y_arr in loaded_ds:
+            sc = first_pass_scores[ds['name']]
+            yt = np.asarray(y_arr, dtype=np.uint8)
+            yp_a, r_upd, f_thr = apply_causal_adaptive_threshold(sc, thr)
+            total_ref_updates += r_upd
+            final_thr = f_thr
+            tids = np.load(ds['tid_path']) if ds.get('tid_path') else None
+            am = calc_exact_metrics(yt, yp_a, sc, pkt_type_ids=tids, attack_type_table=attack_type_table)
+            am['extract_seconds'] = float(ds['extract_seconds'])
+            am['packets'] = int(len(yt))
+            adapt_per_ds[ds['name']] = am
+            adapt_y_all.append(yp_a)
+        yp_a_concat = np.concatenate(adapt_y_all, axis=0)
+        adapt_overall = calc_exact_metrics(y_concat, yp_a_concat, sc_concat, pkt_type_ids=tid_concat, attack_type_table=attack_type_table)
+        result['adaptive_variant'] = {
+            'name': f'{model_spec["name"]}_adapt',
+            'display_name': f'{model_spec["display_name"]} + AT (rolling)',
+            'supervision': 'unsupervised_benign_only_adaptive',
+            'format': model_spec['format'],
+            'input_features': result['input_features'],
+            'threshold_init': thr,
+            'threshold_final': final_thr,
+            'ref_updates': int(total_ref_updates),
+            'model_bytes': result['model_bytes'],
+            'model_size_kb': result['model_size_kb'],
+            'total_packets': result['total_packets'],
+            'extract_seconds': result['extract_seconds'],
+            'repeats': result['repeats'],
+            'warmup_discarded': result['warmup_discarded'],
+            'model_only_pkt_s_median': result['model_only_pkt_s_median'],
+            'model_only_pkt_s_sd': result['model_only_pkt_s_sd'],
+            'end_to_end_pkt_s_median': result['end_to_end_pkt_s_median'],
+            'end_to_end_pkt_s_sd': result['end_to_end_pkt_s_sd'],
+            'early_exit_rate': None,
+            'peak_rss_mb': result['peak_rss_mb'],
+            'overall': adapt_overall,
+            'per_dataset': adapt_per_ds,
+        }
     Path(args._worker_out).write_text(json.dumps(result, indent=2), encoding='utf-8')
 
 
@@ -540,30 +682,44 @@ def write_markdown_report(report: dict, out_md: Path):
         '',
         '## Bảng 3 — Tổng hợp Kết quả T4 (Unsupervised Benign-Only vs. Supervised Dev Ceiling vs. Proposed)',
         '',
-        '| Nhóm & Mô hình | Format | Size (KB) | F1 | Precision | Recall | FPR | PR-AUC | ROC-AUC | Model-only (pkt/s, med±SD) | End-to-End (pkt/s, med±SD) | Peak RSS (MB) |',
-        '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '| Nhóm & Mô hình | Format | Đặc trưng đầu vào | Size (KB) | F1 | Precision | Recall | FPR | MCC | BalAcc | PR-AUC (rnd) | PR-AUC(B) | ROC-AUC | Model-only (pkt/s, med±SD) | End-to-End (pkt/s, med±SD) | Peak RSS (MB) |',
+        '|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
     all_rows = report['results'] + report['reference_rows']
     for r in all_rows:
         ov = r['overall']
-        grp = 'Unsup' if r['supervision'] == 'unsupervised_benign_only' else ('Sup-Ceiling' if r['supervision'] == 'supervised_dev_ceiling' else 'Proposed')
+        sup = r['supervision']
+        grp = (
+            'Unsup' if sup == 'unsupervised_benign_only'
+            else ('Unsup+AT' if sup == 'unsupervised_benign_only_adaptive'
+            else ('Sup-Ceiling' if sup == 'supervised_dev_ceiling'
+            else ('Trivial' if sup == 'trivial_baseline' else 'Proposed')))
+        )
         mod_str = (
             f'{r["model_only_pkt_s_median"]:,.1f} ± {r["model_only_pkt_s_sd"]:,.1f}'
             if r.get('model_only_pkt_s_median') is not None else 'N/A (full stateful pipeline)'
         )
         e2e_str = (
             f'{r["end_to_end_pkt_s_median"]:,.1f} ± {r.get("end_to_end_pkt_s_sd", 0.0):,.1f}'
-            if r.get('model_only_pkt_s_sd') is not None else f'{r["end_to_end_pkt_s_median"]:,.1f}'
+            if r.get('model_only_pkt_s_sd') is not None else (f'{r["end_to_end_pkt_s_median"]:,.1f}' if r.get('end_to_end_pkt_s_median') is not None else 'N/A')
         )
         sz_str = f'{r["model_size_kb"]:.2f}' if r.get('model_size_kb') is not None else 'N/A'
         rss_str = f'{r["peak_rss_mb"]:.2f}' if r.get('peak_rss_mb') is not None else 'N/A'
         fmt_str = r.get('format', 'onnx_runtime_full')
+        feat_str = r.get('input_features', '71 shared pkt+win')
+        pr_rnd = f' ({ov["pr_auc_random_baseline"]:.2f})' if ov.get('pr_auc_random_baseline') is not None else ''
         lines.append(
-            f'| `[{grp}]` {r["display_name"]} | `{fmt_str}` | {sz_str} | '
+            f'| `[{grp}]` {r["display_name"]} | `{fmt_str}` | {feat_str} | {sz_str} | '
             f'{_fmt_pct(ov.get("f1"))} | {_fmt_pct(ov.get("precision"))} | {_fmt_pct(ov.get("recall"))} | {_fmt_pct(ov.get("fpr"))} | '
-            f'{_fmt_auc(ov.get("pr_auc"))} | {_fmt_auc(ov.get("roc_auc"))} | '
+            f'{_fmt_auc(ov.get("mcc"))} | {_fmt_pct(ov.get("balanced_accuracy"))} | '
+            f'{_fmt_auc(ov.get("pr_auc"))}{pr_rnd} | {_fmt_auc(ov.get("pr_auc_benign"))} | {_fmt_auc(ov.get("roc_auc"))} | '
             f'{mod_str} | {e2e_str} | {rss_str} |'
         )
+    lines.extend([
+        '',
+        '*Ghi chú E2E pkt/s:* Với các baseline T4, `End-to-End` bao gồm đọc PCAP + trích 71 đặc trưng cửa sổ + suy luận mô hình (chưa gồm kiểm tra phiên MQTT stateful như hệ đề xuất). '
+        '`PR-AUC (rnd)` là mốc ngẫu nhiên bằng tỷ lệ tấn công; `PR-AUC(B)` là PR-AUC của lớp benign. `KitNET` trong bảng này dùng chung 71 đặc trưng gói+cửa sổ (không dùng bộ trích AfterImage gốc).',
+    ])
 
     lines.extend([
         '',
@@ -589,8 +745,10 @@ def write_markdown_report(report: dict, out_md: Path):
         ])
         for r in report['results']:
             for ds_name, dm in r['per_dataset'].items():
+                pk_n = dm.get('packets', dm.get('evaluated_packets', 0))
+                ex_s = dm.get('extract_seconds', 0.0)
                 lines.append(
-                    f'| `{ds_name}` | {dm["packets"]:,} | {dm["extract_seconds"]:.2f} | {r["display_name"]} | '
+                    f'| `{ds_name}` | {pk_n:,} | {ex_s:.2f} | {r["display_name"]} | '
                     f'{_fmt_pct(dm["f1"])} | {_fmt_pct(dm["recall"])} | {_fmt_pct(dm["fpr"])} | '
                     f'{_fmt_auc(dm["pr_auc"])} | {_fmt_auc(dm["roc_auc"])} |'
                 )
@@ -610,11 +768,13 @@ def main():
     p.add_argument('--chunk-size', type=int, default=4096)
     p.add_argument('--ort-threads', type=int, default=1)
     p.add_argument('--v8-ref-json', nargs='*', default=None, help='Optional verified on-disk V8.5.2/T3 JSON reports')
+    p.add_argument('--no-adaptive-baselines', action='store_true', help='Disable rolling-window adaptive unsupervised baselines')
     p.add_argument('--out', type=Path, default=None)
     # Internal worker arguments
     p.add_argument('--_worker-model', default=None)
     p.add_argument('--_worker-input', default=None)
     p.add_argument('--_worker-out', default=None)
+    p.add_argument('--_worker-adapt', action='store_true')
     args = p.parse_args()
 
     if args._worker_model:
@@ -638,10 +798,17 @@ def main():
 
     if args.mode == '4ds':
         ds_specs = load_4ds_specs()
+        attack_type_table = None
     else:
         if args.lock_dir is None:
             raise SystemExit('--lock-dir is required for --mode locked')
-        ds_specs = [verify_and_load_locked_dir(args.lock_dir.resolve())]
+        lock_resolved = args.lock_dir.resolve()
+        ds_specs = [verify_and_load_locked_dir(lock_resolved)]
+        lock_doc = json.loads((lock_resolved / 'LOCK.json').read_text(encoding='utf-8'))
+        attack_type_table = lock_doc.get('attack_type_table')
+        tid_file = lock_resolved / 'packet_type_ids.u8'
+        if tid_file.is_file() and attack_type_table:
+            ds_specs[0]['tid_u8'] = np.frombuffer(tid_file.read_bytes(), dtype=np.uint8).copy()
 
     cached_entries = []
     total_packets = 0
@@ -650,10 +817,15 @@ def main():
         x_path, y_path, meta = get_or_build_dataset_cache(
             cache_dir, ds['name'], ds['pcaps'], ds['y_u8'], expected_sha256s=ds['expected_sha256s']
         )
+        tid_path = None
+        if ds.get('tid_u8') is not None:
+            tid_path = Path(y_path).parent / 'tid.npy'
+            np.save(tid_path, ds['tid_u8'])
         cached_entries.append({
             'name': ds['name'],
             'x_path': str(x_path),
             'y_path': str(y_path),
+            'tid_path': str(tid_path) if tid_path is not None else None,
             'packets': int(meta['packets']),
             'extract_seconds': float(meta['extract_seconds']),
         })
@@ -666,9 +838,13 @@ def main():
         )
 
     worker_input_path = out_dir / '_worker_input.json'
-    worker_input_path.write_text(json.dumps({'datasets': cached_entries}, indent=2), encoding='utf-8')
+    worker_input_path.write_text(
+        json.dumps({'datasets': cached_entries, 'attack_type_table': attack_type_table}, indent=2),
+        encoding='utf-8',
+    )
 
     results = []
+    adaptive_results = []
     for name in selected:
         w_out = out_dir / f'_worker_{name}.json'
         cmd = [
@@ -684,19 +860,60 @@ def main():
         ]
         if args.skip_warmup:
             cmd.append('--skip-warmup')
+        if not args.no_adaptive_baselines and name in ADAPTIVE_CANDIDATES:
+            cmd.append('--_worker-adapt')
         print(f'[T4-EVAL] Running {name} (repeats={args.repeats}, warmup={not args.skip_warmup})...', flush=True)
         subprocess.check_call(cmd)
         res = json.loads(w_out.read_text(encoding='utf-8'))
+        adapt_v = res.pop('adaptive_variant', None)
         ov = res['overall']
         print(
-            f'  -> {name:18s} | F1={ov["f1"]*100:.3f}% FPR={ov["fpr"]*100:.3f}% '
+            f'  -> {name:18s} | F1={ov["f1"]*100:.3f}% FPR={ov["fpr"]*100:.3f}% MCC={ov["mcc"]:.3f} '
             f'PR-AUC={_fmt_auc(ov["pr_auc"])} | mod={res["model_only_pkt_s_median"]:,.1f} pkt/s '
             f'e2e={res["end_to_end_pkt_s_median"]:,.1f} pkt/s | RSS={res["peak_rss_mb"]} MB',
             flush=True,
         )
         results.append(res)
+        if adapt_v is not None:
+            aov = adapt_v['overall']
+            print(
+                f'     +AT {adapt_v["name"]:21s} | F1={aov["f1"]*100:.3f}% FPR={aov["fpr"]*100:.3f}% '
+                f'MCC={aov["mcc"]:.3f} upd={adapt_v["ref_updates"]}',
+                flush=True,
+            )
+            adaptive_results.append(adapt_v)
 
+    results.extend(adaptive_results)
     ref_rows = _extract_v8_reference_rows(args.v8_ref_json, args.mode)
+    # Add trivial Always-Attack baseline from exact label counts
+    if results:
+        ref_ov = results[0]['overall']
+        n_pos = int(ref_ov['tp'] + ref_ov['fn'])
+        n_neg = int(ref_ov['fp'] + ref_ov['tn'])
+        n_tot = n_pos + n_neg
+        atk_rate = n_pos / max(1, n_tot)
+        triv_f1 = (2.0 * n_pos) / max(1, 2 * n_pos + n_neg)
+        ref_rows.append({
+            'name': 'trivial_always_attack',
+            'display_name': 'Always-Attack (y_hat=1)',
+            'supervision': 'trivial_baseline',
+            'format': 'trivial',
+            'input_features': 'none',
+            'model_size_kb': 0.0,
+            'overall': {
+                'evaluated_packets': n_tot,
+                'unknown': int(ref_ov.get('unknown', 0)),
+                'tp': n_pos, 'fp': n_neg, 'tn': 0, 'fn': 0,
+                'attack_rate': atk_rate,
+                'precision': atk_rate, 'recall': 1.0, 'f1': triv_f1, 'fpr': 1.0,
+                'mcc': 0.0, 'balanced_accuracy': 0.5,
+                'pr_auc': atk_rate, 'pr_auc_random_baseline': atk_rate,
+                'pr_auc_benign': 1.0 - atk_rate, 'roc_auc': 0.5,
+            },
+            'early_exit_rate': None,
+            'end_to_end_pkt_s_median': None,
+            'peak_rss_mb': None,
+        })
     import platform
     report = {
         'created_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),

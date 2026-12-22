@@ -1,0 +1,11 @@
+﻿Section,Comparison_or_Dataset,Count_A,Count_B,Stat_or_ExitedRate,P_or_OverallRate,Pass_or_Sig
+mcnemar_t4_blind_8h,t3_q8_vs_v85_q8,8785,149,8346.01,0,YES
+mcnemar_t4_blind_8h,t3_q8_vs_no_eefp_q8,0,0,0.00,1,NO
+mcnemar_t4_blind_8h,t3_q8_vs_no_at_q8,46,464625,464485.02,0,YES
+mcnemar_t4_blind_8h,t3_q8_vs_t3_fp32,11371,15,11324.08,0,YES
+mcnemar_serfling_vs_128,serfling157_vs_fixed128,0,150,148.01,1.401e-45,YES
+t3_disagreement_4ds,mqtt_ids2020_260k,1019,138491,0.7358%,0.3919%,YES
+t3_disagreement_4ds,gothx_v1,25,112721,0.0222%,0.0084%,YES
+t3_disagreement_4ds,mqttset,1,79246,0.0013%,0.0004%,YES
+t3_disagreement_4ds,edge,25,315305,0.0079%,0.0063%,YES
+t3_disagreement_t4,t4_blind_8h,0,561799,0.0000%,0.0000%,YES

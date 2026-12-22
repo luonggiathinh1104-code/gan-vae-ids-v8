@@ -130,6 +130,17 @@ def check_manifest_and_models(models_dir: Path):
             n_sv = len(svm.support_)
             if n_sv > 250:
                 raise AssertionError(f'OC-SVM support vector count {n_sv} > 250')
+        elif name == 'isolation_forest':
+            iforest = joblib.load(models_dir / spec['files'][0])
+            sc_check = -iforest.decision_function(dummy)
+            if not np.all(np.isfinite(sc_check)):
+                raise AssertionError('Isolation Forest returned non-finite scores')
+            thr_if = float(spec['threshold'])
+            if not (-0.5 <= thr_if <= 0.05):
+                raise AssertionError(
+                    f'Isolation Forest threshold out of sanity range: {thr_if:.6f} '
+                    '(expected <= 0.05; check for sequential benign calibration drift)'
+                )
 
     assert 'torch' not in sys.modules, 'verify_t4_baselines imported torch during Torch-free ORT check!'
 
@@ -230,8 +241,8 @@ def check_synthetic_locked_eval(models_dir: Path):
         rep = json.loads(rep_json.read_text(encoding='utf-8'))
         if rep.get('power_measurement', {}).get('status') != 'NOT_MEASURED':
             raise AssertionError('Expected power_measurement.status == NOT_MEASURED')
-        if len(rep.get('results', [])) != 11:
-            raise AssertionError(f'Expected 11 results, got {len(rep.get("results", []))}')
+        if len(rep.get('results', [])) not in (11, 15):
+            raise AssertionError(f'Expected 11 (or 15 with adaptive) results, got {len(rep.get("results", []))}')
 
         for r in rep['results']:
             ov = r['overall']
@@ -240,16 +251,22 @@ def check_synthetic_locked_eval(models_dir: Path):
                 raise AssertionError(f'{r["name"]}: CM sum mismatch')
             exp_p = tp / (tp + fp) if (tp + fp) else 0.0
             exp_r = tp / (tp + fn) if (tp + fn) else 0.0
+            exp_tnr = tn / (tn + fp) if (tn + fp) else 0.0
             exp_f1 = 2 * tp / (2 * tp + fp + fn) if (2 * tp + fp + fn) else 0.0
             exp_fpr = fp / (fp + tn) if (fp + tn) else 0.0
+            exp_bal = 0.5 * (exp_r + exp_tnr)
+            mcc_d = math.sqrt(float(tp + fp) * float(tp + fn) * float(tn + fp) * float(tn + fn))
+            exp_mcc = ((tp * tn - fp * fn) / mcc_d) if mcc_d > 0 else 0.0
             if not (
                 math.isclose(ov['precision'], exp_p, abs_tol=1e-9)
                 and math.isclose(ov['recall'], exp_r, abs_tol=1e-9)
                 and math.isclose(ov['f1'], exp_f1, abs_tol=1e-9)
                 and math.isclose(ov['fpr'], exp_fpr, abs_tol=1e-9)
+                and math.isclose(ov['balanced_accuracy'], exp_bal, abs_tol=1e-9)
+                and math.isclose(ov['mcc'], exp_mcc, abs_tol=1e-9)
             ):
-                raise AssertionError(f'{r["name"]}: CM metric formula mismatch')
-            for auc_k in ('pr_auc', 'roc_auc'):
+                raise AssertionError(f'{r["name"]}: CM/MCC/BalAcc metric formula mismatch')
+            for auc_k in ('pr_auc', 'pr_auc_benign', 'roc_auc'):
                 v = ov[auc_k]
                 if v is None or not (0.0 <= v <= 1.0):
                     raise AssertionError(f'{r["name"]}: invalid {auc_k}={v}')

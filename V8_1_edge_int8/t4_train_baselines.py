@@ -58,32 +58,30 @@ from t4_feature_extract import (
 SEED = 20261217
 
 # Benign-only Edge source slices (`skip=15000, limit=5000`, strictly disjoint from test prefix 0..9,999).
-_TR_DIR = EDGE_ROOT.parent / 'datasets' / 'train_benign_edge'
 BENIGN_EDGE_SPECS = [
-    (_TR_DIR / 'edge_distance.pcap', 0, 5000, 'edge_distance'),
-    (_TR_DIR / 'edge_flame.pcap', 0, 5000, 'edge_flame'),
-    (_TR_DIR / 'edge_heart.pcap', 0, 5000, 'edge_heart'),
-    (_TR_DIR / 'edge_ir.pcap', 0, 5000, 'edge_ir'),
-    (_TR_DIR / 'edge_modbus.pcap', 0, 5000, 'edge_modbus'),
-    (_TR_DIR / 'edge_ph.pcap', 0, 5000, 'edge_ph'),
-    (_TR_DIR / 'edge_soil.pcap', 0, 5000, 'edge_soil'),
-    (_TR_DIR / 'edge_sound.pcap', 0, 5000, 'edge_sound'),
-    (_TR_DIR / 'edge_temp.pcap', 0, 5000, 'edge_temp'),
-    (_TR_DIR / 'edge_water.pcap', 0, 5000, 'edge_water'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Distance.pcap'), 15000, 5000, 'edge_distance'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Flame_Sensor.pcap'), 15000, 5000, 'edge_flame'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Heart_Rate.pcap'), 15000, 5000, 'edge_heart'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\IR_Receiver.pcap'), 15000, 5000, 'edge_ir'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Modbus.pcap'), 15000, 5000, 'edge_modbus'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\phValue.pcap'), 15000, 5000, 'edge_ph'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Soil_Moisture.pcap'), 15000, 5000, 'edge_soil'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Sound_Sensor.pcap'), 15000, 5000, 'edge_sound'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Temperature_and_Humidity.pcap'), 15000, 5000, 'edge_temp'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Water_Level.pcap'), 15000, 5000, 'edge_water'),
 ]
 
 # Packet-disjoint dev streams for supervised ceiling models (matching V8_eefp/train_eefp.py).
-_DEV_DIR = EDGE_ROOT.parent / 'datasets' / 'dev_unlabeled'
 SUPERVISED_DEV_SPECS = [
-    (_DEV_DIR / 'ids2020_normal_0_30k.pcap', 0, 0, 30000, 'ids2020_normal_0_30k'),
-    (_DEV_DIR / 'edge_modbus_60k_75k.pcap', 0, 0, 15000, 'edge_modbus_60k_75k'),
-    (_DEV_DIR / 'edge_temp_60k_75k.pcap', 0, 0, 15000, 'edge_temp_60k_75k'),
-    (_DEV_DIR / 'mqttset_benign_120k_140k.pcap', 0, 0, 20000, 'mqttset_benign_120k_140k'),
-    (_DEV_DIR / 'mqttset_malaria_60k_80k.pcap', 1, 0, 20000, 'mqttset_malaria_60k_80k'),
-    (_DEV_DIR / 'ids2020_bruteforce_0_15k.pcap', 1, 0, 15000, 'ids2020_bruteforce_0_15k'),
-    (_DEV_DIR / 'edge_syn_60k_70k.pcap', 1, 0, 10000, 'edge_syn_60k_70k'),
-    (_DEV_DIR / 'edge_udp_60k_68k.pcap', 1, 0, 8000, 'edge_udp_60k_68k'),
-    (_DEV_DIR / 'edge_http_60k_67k.pcap', 1, 0, 7000, 'edge_http_60k_67k'),
+    (Path(r'D:\Dataset\MQTT_IDS2020\pcap_files\normal.pcap'), 0, 0, 30000, 'ids2020_normal_0_30k'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Modbus.pcap'), 0, 60000, 15000, 'edge_modbus_60k_75k'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\Temperature_and_Humidity.pcap'), 0, 60000, 15000, 'edge_temp_60k_75k'),
+    (Path(r'D:\Dataset\PCAP_MQTTSET\capture_1w.pcap'), 0, 120000, 20000, 'mqttset_benign_120k_140k'),
+    (Path(r'D:\Dataset\PCAP_MQTTSET\capture_malariaDoS.pcap'), 1, 60000, 20000, 'mqttset_malaria_60k_80k'),
+    (Path(r'D:\Dataset\MQTT_IDS2020\pcap_files\mqtt_bruteforce.pcap'), 1, 0, 15000, 'ids2020_bruteforce_0_15k'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\DDoS TCP SYN Flood Attacks.pcap'), 1, 60000, 10000, 'edge_syn_60k_70k'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\DDoS UDP Flood Attacks.pcap'), 1, 60000, 8000, 'edge_udp_60k_68k'),
+    (Path(r'D:\Dataset\DNN_EDGE_PCAP\DDoS HTTP Flood Attacks.pcap'), 1, 60000, 7000, 'edge_http_60k_67k'),
 ]
 
 
@@ -425,6 +423,7 @@ def train_unsupervised_baselines(
     Z_benign_cal: np.ndarray,
     out_dir: Path,
     quick: bool = False,
+    seed: int = SEED,
 ) -> list:
     """Train & threshold-calibrate ALL 8 unsupervised baselines strictly without attack labels.
 
@@ -432,7 +431,7 @@ def train_unsupervised_baselines(
     `Z_benign_cal`) and contains zero label parameters. Thresholds are fixed at the 99th
     percentile (`alpha = 0.01`) on `Z_benign_cal`.
     """
-    _set_seeds(SEED)
+    _set_seeds(seed)
     epochs = 2 if quick else 16
     kit_ens_ep = 2 if quick else 12
     kit_out_ep = 2 if quick else 14
@@ -502,7 +501,7 @@ def train_unsupervised_baselines(
         n_estimators=20 if quick else 100,
         max_samples=min(256, len(Z_benign_train)),
         contamination=0.01,
-        random_state=SEED,
+        random_state=seed,
         n_jobs=1,
     )
     iforest.fit(Z_benign_train)
@@ -519,14 +518,15 @@ def train_unsupervised_baselines(
         'total_bytes': int(if_path.stat().st_size),
         'sha256s': {if_path.name: sha256_file(if_path)},
         'threshold': if_thr,
+        'offset_': float(iforest.offset_),
         'normalizer_key': 'benign_edge',
         'calibration_alpha': 0.01,
         'calibration_rows': int(len(Z_benign_cal)),
     })
-    print(f'[T4-UNSUP] {"isolation_forest":18s} | size={if_path.stat().st_size/1024.0:6.2f} KB | thr(q99)={if_thr:.6f}', flush=True)
+    print(f'[T4-UNSUP] {"isolation_forest":18s} | size={if_path.stat().st_size/1024.0:6.2f} KB | thr(q99)={if_thr:.6f} (offset={iforest.offset_:.5f})', flush=True)
 
     # 8. OC-SVM (bounded support vectors for Pi 4 tractability)
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     max_svm_rows = min(1000 if quick else 4000, len(Z_benign_train))
     idx_svm = rng.choice(len(Z_benign_train), size=max_svm_rows, replace=False)
     ocsvm = OneClassSVM(kernel='rbf', nu=0.01, gamma='scale')
@@ -570,9 +570,10 @@ def train_supervised_ceilings(
     y_sup_val: np.ndarray,
     out_dir: Path,
     quick: bool = False,
+    seed: int = SEED,
 ) -> list:
     """Train & export Torch-free supervised ceiling models strictly on packet-disjoint dev split."""
-    _set_seeds(SEED)
+    _set_seeds(seed)
     specs = []
     epochs = 2 if quick else 16
 
@@ -659,7 +660,7 @@ def train_supervised_ceilings(
         max_depth=16,
         min_samples_leaf=4,
         class_weight='balanced',
-        random_state=SEED,
+        random_state=seed,
         n_jobs=1,
     )
     rf.fit(Z_sup_train, y_sup_train)
@@ -683,7 +684,7 @@ def train_supervised_ceilings(
         max_iter=20 if quick else 100,
         max_depth=8,
         learning_rate=0.1,
-        random_state=SEED,
+        random_state=seed,
     )
     hgbt.fit(Z_sup_train, y_sup_train)
     hgbt_path = out_dir / 'hist_gbt.joblib'
@@ -704,11 +705,38 @@ def train_supervised_ceilings(
     return specs
 
 
-def load_or_extract_benign_edge(cache_dir: Path):
+def _stratified_benign_resplit(X_train_seq: np.ndarray, X_cal_seq: np.ndarray, n_sensors: int, seed: int):
+    """Deterministically shuffle each benign sensor slice (5000 rows) into 80/20 train/cal
+    so train and calibration are exchangeable without sequential drift (zero test overlap)."""
+    rng = np.random.default_rng(seed)
+    tr_n = len(X_train_seq) // n_sensors
+    ca_n = len(X_cal_seq) // n_sensors
+    if tr_n * n_sensors != len(X_train_seq) or ca_n * n_sensors != len(X_cal_seq):
+        full = np.concatenate([X_train_seq, X_cal_seq], axis=0)
+        perm = rng.permutation(len(full))
+        cut = int(len(full) * 0.8)
+        return full[perm[:cut]], full[perm[cut:]]
+    tr_parts, ca_parts = [], []
+    for i in range(n_sensors):
+        slice_i = np.concatenate([
+            X_train_seq[i * tr_n:(i + 1) * tr_n],
+            X_cal_seq[i * ca_n:(i + 1) * ca_n],
+        ], axis=0)
+        perm = rng.permutation(len(slice_i))
+        cut = int(len(slice_i) * 0.8)
+        tr_parts.append(slice_i[perm[:cut]])
+        ca_parts.append(slice_i[perm[cut:]])
+    return np.concatenate(tr_parts, axis=0), np.concatenate(ca_parts, axis=0)
+
+
+def load_or_extract_benign_edge(cache_dir: Path, seed: int = SEED, shuffled: bool = True):
     cache_path = cache_dir / 'benign_edge_50k.npz'
     if cache_path.is_file():
         d = np.load(cache_path, allow_pickle=False)
-        return d['X_train'], d['X_cal']
+        X_tr, X_ca = d['X_train'], d['X_cal']
+        if shuffled:
+            return _stratified_benign_resplit(X_tr, X_ca, len(BENIGN_EDGE_SPECS), seed)
+        return X_tr, X_ca
     train_parts = []
     cal_parts = []
     for path, skip_n, limit_n, name in BENIGN_EDGE_SPECS:
@@ -721,6 +749,8 @@ def load_or_extract_benign_edge(cache_dir: Path):
     X_cal = np.concatenate(cal_parts, axis=0)
     cache_dir.mkdir(parents=True, exist_ok=True)
     np.savez(cache_path, X_train=X_train, X_cal=X_cal)
+    if shuffled:
+        return _stratified_benign_resplit(X_train, X_cal, len(BENIGN_EDGE_SPECS), seed)
     return X_train, X_cal
 
 
@@ -751,16 +781,19 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--out-dir', type=Path, default=EDGE_ROOT / 't4_baselines' / 'models')
     p.add_argument('--cache-dir', type=Path, default=EDGE_ROOT / 't4_baselines' / 'train_cache')
+    p.add_argument('--seed', type=int, default=SEED, help='Deterministic RNG seed for splitting & training')
+    p.add_argument('--sequential-split', action='store_true', help='Use legacy sequential 80/20 benign split (not recommended)')
     p.add_argument('--quick-test', action='store_true', help='Synthetic tiny smoke-train (for unit tests only)')
     args = p.parse_args()
 
     out_dir = args.out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
-    _set_seeds(SEED)
+    seed = int(args.seed)
+    _set_seeds(seed)
 
     if args.quick_test:
-        rng = np.random.default_rng(SEED)
+        rng = np.random.default_rng(seed)
         X_b_tr = np.abs(rng.normal(2.0, 0.5, size=(600, N_FEATURES))).astype(np.float32)
         X_b_cal = np.abs(rng.normal(2.0, 0.5, size=(200, N_FEATURES))).astype(np.float32)
         X_s_tr = np.vstack([
@@ -774,7 +807,7 @@ def main():
         ]).astype(np.float32)
         y_s_val = np.array([0] * 100 + [1] * 100, dtype=np.uint8)
     else:
-        X_b_tr, X_b_cal = load_or_extract_benign_edge(args.cache_dir.resolve())
+        X_b_tr, X_b_cal = load_or_extract_benign_edge(args.cache_dir.resolve(), seed=seed, shuffled=not args.sequential_split)
         X_s_tr, y_s_tr, X_s_val, y_s_val = load_or_extract_supervised_dev(args.cache_dir.resolve())
 
     norm_benign = fit_benign_normalizer(X_b_tr)
@@ -787,12 +820,13 @@ def main():
     Z_s_tr = transform_71(X_s_tr, norm_sup)
     Z_s_val = transform_71(X_s_val, norm_sup)
 
-    unsup_specs = train_unsupervised_baselines(Z_b_tr, Z_b_cal, out_dir, quick=args.quick_test)
-    sup_specs = train_supervised_ceilings(Z_s_tr, y_s_tr, Z_s_val, y_s_val, out_dir, quick=args.quick_test)
+    unsup_specs = train_unsupervised_baselines(Z_b_tr, Z_b_cal, out_dir, quick=args.quick_test, seed=seed)
+    sup_specs = train_supervised_ceilings(Z_s_tr, y_s_tr, Z_s_val, y_s_val, out_dir, quick=args.quick_test, seed=seed)
 
     manifest = {
         'created_at_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-        'seed': SEED,
+        'seed': seed,
+        'benign_split': 'sequential_legacy' if args.sequential_split else 'per_sensor_shuffled_80_20',
         'quick_test': bool(args.quick_test),
         'n_features': N_FEATURES,
         'normalizer_file': norm_path.name,

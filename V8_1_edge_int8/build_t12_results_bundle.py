@@ -829,6 +829,79 @@ def main():
             t10x_rows,
         )
 
+    # ---- Table 11, 12, 13 & Figure 9: Reviewer Critique Fixes (2026-12-22) ----
+    rf_p = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
+    t4_b8_p = EDGE_ROOT / 'outputs' / 't4_blind8h_pc' / 'T4_BENCHMARK_REPORT.json'
+    if rf_p.is_file() and t4_b8_p.is_file():
+        rf = _jload(rf_p)
+        t4_b8 = _jload(t4_b8_p)
+        t11_rows = []
+        for ck, m in rf['t4_blind_8h_ablation'].items():
+            ci_f1 = m['bootstrap_95_ci']['f1']
+            ci_mcc = m['bootstrap_95_ci']['mcc']
+            t11_rows.append([
+                't4_blind_8h_ablation', ck, m['evaluated_packets'],
+                m['tp'], m['fp'], m['tn'], m['fn'],
+                f"{m['f1']*100:.3f}", f"{m['fpr']*100:.3f}", f"{m['mcc']:.4f}",
+                f"{m['balanced_accuracy']*100:.3f}",
+                f"{m.get('macro_recall_8', 0)*100:.3f}",
+                f"{ci_f1['lo_95']*100:.3f}-{ci_f1['hi_95']*100:.3f}",
+                f"{ci_mcc['lo_95']:.4f}-{ci_mcc['hi_95']:.4f}",
+                f"{m['early_exit_rate']*100:.2f}",
+                f"{m['throughput_pkt_s']:.1f}",
+            ])
+        for r in t4_b8['results'] + [x for x in t4_b8['reference_rows'] if x['supervision'] == 'trivial_baseline']:
+            ov = r['overall']
+            t11_rows.append([
+                f"t4_blind_8h_{r['supervision']}", r['name'], ov['evaluated_packets'],
+                ov['tp'], ov['fp'], ov['tn'], ov['fn'],
+                f"{ov['f1']*100:.3f}", f"{ov['fpr']*100:.3f}", f"{ov['mcc']:.4f}",
+                f"{ov['balanced_accuracy']*100:.3f}",
+                f"{ov.get('macro_recall_by_attack', 0)*100:.3f}" if ov.get('macro_recall_by_attack') is not None else 'N/A',
+                'N/A', 'N/A',
+                f"{(r.get('early_exit_rate') or 0)*100:.2f}" if r.get('early_exit_rate') is not None else 'N/A',
+                f"{r['end_to_end_pkt_s_median']:.1f}" if r.get('end_to_end_pkt_s_median') is not None else 'N/A',
+            ])
+        _write_csv(
+            tables_dir / 'Table11_t4_blind8h_unified_mcc.csv',
+            ['Group', 'Model_or_Config', 'Packets', 'TP', 'FP', 'TN', 'FN', 'F1_pct', 'FPR_pct', 'MCC', 'BalAcc_pct', 'MacroRecall8_pct', 'F1_95CI', 'MCC_95CI', 'EE_pct', 'Throughput_pps'],
+            t11_rows,
+        )
+
+        t12_rows = []
+        for mk, mv in rf['t4_blind_8h_mcnemar'].items():
+            t12_rows.append(['mcnemar_t4_blind_8h', mk, mv['n01_a_wrong_b_right'], mv['n10_a_right_b_wrong'], f"{mv['chi2_cc']:.2f}", f"{mv['p_exact_two_sided']:.4g}", 'YES' if mv['significant_0_05'] else 'NO'])
+        sv = rf['serfling_vs_128_t4_blind_8h']
+        t12_rows.append(['mcnemar_serfling_vs_128', 'serfling157_vs_fixed128', sv['mcnemar']['n01_a_wrong_b_right'], sv['mcnemar']['n10_a_right_b_wrong'], f"{sv['mcnemar']['chi2_cc']:.2f}", f"{sv['mcnemar']['p_exact_two_sided']:.4g}", 'YES' if sv['mcnemar']['significant_0_05'] else 'NO'])
+        for ds, dv in rf['four_ds_ablation'].items():
+            dis = dv['t3_disagreement_vs_no_eefp']
+            t12_rows.append(['t3_disagreement_4ds', ds, dis['disagree_count'], dis['early_exited_packets'], f"{dis['disagree_rate_among_exited']*100:.4f}%", f"{dis['disagree_rate_overall']*100:.4f}%", 'YES' if dis['disagree_rate_among_exited'] <= 0.01 else 'CHECK'])
+        dis_t4 = rf['t4_blind_8h_t3_disagreement']
+        t12_rows.append(['t3_disagreement_t4', 't4_blind_8h', dis_t4['disagree_vs_no_eefp_count'], dis_t4['early_exited_packets'], f"{dis_t4['disagree_rate_among_exited']*100:.4f}%", f"{dis_t4['disagree_rate_overall']*100:.4f}%", 'YES'])
+        _write_csv(
+            tables_dir / 'Table12_mcnemar_and_t3_audit.csv',
+            ['Section', 'Comparison_or_Dataset', 'Count_A', 'Count_B', 'Stat_or_ExitedRate', 'P_or_OverallRate', 'Pass_or_Sig'],
+            t12_rows,
+        )
+
+        t13_rows = []
+        for ak, av in rf['peak_flood_rates_t4_blind_8h']['per_attack'].items():
+            t13_rows.append(['peak_flood_rate', ak, av['packets_in_window'], av['mean_pps'], av['peak_1s_pps'], av['p95_1s_pps'], 'YES' if av['exceeds_pre_t7_653pps'] else 'NO', 'YES' if av['exceeds_post_t7_1373pps'] else 'NO'])
+        for uk, uv in rf.get('unconstrained_rolling_q99_t4_blind_8h', {}).items():
+            if isinstance(uv, dict) and 'f1' in uv:
+                t13_rows.append(['unconstrained_rolling_q99', uk, uv['evaluated_packets'], f"{uv['f1']*100:.3f}%", f"{uv['fpr']*100:.3f}%", f"{uv['mcc']:.4f}", f"{uv.get('macro_recall_8', 0)*100:.2f}%", f"{uv['threshold_init']:.4f}->{uv['threshold_final']:.4f}"])
+        _write_csv(
+            tables_dir / 'Table13_peak_flood_and_rolling_q99.csv',
+            ['Section', 'Name', 'Packets', 'Mean_pps_or_F1', 'Peak1s_or_FPR', 'P95_or_MCC', 'Exceed653_or_MacRec', 'Exceed1373_or_ThrShift'],
+            t13_rows,
+        )
+
+        roc_png = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'ROC_INVERSION_SCORE_DIST.png'
+        if roc_png.is_file():
+            shutil.copy2(roc_png, figs_dir / 'Figure9_roc_inversion_score_dist.png')
+            from PIL import Image
+            Image.open(roc_png).convert('RGB').save(figs_dir / 'Figure9_roc_inversion_score_dist.pdf', 'PDF', resolution=300.0)
+
     # ---- Pseudocode + Testbed + Limitations ----
     write_pseudocode_md(out_dir / 'ALGORITHM_PSEUDOCODE.md', t8, t9, t4_blind, t7_rpi4_summary=t7_rpi4_summary)
 

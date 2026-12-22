@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-22T11:01:18.481759+00:00",
+  "generated_at_utc": "2026-12-22T12:22:47.017954+00:00",
   "generator": "build_t12_results_bundle.py",
   "rpi4_post_t7_present": true,
   "t4_blind_8h_lock_sha256_verified": true,
@@ -12,7 +12,7 @@
     },
     "figures/Figure1_architecture_3exit_conformal.pdf": {
       "bytes": 85187,
-      "sha256": "c7265d04372dd63c4127193fa19c389ca438fbe27d3cd70cd7e239e9cc046463"
+      "sha256": "6ad75b7b0c92ce9e06dc5157cab873af4fa5235da0c7772e6206bce4b65169b3"
     },
     "figures/Figure1_architecture_3exit_conformal.png": {
       "bytes": 594913,
@@ -28,7 +28,7 @@
     },
     "figures/Figure3_rpi4_throughput_stress.pdf": {
       "bytes": 49918,
-      "sha256": "ee7da86d36ed0b1c8e72e7d492a19fd8ccd2632ad4d76a2896f99dc9386f5a3d"
+      "sha256": "b5fb092ba82647199b562fff96f0b178aa8b96e9b9385b3821ff89e8c71960e4"
     },
     "figures/Figure3_rpi4_throughput_stress.png": {
       "bytes": 335038,
@@ -36,7 +36,7 @@
     },
     "figures/Figure4_profile_breakdown.pdf": {
       "bytes": 47366,
-      "sha256": "53566ceff5e2193e9f3b347a7d204950d6a20644aa56d9ffa8754624654de75f"
+      "sha256": "eff27054d2703ee190322eb6c3b94d3f2370e06eaf0ffc98d366ddee7592e66c"
     },
     "figures/Figure4_profile_breakdown.png": {
       "bytes": 333779,
@@ -60,7 +60,7 @@
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
       "bytes": 39590,
-      "sha256": "8756a8220b5b77d3762293021735e80f1b5ec6295210f5be29143b128b616ba2"
+      "sha256": "4d2bdead5f8e8a56ebce5c49d921018c154fb271049e89d61a4eb9d121853161"
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.png": {
       "bytes": 224241,
@@ -76,7 +76,7 @@
     },
     "figures/Figure9_roc_inversion_score_dist.pdf": {
       "bytes": 572792,
-      "sha256": "9faaa104fb1fb28aaf424f431cc9804068bd0ccf3a3dde30b806cc0417fdf90f"
+      "sha256": "c4f56ddb55e36e9faa421eff61b0ffdab833ef0b5b58c53d15a7e20cce29efd3"
     },
     "figures/Figure9_roc_inversion_score_dist.png": {
       "bytes": 310879,
@@ -99,8 +99,8 @@
       "sha256": "cfc33c874fec5c48bc82438adb06869e9db6944d6a52c8c12f38fd062f92cc26"
     },
     "tables/Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv": {
-      "bytes": 1048,
-      "sha256": "6bdab3f7b8812f9d1dc8d26270399ff90ba56055a5922c5b2521f3ad2f830f7d"
+      "bytes": 1639,
+      "sha256": "64e8e46fbf5cf0794422eb82d404ec09b1c77a88a81b70aefbf7197803635d9e"
     },
     "tables/Table1_datasets.csv": {
       "bytes": 712,

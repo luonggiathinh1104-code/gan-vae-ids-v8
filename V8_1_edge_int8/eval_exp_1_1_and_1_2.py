@@ -59,6 +59,16 @@ CONFIGS = {
         '--precision', 'int8_ptq_mixed',
         '--adaptive-behavior', '--continuous-stream', '--conformal-eefp', '--fixed',
     ],
+    'v853_at_v2_q8_0': [
+        '--precision', 'int8_ptq_mixed',
+        '--adaptive-behavior', '--continuous-stream', '--conformal-eefp', '--at-v2',
+        '--max-packets', '512', '--max-buffer-seconds', '10.0',
+    ],
+    'v853_at_v2_fp32': [
+        '--precision', 'fp32',
+        '--adaptive-behavior', '--continuous-stream', '--conformal-eefp', '--at-v2',
+        '--max-packets', '512', '--max-buffer-seconds', '10.0',
+    ],
 }
 
 FEATURE_COLS = (
@@ -561,7 +571,7 @@ def _write_markdown(report: dict, md_path: Path) -> None:
         '| Cấu hình | FP / Tổng gói | Overall FPR | Warm-up (W1–W5) FPR | Post-warmup (W6+) FPR | EE% | Exit-1 FPR | Exit-2 FPR | Exit-3 FPR | Ref Upd | Throughput (pkt/s) | Peak RSS (MB) |',
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
-    for cfg in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+    for cfg in CONFIGS.keys():
         r = report['exp_1_1']['configs'][cfg]
         pe = r['per_exit']
         lines.append(
@@ -597,7 +607,7 @@ def _write_markdown(report: dict, md_path: Path) -> None:
         '| Cấu hình | TP | FP | TN | FN | Prec | Rec | F1 | FPR | MCC | BalAcc | MacroRec(8) | PR-AUC | ROC-AUC | EE% |',
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ])
-    for cfg in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+    for cfg in CONFIGS.keys():
         r = report['exp_1_2']['configs'][cfg]
         lines.append(
             f"| `{cfg}` | {r['tp']:,} | {r['fp']:,} | {r['tn']:,} | {r['fn']:,} "
@@ -613,7 +623,7 @@ def _write_markdown(report: dict, md_path: Path) -> None:
         '| Cấu hình | Quiet-Gap All (FP/Ben) | Pre-Burst (FP/Ben) | Inter-Burst Gaps (FP/Ben) | Post-Burst (FP/Ben) | During-Burst (FP/Ben) | Flow-F1 (Maj) | Flow-F1 (Any) |',
         '|---|---:|---:|---:|---:|---:|---:|---:|',
     ])
-    for cfg in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+    for cfg in CONFIGS.keys():
         r = report['exp_1_2']['configs'][cfg]
         bs = r['benign_phase_split']
         fl = r['flow_level']
@@ -630,17 +640,21 @@ def _write_markdown(report: dict, md_path: Path) -> None:
         '',
         '### Recall theo 8 loại tấn công (Exp 1.2)',
         '',
-        '| Kịch bản | Số gói tấn công | `t3_conformal_q8_0` | `t3_conformal_fp32` | `no_at_q8_0` |',
-        '|---|---:|---:|---:|---:|',
+        '| Kịch bản | Số gói tấn công | `t3_conformal_q8_0` | `t3_conformal_fp32` | `no_at_q8_0` | `v853_at_v2_q8_0` | `v853_at_v2_fp32` |',
+        '|---|---:|---:|---:|---:|---:|---:|',
     ])
     for at in report['exp_1_2']['attack_type_table']:
         q8 = report['exp_1_2']['configs']['t3_conformal_q8_0']['per_attack'][at]
         fp32 = report['exp_1_2']['configs']['t3_conformal_fp32']['per_attack'][at]
         na = report['exp_1_2']['configs']['no_at_q8_0']['per_attack'][at]
+        v8q = report['exp_1_2']['configs']['v853_at_v2_q8_0']['per_attack'][at]
+        v8f = report['exp_1_2']['configs']['v853_at_v2_fp32']['per_attack'][at]
         lines.append(
             f"| `{at}` | {q8['total']:,} | {_pct(q8['recall'])} ({q8['tp']:,}/{q8['total']:,}) "
             f"| {_pct(fp32['recall'])} ({fp32['tp']:,}/{fp32['total']:,}) "
-            f"| {_pct(na['recall'])} ({na['tp']:,}/{na['total']:,}) |"
+            f"| {_pct(na['recall'])} ({na['tp']:,}/{na['total']:,}) "
+            f"| {_pct(v8q['recall'])} ({v8q['tp']:,}/{v8q['total']:,}) "
+            f"| {_pct(v8f['recall'])} ({v8f['tp']:,}/{v8f['total']:,}) |"
         )
 
     md_path.write_text('\n'.join(lines) + '\n', encoding='utf-8')

@@ -36,7 +36,12 @@ class TargetReference:
   from runtime.config_loader import get_config
   self.window=0;self.groups=OrderedDict();self.events=deque(maxlen=128);self._cached_collect=None
   self.adaptive_behavior=False
+  self.at_v2=False
   self.policy=dict(get_config()['drift_adaptation']['target_reference'])
+ def has_active_ref(self):
+  return any(g.get('active') is not None for g in self.groups.values())
+ def has_full_ref(self):
+  return any(g.get('active') is not None and not g['active'].get('is_bootstrap',False) for g in self.groups.values())
  def channels(self,state,x,mu,rec):
   d=mu-state['center']
   return np.c_[rec,np.log1p(np.maximum(np.einsum('ij,jk,ik->i',d,state['precision'],d),0)),
@@ -84,25 +89,53 @@ class TargetReference:
   out = []
   for blk, km in zip(blocks, keep_by_block):
    if km.any():
-    out.append((blk[0][km], blk[1][km], blk[2][km], blk[3][km], blk[4][km], blk[5]))
+    tail = blk[6:]
+    out.append((blk[0][km], blk[1][km], blk[2][km], blk[3][km], blk[4][km], blk[5], *tail))
   return out if len(out) >= 6 else blocks
- def fit(self,blocks):
-  train=blocks[:3];cal=blocks[3:5];val=blocks[5:]
+ def fit(self,blocks,bootstrap=False):
+  min_blks = 3 if bootstrap else 6
+  if len(blocks) < min_blks:
+   return None, 'too_few_disjoint_rows'
+  if bootstrap:
+   blocks = blocks[-3:]
+   train=blocks[:1];cal=blocks[1:2];val=blocks[2:3]
+   min_fit, min_cal, min_val = 16, 16, 16
+  else:
+   train=blocks[:3];cal=blocks[3:5];val=blocks[5:]
+   min_fit, min_cal, min_val = self.policy['min_fit'], self.policy['min_cal'], self.policy['min_validation']
   cat=lambda bs,j:np.concatenate([b[j] for b in bs])
   x,mu,rec=[cat(train,j) for j in range(3)];cx,cm,cr=[cat(cal,j) for j in range(3)]
   vx,vm,vr=[cat(val,j) for j in range(3)]
   actors=cat(blocks,4);sessions=cat(blocks,3)
+  hard_ratios=[float(b[6]) if len(b)>6 else 1.0 for b in blocks]
+  all_clean=all(hr<=0.02 for hr in hard_ratios)
+  if bootstrap and getattr(self,'at_v2',False) and all_clean:
+   min_fit, min_cal, min_val = 8, 8, 8
+  elif (not bootstrap) and getattr(self,'at_v2',False) and all_clean:
+   min_fit, min_cal, min_val = min(min_fit, 48), min(min_cal, 32), min(min_val, 16)
   _,counts=np.unique(actors,return_counts=True)
   min_sess = min(self.policy['min_sessions'], self.policy['min_actors']) if getattr(self,'adaptive_behavior',False) else self.policy['min_sessions']
-  if getattr(self,'adaptive_behavior',False) and len(counts)>=self.policy['min_actors'] and len(np.unique(sessions))>=min_sess and counts.max()/len(actors)>self.policy['max_actor_share']:
+  if (not bootstrap) and getattr(self,'adaptive_behavior',False) and len(counts)>=self.policy['min_actors'] and len(np.unique(sessions))>=min_sess and counts.max()/len(actors)>self.policy['max_actor_share']:
    blocks=self._balance_blocks_by_actor(blocks)
    train=blocks[:3];cal=blocks[3:5];val=blocks[5:]
    x,mu,rec=[cat(train,j) for j in range(3)];cx,cm,cr=[cat(cal,j) for j in range(3)]
    vx,vm,vr=[cat(val,j) for j in range(3)]
    actors=cat(blocks,4);sessions=cat(blocks,3)
+   hard_ratios=[float(b[6]) if len(b)>6 else 1.0 for b in blocks]
    _,counts=np.unique(actors,return_counts=True)
-  if min(len(x)/self.policy['min_fit'],len(cx)/self.policy['min_cal'],len(vx)/self.policy['min_validation'])<1:return None,'too_few_disjoint_rows'
-  if len(counts)<self.policy['min_actors'] or len(np.unique(sessions))<min_sess or counts.max()/len(actors)>self.policy['max_actor_share']:return None,'insufficient_session_actor_diversity'
+  if min(len(x)/min_fit,len(cx)/min_cal,len(vx)/min_val)<1:return None,'too_few_disjoint_rows'
+  uniq_sess,sess_counts=np.unique(sessions,return_counts=True)
+  actor_ok=(len(counts)>=self.policy['min_actors'] and counts.max()/len(actors)<=self.policy['max_actor_share'])
+  sess_ok=(len(uniq_sess)>=min_sess)
+  if not (actor_ok and sess_ok):
+   single_gw_ok=(
+       bool(getattr(self,'at_v2',False))
+       and all_clean
+       and len(uniq_sess)>=min(self.policy['min_sessions'],4)
+       and (sess_counts.max()/len(sessions))<=self.policy['max_actor_share']
+   )
+   if not single_gw_ok:
+    return None,'insufficient_session_actor_diversity'
   adapt_on = bool(getattr(self,'adaptive_behavior',False))
   lw=LedoitWolf().fit(mu);v,u=np.linalg.eigh(lw.covariance_)
   v=np.maximum(v,max(1e-2,float(v.max())*.05) if adapt_on else max(1e-6,float(v.max())*.01))
@@ -115,7 +148,7 @@ class TargetReference:
    state['cuts']=np.maximum(raw_cuts,[1e-5,1e-3,.05])
   outside=float(((self.channels(state,vx,vm,vr)/state['cuts']).max(1)>1.).mean())
   if outside>self.policy['validation_tail']:return None,'later_window_tail_rejected'
-  state.update(fit_windows=[b[5] for b in train],calibration_windows=[b[5] for b in cal],validation_windows=[b[5] for b in val],validation_tail=outside)
+  state.update(fit_windows=[b[5] for b in train],calibration_windows=[b[5] for b in cal],validation_windows=[b[5] for b in val],validation_tail=outside,is_bootstrap=bool(bootstrap))
   return state,'passed_later_window'
  def _collect_members(self,raw,ids,inspector,now,hard,enabled=True):
   raw=np.asarray(raw,np.float32);members={};sessions={};actors={};p=self.policy
@@ -196,19 +229,41 @@ class TargetReference:
     if not ood:continue
     collect_gate=2.0 if getattr(self,'adaptive_behavior',False) else 1.0
     eligible=idx if old is None else idx[local<=collect_gate]
+    at_v2=bool(getattr(self,'at_v2',False))
+    hard_ratio=float(np.asarray(hard,bool).mean()) if len(hard) else 0.0
+    elig_actors={actors[int(j)] for j in eligible}
+    elig_sessions={sessions[int(j)] for j in eligible}
+    per_actor_cap=p['per_actor']
+    min_sess_gw=min(p['min_sessions'],4)
+    if at_v2 and hard_ratio<=0.02 and len(elig_sessions)>=min_sess_gw and len(elig_actors)<p['min_actors']:
+     per_actor_cap=p['rows_per_block']
     taken=[];sc={};ac={}
     for j in eligible:
      sid,actor=sessions[int(j)],actors[int(j)]
-     if sc.get(sid,0)>=p['per_session'] or ac.get(actor,0)>=p['per_actor']:continue
+     if sc.get(sid,0)>=p['per_session'] or ac.get(actor,0)>=per_actor_cap:continue
      taken.append(int(j));sc[sid]=sc.get(sid,0)+1;ac[actor]=ac.get(actor,0)+1
     if len(taken)>p['rows_per_block']:taken=[taken[k] for k in np.linspace(0,len(taken)-1,p['rows_per_block'],dtype=int)]
-    if len(taken)<16:continue
+    min_taken=8 if (at_v2 and hard_ratio<=0.02) else 16
+    if len(taken)<min_taken:continue
     q=np.asarray(taken);qloc=np.asarray([pos[int(j)] for j in q],int);collected+=len(q)
-    g['blocks'].append((xs[qloc].copy(),mus[qloc].copy(),recs[qloc].copy(),np.asarray([sessions[j] for j in taken]),np.asarray([actors[j] for j in taken]),self.window))
-    if len(g['blocks'])==p['blocks'] and self.window-g['last_fit']>=p['refresh_windows']:
-     state,why=self.fit(list(g['blocks']));g['last_fit']=self.window
+    g['blocks'].append((xs[qloc].copy(),mus[qloc].copy(),recs[qloc].copy(),np.asarray([sessions[j] for j in taken]),np.asarray([actors[j] for j in taken]),self.window,hard_ratio))
+    can_bootstrap=bool(at_v2 and old is None and len(g['blocks'])>=3)
+    can_upgrade_boot=bool(at_v2 and old is not None and old.get('is_bootstrap',False) and len(g['blocks'])==p['blocks'] and self.window>old.get('available_after_window',-1))
+    can_full=bool(len(g['blocks'])==p['blocks'] and self.window-g['last_fit']>=p['refresh_windows'])
+    if can_bootstrap or can_upgrade_boot or can_full:
+     use_boot=bool(can_bootstrap and not can_full and not can_upgrade_boot)
+     state,why=self.fit(list(g['blocks']),bootstrap=use_boot)
+     if state is not None or not at_v2:
+      if not use_boot or not at_v2:
+       g['last_fit']=self.window
      if state is not None:
       if old is None:
+       g['anchor_cuts']=state['cuts'].copy()
+       g['anchor_state']=state
+      elif can_upgrade_boot and all(hr<=0.02 for hr in [float(b[6]) if len(b)>6 else 1.0 for b in g['blocks']]):
+       # Pure-window upgrade from tiny 3-block bootstrap to full 6-block anchor (still bounded by 2.0x)
+       state['cuts']=np.minimum(state['cuts'],old['cuts']*2.0)
+       state['cuts']=np.maximum(state['cuts'],old['cuts']*p['min_contraction'])
        g['anchor_cuts']=state['cuts'].copy()
        g['anchor_state']=state
       else:state['cuts']=apply_anti_ratchet_cuts(state['cuts'],old['cuts'],g.get('anchor_cuts'),p)

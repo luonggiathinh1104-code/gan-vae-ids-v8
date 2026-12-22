@@ -18,7 +18,7 @@ DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'exp_1_1_1_2_eval'
 DEFAULT_EXP11_LOCK = T2_ROOT / 'exp_1_1_lan_benign_locked'
 DEFAULT_EXP12_LOCK = T2_ROOT / 'exp_1_2_interleaved_locked'
 DEFAULT_EXP12_LOG = T2_ROOT / 'exp_1_2_attack_logs' / 'attack_log.csv'
-REQUIRED_CONFIGS = ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0')
+REQUIRED_CONFIGS = ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0', 'v853_at_v2_q8_0', 'v853_at_v2_fp32')
 
 
 def _close(a, b, tol=1e-6, label=''):
@@ -133,8 +133,8 @@ def main():
         _check_cm(r['flow_level']['any'], r['flow_level']['any']['total_packets'], f'exp12.{cfg}.flow_any')
 
     print(
-        f'[VERIFY EXP 1.1 & 1.2 ALL PASS] exp11={n11:,} pkts (3 configs) | '
-        f'exp12={n12:,} pkts (8 attacks, 3 configs) | 0 leftover predictions.csv'
+        f'[VERIFY EXP 1.1 & 1.2 ALL PASS] exp11={n11:,} pkts ({len(REQUIRED_CONFIGS)} configs) | '
+        f'exp12={n12:,} pkts (8 attacks, {len(REQUIRED_CONFIGS)} configs) | 0 leftover predictions.csv'
     )
 
 

@@ -907,7 +907,7 @@ def main():
     if exp_p.is_file():
         ep = _jload(exp_p)
         t14_rows = []
-        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0', 'v853_at_v2_q8_0', 'v853_at_v2_fp32'):
             r11 = ep['exp_1_1']['configs'][ck]
             t14_rows.append([
                 'exp_1_1_lan_benign', ck, r11['total_packets'],
@@ -917,7 +917,7 @@ def main():
                 f"{r11['ee_pct']:.2f}", r11['reference_updates'],
                 f"W1-5={r11['warmup_w1_w5']['fpr']*100:.3f}% | W6+={r11['post_warmup_w6_plus']['fpr']*100:.3f}%",
             ])
-        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0'):
+        for ck in ('t3_conformal_q8_0', 't3_conformal_fp32', 'no_at_q8_0', 'v853_at_v2_q8_0', 'v853_at_v2_fp32'):
             r12 = ep['exp_1_2']['configs'][ck]
             bs = r12['benign_phase_split']
             t14_rows.append([

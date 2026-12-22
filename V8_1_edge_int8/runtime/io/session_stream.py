@@ -6,13 +6,16 @@ from runtime.protocol.reassembled_view import ReassembledInspector
 
 
 class SessionBuffer(PacketBuffer):
-    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,adaptive_behavior=False):
+    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,adaptive_behavior=False,at_v2=False,warmup_max_packets=256,warmup_max_wait_seconds=10.0):
         if engine is None:
             from runtime.controller import build_engine
             engine=build_engine(session_mode=session_mode)
         super().__init__(engine,max_packets=max_packets,max_wait_seconds=max_wait_seconds)
         self.adaptive_flush_seconds=None if adaptive_flush_seconds is None else float(adaptive_flush_seconds)
         self.adaptive_behavior=bool(adaptive_behavior)
+        self.at_v2=bool(at_v2)
+        self.warmup_max_packets=int(warmup_max_packets)
+        self.warmup_max_wait_seconds=float(warmup_max_wait_seconds)
         from runtime.protocol.mqtt_behavior import ContextInspector,BehaviorScorer
         self.inspector=ContextInspector();self.inspector.adaptive_behavior=self.adaptive_behavior
         self.behavior_scorer=BehaviorScorer();self.session_mode=session_mode
@@ -24,6 +27,7 @@ class SessionBuffer(PacketBuffer):
         from runtime.drift.target_reference import TargetReference
         self.target_reference=TargetReference()
         self.target_reference.adaptive_behavior=self.adaptive_behavior
+        self.target_reference.at_v2=self.at_v2
         if hasattr(self,'engine') and self.engine is not None:
             self.engine.adaptive_behavior=self.adaptive_behavior
         from runtime.drift.media_target import MediaTarget
@@ -37,6 +41,18 @@ class SessionBuffer(PacketBuffer):
         if early_probe_policy!='interval' and not early_session_alerts:raise ValueError('Event probing requires early alerts')
         self.early_alerts=EarlySessionAlerts(probe_policy=early_probe_policy) if early_session_alerts else None
 
+    def _in_at_v2_warmup(self):
+        # Never switch window duration mid-stream (window_features depends on window span);
+        # callers needing fast cold-start on low-rate streams pass uniform --max-packets / --max-buffer-seconds.
+        return False
+
+    @property
+    def deadline(self):
+        if not self.pending:
+            return None
+        wait=min(self.max_wait_seconds,self.warmup_max_wait_seconds) if self._in_at_v2_warmup() else self.max_wait_seconds
+        return self.pending[0][4]+wait
+
     def push_packet(self,packet,link,packet_id,clock,metadata=None):
         events=[]
         # Fire a due timer BEFORE inspecting the next packet: no look-ahead.
@@ -49,6 +65,9 @@ class SessionBuffer(PacketBuffer):
         obs=self.inspector.observe(packet,link,packet_id,clock)
         raw,flow,direction=record(packet,link)
         events.extend(super().push(raw,flow,direction,packet_id,clock,metadata))
+        if self._in_at_v2_warmup() and len(self.pending)>=min(self.max_packets,self.warmup_max_packets):
+            ev=self._flush(clock,'warmup_capacity')
+            if ev:events.append(ev)
         if self.early_alerts is not None:self.early_alerts.observe(self,clock)
         if (
             self.adaptive_flush_seconds is not None

@@ -2,8 +2,8 @@
 """Comprehensive verification suite for V8.5.3 Adaptive-AT v2 (`--at-v2`, 512/10s).
 
 Verifies WITHOUT touching frozen baselines or locked benchmark outputs:
-  1. Exp 1.1 (`lan_benign_control.pcap`, 9,230 pkts): Q8_0 & FP32 Overall FPR <= 10.0%, ref_updates >= 1, rollbacks == 0.
-  2. Exp 1.2 (`interleaved_session.pcap`, 187,989 pkts): Q8_0 & FP32 Overall FPR <= 10.0%, Rec >= 99.8%, MacroRec(8) >= 99.8%, rollbacks == 0.
+  1. Exp 1.1b (`lan_benign_blind_v2.pcap`, 13,012 pkts, pre-locked blind): Q8_0 & FP32 Overall FPR <= 10.0%, ref_updates >= 1, rollbacks == 0.
+  2. Exp 1.2b (`interleaved_blind_v2.pcap`, 178,835 pkts, pre-locked blind): Q8_0 & FP32 Overall FPR <= 10.0%, Rec >= 99.8%, MacroRec(8) >= 99.8%, rollbacks == 0.
   3. `t4_blind_8h` (1,237,447 pkts, locked): Q8_0 Overall FPR <= 4.254%, Rec >= 99.95%, MacroRec(8) >= 99.9%, rollbacks == 0.
   4. `4DS` (1,243,801 pkts): Q8_0 on edge, mqttset, mqtt_ids2020_260k, gothx_v1 — FPR <= 10.0% and F1 drop <= 0.5% vs V8.5.2+T3.
   5. Single-IP poisoning resistance unit test: hard_ratio=0.05 (> 0.02) and >40% single-session dominance both REJECTED.
@@ -40,7 +40,7 @@ from runtime.drift.target_reference import TargetReference
 from t4_feature_extract import load_4ds_specs
 
 DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'v853_at_opt_verify'
-DEFAULT_EXP1112 = EDGE_ROOT / 'outputs' / 'exp_1_1_1_2_eval' / 'EXP_1_1_1_2_REPORT.json'
+DEFAULT_EXP1112 = EDGE_ROOT / 'outputs' / 'exp_1_1b_1_2b_blind_eval' / 'EXP_1_1_1_2_REPORT.json'
 DEFAULT_T4_LOCK = EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
 DEFAULT_RF_JSON = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
 GOTHX_SAMPLE = DATN_ROOT / 'V7_early_exit' / 'reference_bootstrap_r746_20261113' / 'cross_dataset_test_20261113' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
@@ -320,10 +320,10 @@ def main():
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
     for lbl, r in [
-        ('Exp 1.1 (`Q8_0`)', report['exp_1_1']['v853_at_v2_q8_0']),
-        ('Exp 1.1 (`FP32`)', report['exp_1_1']['v853_at_v2_fp32']),
-        ('Exp 1.2 (`Q8_0`)', report['exp_1_2']['v853_at_v2_q8_0']),
-        ('Exp 1.2 (`FP32`)', report['exp_1_2']['v853_at_v2_fp32']),
+        ('Exp 1.1b (`Q8_0`, blind)', report['exp_1_1']['v853_at_v2_q8_0']),
+        ('Exp 1.1b (`FP32`, blind)', report['exp_1_1']['v853_at_v2_fp32']),
+        ('Exp 1.2b (`Q8_0`, blind)', report['exp_1_2']['v853_at_v2_q8_0']),
+        ('Exp 1.2b (`FP32`, blind)', report['exp_1_2']['v853_at_v2_fp32']),
         ('t4_blind_8h (`Q8_0`)', t4_m),
         *[(f'4DS `{ds}` (`Q8_0`)', four_ds_res[ds]) for ds in ('edge', 'mqttset', 'mqtt_ids2020_260k', 'gothx_v1')],
     ]:

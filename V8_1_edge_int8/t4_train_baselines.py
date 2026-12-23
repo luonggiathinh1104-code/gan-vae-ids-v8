@@ -57,8 +57,10 @@ from t4_feature_extract import (
 
 SEED = 20261217
 
-# Benign-only Edge source slices (`skip=15000, limit=5000`, strictly disjoint from test prefix 0..9,999).
-BENIGN_EDGE_SPECS = [
+REPO_ROOT = EDGE_ROOT.parent
+
+# Benign-only Edge source slices (`skip=15000, limit=5000` on legacy D:\Dataset, or pre-sliced `skip=0` in repo `datasets/train_benign_edge/`).
+_BENIGN_EDGE_LEGACY_SPECS = [
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Distance.pcap'), 15000, 5000, 'edge_distance'),
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Flame_Sensor.pcap'), 15000, 5000, 'edge_flame'),
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Heart_Rate.pcap'), 15000, 5000, 'edge_heart'),
@@ -71,8 +73,8 @@ BENIGN_EDGE_SPECS = [
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Water_Level.pcap'), 15000, 5000, 'edge_water'),
 ]
 
-# Packet-disjoint dev streams for supervised ceiling models (matching V8_eefp/train_eefp.py).
-SUPERVISED_DEV_SPECS = [
+# Packet-disjoint dev streams for supervised ceiling models (pre-sliced `skip=0` in repo `datasets/dev_unlabeled/`, or legacy D:\Dataset).
+_SUPERVISED_DEV_LEGACY_SPECS = [
     (Path(r'D:\Dataset\MQTT_IDS2020\pcap_files\normal.pcap'), 0, 0, 30000, 'ids2020_normal_0_30k'),
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Modbus.pcap'), 0, 60000, 15000, 'edge_modbus_60k_75k'),
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\Temperature_and_Humidity.pcap'), 0, 60000, 15000, 'edge_temp_60k_75k'),
@@ -83,6 +85,34 @@ SUPERVISED_DEV_SPECS = [
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\DDoS UDP Flood Attacks.pcap'), 1, 60000, 8000, 'edge_udp_60k_68k'),
     (Path(r'D:\Dataset\DNN_EDGE_PCAP\DDoS HTTP Flood Attacks.pcap'), 1, 60000, 7000, 'edge_http_60k_67k'),
 ]
+
+
+def _resolve_benign_edge_specs():
+    resolved = []
+    local_dir = REPO_ROOT / 'datasets' / 'train_benign_edge'
+    for legacy_path, skip_n, limit_n, name in _BENIGN_EDGE_LEGACY_SPECS:
+        local_path = local_dir / f'{name}.pcap'
+        if local_path.is_file():
+            resolved.append((local_path, 0, limit_n, name))
+        else:
+            resolved.append((legacy_path, skip_n, limit_n, name))
+    return resolved
+
+
+def _resolve_supervised_dev_specs():
+    resolved = []
+    local_dir = REPO_ROOT / 'datasets' / 'dev_unlabeled'
+    for legacy_path, label, skip_n, limit_n, name in _SUPERVISED_DEV_LEGACY_SPECS:
+        local_path = local_dir / f'{name}.pcap'
+        if local_path.is_file():
+            resolved.append((local_path, label, 0, limit_n, name))
+        else:
+            resolved.append((legacy_path, label, skip_n, limit_n, name))
+    return resolved
+
+
+BENIGN_EDGE_SPECS = _resolve_benign_edge_specs()
+SUPERVISED_DEV_SPECS = _resolve_supervised_dev_specs()
 
 
 def _set_seeds(seed: int = SEED):

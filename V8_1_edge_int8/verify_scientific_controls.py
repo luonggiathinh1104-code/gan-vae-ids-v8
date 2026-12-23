@@ -14,7 +14,18 @@ if str(T2_ROOT) not in sys.path:
 from evaluate_t2_locked import verify_lock
 
 DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'scientific_controls_eval'
-DEFAULT_LOCK = EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
+def _default_lock_dir() -> Path:
+    for cand in (
+        EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked',
+        EDGE_ROOT.parent / 'outputs' / 't4_blind_8h_data' / 'locked',
+        EDGE_ROOT / 'outputs' / 't4_blind_8h_data' / 'locked',
+    ):
+        if (cand / 'LOCK.json').is_file():
+            return cand
+    return EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
+
+
+DEFAULT_LOCK = _default_lock_dir()
 
 
 def _check_cm(m: dict, expected_n: int, label: str):

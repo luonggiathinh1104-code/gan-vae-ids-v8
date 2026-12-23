@@ -24,6 +24,7 @@ EXPECTED_TABLES = [
     'Table13_peak_flood_and_rolling_q99.csv',
     'Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv',
     'Table15_scientific_controls_and_small_tests.csv',
+    'Table16_review_round2_diagnostics.csv',
 ]
 
 EXPECTED_FIGS = [

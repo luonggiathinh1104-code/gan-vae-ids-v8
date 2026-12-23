@@ -48,7 +48,18 @@ from runtime.io.portable_io import load_portable
 from runtime.protocol.mqtt_behavior import BehaviorScorer, ContextInspector
 from t4_feature_extract import transform_71
 
-DEFAULT_LOCK = EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
+def _default_lock_dir() -> Path:
+    for cand in (
+        EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked',
+        EDGE_ROOT.parent / 'outputs' / 't4_blind_8h_data' / 'locked',
+        EDGE_ROOT / 'outputs' / 't4_blind_8h_data' / 'locked',
+    ):
+        if (cand / 'LOCK.json').is_file():
+            return cand
+    return EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
+
+
+DEFAULT_LOCK = _default_lock_dir()
 DEFAULT_MODELS = EDGE_ROOT / 't4_baselines' / 'models_v2'
 DEFAULT_RF_JSON = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
 DEFAULT_V853_JSON = EDGE_ROOT / 'outputs' / 'v853_at_opt_verify' / 'V853_AT_OPT_VERIFY.json'

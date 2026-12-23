@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""Verify generated T0-T12 Word report."""
+import argparse
+from pathlib import Path
+from docx import Document
+
+EDGE_ROOT = Path(__file__).resolve().parent
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--docx', type=Path, default=EDGE_ROOT / 'outputs' / 'BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx')
+    args = p.parse_args()
+
+    path = args.docx.resolve()
+    assert path.is_file() and path.stat().st_size > 50_000, f'Missing or too small docx: {path}'
+    doc = Document(str(path))
+    full_text = '\n'.join(para.text for para in doc.paragraphs)
+    all_cells = '\n'.join(c.text for t in doc.tables for r in t.rows for c in r.cells)
+    combined = full_text + '\n' + all_cells
+    for marker in (
+        'T0', 'T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'T11', 'T12',
+        't4_blind_8h', 'NOT_MEASURED', '1,243.5', '1,372.6', '99.589%', '6.435%',
+        'PR-AUC', 'ROC-AUC', 'SHAP',
+        'MCC', 'Balanced Accuracy', 'McNemar', 'Serfling', 'τ_low = -1.0', 'Bảng 1',
+        'Always-Attack', 'Macro-Recall', '1.145%–1.523%', '97.89%–97.93%',
+        'T0 – T12', '114,809 / 954,658', 'Exp 1.1b', 'Exp 1.2b',
+        'Table 1–16', 'Figure1 .. Figure9', 'F1=72.11', '0.985', '0.989',
+        'Bảng 3D', 'observe_neural_at', 'Protocol-Cohort AT', '5,593', '18.87%', '18.88%', 'post-guard',
+        '11,371', '1,909', 'Bảng P.4', 'Bảng P.5', 'time_tolerance', 'False Alerts', 'nhị thức chính xác',
+    ):
+        assert marker in combined, f'Missing required section/marker: {marker}'
+    assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
+    for banned in (
+        'dẫn đầu tuyệt đối', 'cực kỳ ổn định', 'FPR nổ', 'hoàn toàn khớp', '1.18%–1.50%', 'FPR vọt',
+        '72.12%', 'Bước tiếp theo (T7)', 'Table 1–10', 'Table 1–14', 'Table 1–15', 'Figure1 .. Figure8', '8 cặp hình',
+        'Cross-domain zero-shot', '89.296%', '21.802%', 'hậu kiểm',
+        '93.5%', '47.75%', '98.19%', 'Bảng 13', 'báo cáo ở T0.5',
+    ):
+        assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
+    import re
+    assert not re.search(r'±\s*0\.0(?![0-9])', combined), 'Found single-repeat ± 0.0 instead of (n=1)!'
+    # Regression guard: Bảng 4 (T5.1) must have numeric MCC/BalAcc (no N/A) for the 5 ablation rows
+    for t in doc.tables:
+        if len(t.rows) >= 6 and t.rows[0].cells[0].text.strip() == 'Cấu hình' and 'MCC' in t.rows[0].cells[4].text:
+            for r in t.rows[1:6]:
+                assert r.cells[4].text.strip() != 'N/A', f'Bảng 4 MCC is N/A for {r.cells[0].text}'
+                assert r.cells[5].text.strip() != 'N/A', f'Bảng 4 BalAcc is N/A for {r.cells[0].text}'
+    # Regression guard: all figure captions (Hình <num>) must be strictly unique
+    fig_ids = []
+    for para in doc.paragraphs:
+        m_fig = re.match(r'^Hình\s+(\d+(?:\.\d+)?)\b', para.text.strip())
+        if m_fig and 'Sơ đồ kiến trúc tổng thể' not in para.text:
+            fig_ids.append(m_fig.group(1))
+    assert len(fig_ids) == len(set(fig_ids)), f'Duplicate figure numbers found: {fig_ids}'
+    for para in doc.paragraphs:
+        if '610.4' in para.text:
+            low = para.text.lower()
+            assert ('thu hồi' in low or 'lỗi thời' in low), f'Unexpected non-retraction 610.4 mention: {para.text}'
+    comments = sum(1 for para in doc.paragraphs if 'Nhận xét bảng:' in para.text)
+    images = sum(1 for rel in doc.part.rels.values() if 'image' in rel.reltype)
+    assert comments >= 20, f'Too few table comments: {comments}'
+    assert images >= 14, f'Expected >=14 embedded images, got {images}'
+    print(f'[VERIFY DOCX T0-T12 PASS] {path.name} | tables={len(doc.tables)} | images={images} | comments={comments}', flush=True)
+
+
+if __name__ == '__main__':
+    main()

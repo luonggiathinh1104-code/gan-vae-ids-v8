@@ -1041,6 +1041,34 @@ def main():
             t15_rows,
         )
 
+    # ---- Table 16: Round-2 Scientific Diagnostics (B1–B6) ----
+    r2_p = EDGE_ROOT / 'outputs' / 'review_round2_diagnostics' / 'REVIEW_ROUND2_DIAGNOSTICS.json'
+    if r2_p.is_file():
+        r2 = _jload(r2_p)
+        t16_rows = []
+        b3 = r2['b3_pre_guard_auc_audit']
+        for k in ('v852_t3_q8_0_observe_pre_guard', 'v852_t3_fp32_observe_pre_guard', 'v853_q8_0_observe_pre_guard',
+                  'v852_t3_q8_0_post_guard', 'v852_t3_fp32_post_guard'):
+            ad = b3[k]
+            t16_rows.append(['b3_auc', k, f"PR={ad['pr_auc']:.6f}", f"ROC={ad['roc_auc']:.6f}", f"p50={ad['score_p50']:.4f}", f"p99={ad['score_p99']:.2e}"])
+        fl = r2['b1_q8_fp32_exit_diagnosis']['q8_vs_fp32_flip_diagnosis']
+        t16_rows.append(['b1_flip', 'FP32=0->Q8_0=1', f"{fl['fp32_0_to_q8_1_benign_flips']}", f"rev={fl['fp32_1_to_q8_0_benign_flips']}", f"net={fl['net_delta_fp']:+d}", json.dumps(fl['exit_transitions'])])
+        cl = r2['b2_poisoning_and_stealth']['b2a_direct_anti_ratchet_clamp_stress']
+        t16_rows.append(['b2a_clamp', 'inflation_step8', str(cl['inflation_1_6x_per_step'][-1]['protected_ratio_vs_anchor']), str(cl['inflation_1_6x_per_step'][-1]['unprotected_ratio_vs_anchor']), 'anchor_floor=0.95', 'max_exp=1.25'])
+        t16_rows.append(['b2a_clamp', 'collapse_step8', str(cl['collapse_0_7x_per_step'][-1]['protected_ratio_vs_anchor']), str(cl['collapse_0_7x_per_step'][-1]['unprotected_ratio_vs_anchor']), 'anchor_floor=0.95', 'min_con=0.98'])
+        for hk, hv in r2['b2_poisoning_and_stealth']['b2b_v853_at_v2_stealth_single_ip'].items():
+            t16_rows.append(['b2b_stealth', hk, f"FPR={hv['post_benign_fpr']*100:.3f}%", f"Rec={hv['post_attack_recall']*100:.3f}%", f"ref={hv['ref_updates']}", f"rb={hv['rollbacks']}"])
+        for tk, tm in r2['b4_t3_labels_and_exp12b_tol']['b4b_exp_1_2b_time_tolerance_sweep'].items():
+            t16_rows.append(['b4b_tol_sweep', tk, f"F1={tm['f1']*100:.3f}%", f"FPR={tm['fpr']*100:.3f}%", f"MCC={tm['mcc']:.4f}", f"ben={tm['benign_packets']}"])
+        for vn in ('v852_t3_q8_0', 'v852_t3_fp32', 'v853_q8_0'):
+            for rn, sm in r2['b5_soc_flow_agg_and_bootstrap']['soc_aggregation_5tuple_flows'][vn]['rules'].items():
+                t16_rows.append(['b5_soc_5tuple', f'{vn}:{rn}', f"F1={sm['f1']*100:.2f}%", f"FPR={sm['fpr']*100:.2f}%", f"BenFP={sm['benign_phase_fp_groups']}", f"fph={sm['false_alerts_per_hour_benign_phase']:.2f}"])
+        _write_csv(
+            tables_dir / 'Table16_review_round2_diagnostics.csv',
+            ['Section', 'Item', 'Metric1', 'Metric2', 'Detail1', 'Detail2'],
+            t16_rows,
+        )
+
     # ---- Pseudocode + Testbed + Limitations ----
     write_pseudocode_md(out_dir / 'ALGORITHM_PSEUDOCODE.md', t8, t9, t4_blind, t7_rpi4_summary=t7_rpi4_summary)
 

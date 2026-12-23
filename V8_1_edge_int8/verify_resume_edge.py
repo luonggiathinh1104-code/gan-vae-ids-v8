@@ -9,7 +9,9 @@ from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
 DATN = EDGE_ROOT.parent
-SAMPLE_PCAP = DATN / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
+_LEGACY_PCAP = DATN / 'V7_early_exit' / 'SOURCE_CHECKPOINT_GANVAE_EE_AT_20261117' / 'dataset' / 'gothx' / 'mqttset_repro_normal.pcapng'
+_REPO_PCAP = DATN / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
+SAMPLE_PCAP = _LEGACY_PCAP if _LEGACY_PCAP.is_file() else _REPO_PCAP
 
 
 def main():
@@ -47,7 +49,23 @@ def main():
     rows_b = list(csv.reader((res_dir / 'predictions.csv').open('r', encoding='utf-8')))
     assert len(rows_a) == len(rows_b), f'Row count mismatch: {len(rows_a)} vs {len(rows_b)}'
     mismatches = sum(1 for a, b in zip(rows_a, rows_b) if a != b)
-    res = dict(precision=precision, rows=len(rows_a) - 1, exact_match=(mismatches == 0), mismatches=mismatches)
+    hdr = rows_a[0]
+    i_atk = hdr.index('operational_attack')
+    # All 2,500 packets of mqttset_repro_normal.pcapng are benign (y_true = 0)
+    fp = sum(1 for r in rows_a[1:] if int(r[i_atk]) == 1)
+    n_rows = len(rows_a) - 1
+    tn = n_rows - fp
+    fpr = (fp / n_rows) if n_rows else 0.0
+    res = dict(
+        precision=precision,
+        dataset='gothx_v1_normal_prefix_2500',
+        rows=n_rows,
+        fp=fp,
+        tn=tn,
+        fpr=round(fpr, 6),
+        exact_match=(mismatches == 0),
+        mismatches=mismatches,
+    )
     (EDGE_ROOT / 'RESUME_CHECK_EDGE.json').write_text(json.dumps(res, indent=2), encoding='utf-8')
     print('[RESUME CHECK]', json.dumps(res), flush=True)
     assert mismatches == 0, f'Found {mismatches} mismatched rows!'

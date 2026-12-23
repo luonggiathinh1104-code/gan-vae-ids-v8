@@ -1,18 +1,18 @@
 {
-  "generated_at_utc": "2026-12-22T13:46:35.797596+00:00",
+  "generated_at_utc": "2026-12-23T08:25:03.682122+00:00",
   "generator": "build_t12_results_bundle.py",
   "rpi4_post_t7_present": true,
   "t4_blind_8h_lock_sha256_verified": true,
   "t4_blind_8h_packets": 1237447,
-  "file_count": 33,
+  "file_count": 34,
   "files": {
     "ALGORITHM_PSEUDOCODE.md": {
-      "bytes": 8955,
-      "sha256": "505f0f3e4292aacd167f9aa158e70dfe6d31b5306c2170349000376d247ac03a"
+      "bytes": 10148,
+      "sha256": "6229e85331e721d4c6e59a798bc1ca79907e200c2e1fb543ec96bfed244c3032"
     },
     "figures/Figure1_architecture_3exit_conformal.pdf": {
       "bytes": 85187,
-      "sha256": "2163a8a654ff89d9ed423520a936d7ecbc8b73a3cd625dcf6a5121b189296788"
+      "sha256": "4a06304d56cc9e39e7b1a1610da57467a15fba6bbed750fcd01db6f628cd8446"
     },
     "figures/Figure1_architecture_3exit_conformal.png": {
       "bytes": 594913,
@@ -28,7 +28,7 @@
     },
     "figures/Figure3_rpi4_throughput_stress.pdf": {
       "bytes": 49918,
-      "sha256": "b9d7bb1b10eeea09c7eec22ecd95752f2f8905024936dd18fb4c4366bc03e108"
+      "sha256": "5cb794f06001b73104e940d7d026ac7181284ddac2ba2dbafb678cedd66e465f"
     },
     "figures/Figure3_rpi4_throughput_stress.png": {
       "bytes": 335038,
@@ -36,7 +36,7 @@
     },
     "figures/Figure4_profile_breakdown.pdf": {
       "bytes": 47366,
-      "sha256": "72ba1da02c9efb246ca298afdaeeff80321ea257772561fa7bcaf5bcc915c374"
+      "sha256": "677c523e3afbaa6179382c6f727f79f81dc9b23831a346bac5a6e1b2e61e4afa"
     },
     "figures/Figure4_profile_breakdown.png": {
       "bytes": 333779,
@@ -60,7 +60,7 @@
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
       "bytes": 39590,
-      "sha256": "9dd3619063e7fbfe62748106884a90f163b0710a9363bc9daea06b6ddd8d8450"
+      "sha256": "ddb6b92a354a08b489e3ef91e8ce5d88853f3b423dd0b18d278cc8c288988294"
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.png": {
       "bytes": 224241,
@@ -76,7 +76,7 @@
     },
     "figures/Figure9_roc_inversion_score_dist.pdf": {
       "bytes": 572792,
-      "sha256": "0d41995af54ba3cd30b8ae76cf3a7afaaaa1b9f085c7642cb4c5c31756f11db7"
+      "sha256": "7c9ab7ef214eceb75e026a564f1caa666c42784f7845276e488f754a237429ad"
     },
     "figures/Figure9_roc_inversion_score_dist.png": {
       "bytes": 310879,
@@ -102,6 +102,10 @@
       "bytes": 1716,
       "sha256": "3d9c213b8ad6be6da3e1d85398878a54bd10f97a003b48ef4186797c1cd0d72d"
     },
+    "tables/Table15_scientific_controls_and_small_tests.csv": {
+      "bytes": 1864,
+      "sha256": "19991037971c6c9123da1f8b1b442274925bacdcb160991621ce141cb0051191"
+    },
     "tables/Table1_datasets.csv": {
       "bytes": 1430,
       "sha256": "71ac59d225989c5b83022f3906e700c23ac0dff889f3148dc68718c979bdf1a3"
@@ -111,8 +115,8 @@
       "sha256": "d989e8ed3d499c796e79862a3a1d66670bdf66b162641a81b45a46c4621eb34e"
     },
     "tables/Table3_baselines_rpi4.csv": {
-      "bytes": 2402,
-      "sha256": "115df4bc837eee9495dfec8c2bfd124adb5add036854a74a4c3f91800561aa68"
+      "bytes": 2414,
+      "sha256": "1c4460d80920b1535133e90328df4a1a9e89cc129c03466eacd01c23fe25d811"
     },
     "tables/Table4_ablation_5x_rpi4.csv": {
       "bytes": 830,

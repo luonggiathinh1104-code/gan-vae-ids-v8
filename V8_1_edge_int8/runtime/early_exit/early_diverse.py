@@ -4,7 +4,7 @@ Exit 1 (Encoder-only, 0 Decoder calls):
   - Pre-decoder QualityExit + Encoder-only signals + EEFP Meta-Classifier (EEFlattenMLP).
   - Predicts p(otimes_1 = 1 | x): exits early on confident Normal AND confident Attack /
     futile samples where Exit 2 & Exit 3 would not improve the decision.
-  - Always reserves 128 random packets/window for unbiased Adaptive Threshold (AT) updates.
+  - Always reserves 128 random packets/window (or finite-population Serfling-Hoeffding 157/137/108 under --conformal-eefp) for unbiased Adaptive Threshold (AT) updates.
 Exit 2 (Decoder + Diversity Reference):
   - Runs VAE.decoder on unresolved packets; non-MQTT accepted normal exits here.
 Exit 3 (Full R743 MidstreamIDS + AT + MQTT Late Recheck):

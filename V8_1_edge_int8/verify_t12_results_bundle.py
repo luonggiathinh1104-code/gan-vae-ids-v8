@@ -23,6 +23,7 @@ EXPECTED_TABLES = [
     'Table12_mcnemar_and_t3_audit.csv',
     'Table13_peak_flood_and_rolling_q99.csv',
     'Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv',
+    'Table15_scientific_controls_and_small_tests.csv',
 ]
 
 EXPECTED_FIGS = [
@@ -71,10 +72,12 @@ def main():
     for ds_req in ('t3_blind', 't4_blind_8h', 'exp_1_1b_lan_benign_blind', 'exp_1_2b_interleaved_blind'):
         assert ds_req in t1_txt, f'Table1_datasets.csv missing dataset row: {ds_req}'
 
-    # Verify Table 3 J_per_pkt is explicitly NOT_MEASURED (never fabricated)
+    # Verify Table 3 J_per_pkt is explicitly NOT_MEASURED (never fabricated) and PR_AUC/ROC_AUC have no N/A
     with (out_dir / 'tables' / 'Table3_baselines_rpi4.csv').open('r', encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):
             assert r['J_per_pkt'] == 'NOT_MEASURED', f'Unexpected J_per_pkt value: {r["J_per_pkt"]}'
+            assert r['PR_AUC'] not in ('N/A', ''), f'Missing PR_AUC in Table3 for {r["Model"]}'
+            assert r['ROC_AUC'] not in ('N/A', ''), f'Missing ROC_AUC in Table3 for {r["Model"]}'
 
     for base in EXPECTED_FIGS:
         for ext in ('.png', '.pdf'):

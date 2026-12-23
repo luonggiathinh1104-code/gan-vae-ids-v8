@@ -94,7 +94,7 @@ def main():
     p.add_argument('--adaptive-behavior', action='store_true',
                    help='V8.2 Adaptive Behavior Gate: exempt protocol-qualified, CONNACK-accepted, rate-bounded, wildcard-free MQTT sessions from frozen offline BehaviorScorer hard-veto so online TargetReference adapts to unseen QoS 1/2 & SUBSCRIBE domains')
     p.add_argument('--at-v2', action='store_true',
-                   help='V8.5.3 Adaptive-AT v2 (opt-in): retry-safe cold-start fit, 3-window disjoint bootstrap (256/10s bounded warm-up), and purity-guarded single-gateway/NAT session-diversity fallback')
+                   help='V8.5.3 Adaptive-AT v2 (opt-in): retry-safe cold-start fit, 3-window disjoint bootstrap -> 6-window upgrade (uniform windowing recommended: --max-packets 512 --max-buffer-seconds 10.0), and purity-guarded single-gateway/NAT session-diversity fallback')
     p.add_argument('--continuous-stream', action='store_true',
                    help='Keep live TCP/MQTT session state across consecutive rotated PCAP files and only call finish_input() after the last file')
     p.add_argument('--eefp-model', type=Path, default=None)

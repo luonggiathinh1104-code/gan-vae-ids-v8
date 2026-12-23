@@ -19,7 +19,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `V8_1_edge_int8/` | Runtime Torch-free ONNX (`fp32`, `int8_ptq_mixed` **Q8_0 W8A32**, `int8_w8a32_qat`), đã tối ưu T7, kèm script T3/T4/T5/T8/T9/T12 & `verify_*.py` |
 | `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |
 | `T2_mqtt_testbed/` | Bộ công cụ thu/gán nhãn/khóa SHA-256 `LOCK.json` trên Raspberry Pi 4 + bằng chứng `t4_blind_8h_eval_rpi4/` & `t3_locked_receipt_20261217/` |
-| `results/` | Gói tái lập T12 (`Table1..Table14` CSV, `Figure1..Figure9` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`, `33` tệp) |
+| `results/` | Gói tái lập T12 (`Table1..Table15` CSV gồm đối chứng tách biến `observe` vs `guard` & `Protocol-Cohort AT`, `Figure1..Figure9` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`, `34` tệp) |
 | `reports/` | `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx` (báo cáo đầy đủ T0–T12, gồm `V8.5.2+T3` & `V8.5.3`) |
 
 ---

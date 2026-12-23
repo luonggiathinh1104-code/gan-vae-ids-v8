@@ -1,6 +1,6 @@
 """Label-free Split-Conformal & Learn-then-Test (LTT) Early-Exit Predictor (T3).
 
-Strictly unsupervised / label-free early-exit calibration:
+Zero-attack-label self-supervised consistency + nominal-benign split-conformal early-exit calibration:
   1. Target for Exit-1 & Exit-2 meta-classifiers is consistency with the full
      Exit-3 pipeline (`y1_conf == y3` and `y2_conf == y3`), using ZERO attack labels.
   2. Split-conformal p-values on held-out nominal benign calibration scores guarantee

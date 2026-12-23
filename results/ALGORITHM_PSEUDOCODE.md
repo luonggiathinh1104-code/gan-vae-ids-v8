@@ -63,10 +63,27 @@ Procedure AT_Step(W_t):
 
 ---
 
+## Thuật toán 1b: Mở rộng `V8.5.3` (`--at-v2`, cửa sổ đồng nhất `512/10s`, đóng băng tại commit `aafa9e7`)
+
+```text
+Mục tiêu: khắc phục tắc nghẽn khởi động lạnh trên mạng tốc độ thấp / 1-gateway (Exp 1.1b/1.2b)
+mà không làm yếu cơ chế chống đầu độc:
+  1. Sửa khóa retry 32 cửa sổ trên lần fit khởi động lạnh thất bại (retry ngay khi có khối mới).
+  2. Bootstrap 3 khối rời rạc (1 fit / 1 cal / 1 val) khi all_clean (hard_ratio <= 0.02):
+       min_fit = min_cal = min_val = 8; tự động nâng cấp lên 6 khối đầy đủ (48 / 32 / 16).
+  3. Fallback 1-gateway/NAT có khóa thuần khiết:
+       CHỈ cho phép khi all_clean (hard_ratio <= 0.02 trên mọi khối),
+       >= 4 phiên MQTT sạch khác nhau, mỗi phiên <= 40% số mẫu, và validation_tail <= 0.10.
+  4. Dùng cửa sổ đồng nhất (512 gói / 10.0s — KHÔNG đổi độ dài cửa sổ giữa chừng để tránh lệch
+     phân phối window_features). Đã kiểm chứng mù trên Exp 1.1b (FPR 7.101%) & Exp 1.2b (FPR 6.648% Q8_0 / 4.692% FP32).
+```
+
+---
+
 ## Thuật toán 2: Thoát sớm không nhãn tấn công (`T3`: Split-Conformal + Learn-then-Test 3-Exit)
 
 ```text
-Calibration (Offline, CHỈ dùng dữ liệu dev không nhãn tấn công):
+Calibration (Offline, 0 nhãn tấn công — self-supervised consistency + nominal-benign captures):
   1. Chạy GAN-VAE đầy đủ (Exit 3) trên tập hiệu chuẩn benign rời rạc D_cal
      để thu bộ điểm tin cậy Exit 1 (s_1) và Exit 2 (s_2) cùng nhãn bất nhất so với Exit 3.
   2. Chọn mức FPR mục tiêu alpha = 0.01, giới hạn rủi ro bất nhất epsilon = 0.01,

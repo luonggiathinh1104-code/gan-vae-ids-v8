@@ -178,10 +178,13 @@ def _test_single_ip_poisoning() -> dict:
 def _test_pause_resume_parity(out_dir: Path, no_freeze: Path) -> dict:
     pcap = GOTHX_SAMPLE
     if not pcap.is_file():
-        # Fallback to GitHub eval_4ds copy if legacy junction missing
-        alt = EDGE_ROOT.parent.parent.parent / 'GAN_VAE_IDS_V8_GitHub' / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
-        if alt.is_file():
-            pcap = alt
+        for alt in (
+            EDGE_ROOT.parent / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap',
+            EDGE_ROOT.parent.parent.parent / 'GAN_VAE_IDS_V8_GitHub' / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap',
+        ):
+            if alt.is_file():
+                pcap = alt
+                break
         else:
             raise FileNotFoundError(f'Missing GothX normal PCAP for pause/resume test: {pcap}')
     d_cont = out_dir / '_tmp_pr_cont'
@@ -222,10 +225,21 @@ def main():
     p.add_argument('--t4-lock', type=Path, default=DEFAULT_T4_LOCK)
     p.add_argument('--rf-json', type=Path, default=DEFAULT_RF_JSON)
     p.add_argument('--reuse-eval', action='store_true', help='Reuse t4_blind_8h & 4DS metrics from existing V853_AT_OPT_VERIFY.json in --out')
+    p.add_argument('--quick-unit', action='store_true', help='Run only Check 5 (poisoning resistance) and Check 6 (--at-v2 512/10s pause/resume parity)')
     args = p.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
     no_freeze = args.out / '_no_freeze_marker.json'
+    if args.quick_unit:
+        pois = _test_single_ip_poisoning()
+        pr = _test_pause_resume_parity(args.out, no_freeze)
+        print(f'[CHECK 5] Single-IP poisoning resistance: passed={pois["passed"]}', flush=True)
+        print(f'[CHECK 6] Pause/resume parity (at_v2, 512/10s): passed={pr["passed"]} mismatches={pr["mismatches"]}/{pr["rows"]}', flush=True)
+        if not (pois['passed'] and pr['passed']):
+            print('[VERIFY V8.5.3 QUICK-UNIT FAIL]', {'poisoning': pois, 'pause_resume': pr}, flush=True)
+            sys.exit(1)
+        print('[VERIFY V8.5.3 QUICK-UNIT ALL PASS]', flush=True)
+        return
     prev_json = args.out / 'V853_AT_OPT_VERIFY.json'
     prev_rep = json.loads(prev_json.read_text(encoding='utf-8')) if (args.reuse_eval and prev_json.is_file()) else None
     failures = []

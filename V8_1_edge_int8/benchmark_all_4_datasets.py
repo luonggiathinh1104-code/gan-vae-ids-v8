@@ -4,7 +4,7 @@ V8.1 Edge INT8 (Torch-free ONNX Runtime) vs locked V8.1 PyTorch FP32 & R7.4.6 FP
 
 Runs on the EXACT same PCAP inputs and evaluates with the EXACT same label rules:
   1. mqtt_ids2020_260k (260,000 pkts, audited author labels, unknown=255 excluded)
-  2. gothx_v1          (298,561 pkts, capture proxy labels — ZERO-SHOT)
+  2. gothx_v1          (298,561 pkts, capture proxy labels — Dev/Cross-domain; session diagnostic, 0 NN training)
   3. mqttset           (285,240 pkts, capture proxy labels)
   4. edge              (400,000 pkts, capture proxy labels)
 """

@@ -3,7 +3,7 @@
 
 Reads ONLY verified on-disk JSON/PNG/PDF artifacts from `V8_1_edge_int8/` and
 `T2_mqtt_testbed/` — zero hardcoded or fabricated numbers. Exports:
-  - results/tables/Table1_datasets.csv .. Table14_exp1_1_lan_benign_and_exp1_2_interleaved.csv
+  - results/tables/Table1_datasets.csv .. Table15_scientific_controls_and_small_tests.csv
   - results/figures/Figure1_architecture_3exit_conformal.{png,pdf}
   - results/figures/Figure2_conformal_ltt_curves.{png,pdf}
   - results/figures/Figure3_rpi4_throughput_stress.{png,pdf}
@@ -378,10 +378,27 @@ Procedure AT_Step(W_t):
 
 ---
 
+## Thuật toán 1b: Mở rộng `V8.5.3` (`--at-v2`, cửa sổ đồng nhất `512/10s`, đóng băng tại commit `aafa9e7`)
+
+```text
+Mục tiêu: khắc phục tắc nghẽn khởi động lạnh trên mạng tốc độ thấp / 1-gateway (Exp 1.1b/1.2b)
+mà không làm yếu cơ chế chống đầu độc:
+  1. Sửa khóa retry 32 cửa sổ trên lần fit khởi động lạnh thất bại (retry ngay khi có khối mới).
+  2. Bootstrap 3 khối rời rạc (1 fit / 1 cal / 1 val) khi all_clean (hard_ratio <= 0.02):
+       min_fit = min_cal = min_val = 8; tự động nâng cấp lên 6 khối đầy đủ (48 / 32 / 16).
+  3. Fallback 1-gateway/NAT có khóa thuần khiết:
+       CHỈ cho phép khi all_clean (hard_ratio <= 0.02 trên mọi khối),
+       >= 4 phiên MQTT sạch khác nhau, mỗi phiên <= 40% số mẫu, và validation_tail <= 0.10.
+  4. Dùng cửa sổ đồng nhất (512 gói / 10.0s — KHÔNG đổi độ dài cửa sổ giữa chừng để tránh lệch
+     phân phối window_features). Đã kiểm chứng mù trên Exp 1.1b (FPR 7.101%) & Exp 1.2b (FPR 6.648% Q8_0 / 4.692% FP32).
+```
+
+---
+
 ## Thuật toán 2: Thoát sớm không nhãn tấn công (`T3`: Split-Conformal + Learn-then-Test 3-Exit)
 
 ```text
-Calibration (Offline, CHỈ dùng dữ liệu dev không nhãn tấn công):
+Calibration (Offline, 0 nhãn tấn công — self-supervised consistency + nominal-benign captures):
   1. Chạy GAN-VAE đầy đủ (Exit 3) trên tập hiệu chuẩn benign rời rạc D_cal
      để thu bộ điểm tin cậy Exit 1 (s_1) và Exit 2 (s_2) cùng nhãn bất nhất so với Exit 3.
   2. Chọn mức FPR mục tiêu alpha = 0.01, giới hạn rủi ro bất nhất epsilon = 0.01,
@@ -580,12 +597,21 @@ def main():
         ])
     for r in t4_pi.get('reference_rows', []):
         ov = r['overall']
+        is_fp = 'fp32' in r['name']
+        pr_v = ov.get('pr_auc')
+        roc_v = ov.get('roc_auc')
+        ab_key = 't3_conformal_fp32' if is_fp else 't3_conformal_q8_0'
+        if ab_key in t5_ab.get('summary_by_config', {}):
+            if pr_v is None:
+                pr_v = t5_ab['summary_by_config'][ab_key]['pr_auc']['median']
+            if roc_v is None:
+                roc_v = t5_ab['summary_by_config'][ab_key]['roc_auc']['median']
         t3_rows.append([
             r['supervision'], r['display_name'], r.get('format', 'onnx_runtime_full'), f"{r['model_size_kb']:.2f}",
             ov['tp'], ov['fp'], ov['tn'], ov['fn'],
             f"{ov['f1']*100:.3f}", f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['fpr']*100:.3f}",
-            f"{ov['pr_auc']:.4f}" if ov.get('pr_auc') is not None else 'N/A',
-            f"{ov['roc_auc']:.4f}" if ov.get('roc_auc') is not None else 'N/A',
+            f"{pr_v:.4f}" if pr_v is not None else 'N/A',
+            f"{roc_v:.4f}" if roc_v is not None else 'N/A',
             'N/A (stateful)', f"{r['end_to_end_pkt_s_median']:.1f}",
             f"{r['peak_rss_mb']:.2f}", 'NOT_MEASURED',
         ])
@@ -957,6 +983,62 @@ def main():
                 'MacroRecall8_pct', 'EE_pct', 'Ref_Updates', 'Phase_Breakdown',
             ],
             t14_rows,
+        )
+
+    # ---- Table 15: Factorial Scientific Controls (observe vs guard, Protocol-Cohort AT) + Small Tests ----
+    sc_p = EDGE_ROOT / 'outputs' / 'scientific_controls_eval' / 'SCIENTIFIC_CONTROLS_REPORT.json'
+    t15_rows = []
+    if sc_p.is_file():
+        sc = _jload(sc_p)
+        for lbl, r in sc['control_a_rows']:
+            t15_rows.append([
+                'control_a_guard_isolation', lbl, r['session_mode'], r['total_packets'],
+                r['tp'], r['fp'], r['tn'], r['fn'],
+                f"{r['precision']*100:.3f}", f"{r['recall']*100:.3f}", f"{r['f1']*100:.3f}",
+                f"{r['fpr']*100:.3f}", f"{r['mcc']:.4f}", f"{r['balanced_accuracy']*100:.3f}",
+                f"{r['macro_recall_8']*100:.3f}" if r.get('macro_recall_8') is not None else 'N/A',
+                r.get('reference_updates', 'N/A'),
+            ])
+        for mname, md in sc['control_b']['models'].items():
+            for mode in ('static_1000_30s', 'protocol_cohort_at_observe', 'protocol_cohort_at_plus_guard'):
+                r = md[mode]
+                t15_rows.append([
+                    'control_b_cohort_at_1000_30s', mname, mode, r['total_packets'],
+                    r['tp'], r['fp'], r['tn'], r['fn'],
+                    f"{r['precision']*100:.3f}", f"{r['recall']*100:.3f}", f"{r['f1']*100:.3f}",
+                    f"{r['fpr']*100:.3f}", f"{r['mcc']:.4f}", f"{r['balanced_accuracy']*100:.3f}",
+                    f"{r['macro_recall_8']*100:.3f}" if r.get('macro_recall_8') is not None else 'N/A',
+                    0 if mode == 'static_1000_30s' else md['ref_updates'],
+                ])
+    xai_test_p = EDGE_ROOT.parent / 'V8_1Exp' / 'TEST_REPORT.json'
+    if xai_test_p.is_file():
+        xt = _jload(xai_test_p)
+        cm = xt.get('classification_metrics', {})
+        if cm:
+            t15_rows.append([
+                'small_test_xai_5593', 'V8_1Exp (Q8_0)', 'parity_and_xai', xt['packets_tested'],
+                cm['tp'], cm['fp'], cm['tn'], cm['fn'],
+                f"{cm['precision']*100:.3f}", f"{cm['recall']*100:.3f}", f"{cm['f1']*100:.3f}",
+                f"{cm['fpr']*100:.3f}", 'N/A', 'N/A', 'N/A', 'N/A',
+            ])
+    res_p = EDGE_ROOT / 'RESUME_CHECK_EDGE.json'
+    if res_p.is_file():
+        rc = _jload(res_p)
+        if 'fp' in rc and 'tn' in rc:
+            t15_rows.append([
+                'small_test_resume_2500', f"V8.1_edge ({rc['precision']})", 'pause_resume_benign', rc['rows'],
+                0, rc['fp'], rc['tn'], 0,
+                'N/A', 'N/A', 'N/A', f"{rc['fpr']*100:.3f}", 'N/A', 'N/A', 'N/A', 'N/A',
+            ])
+    if t15_rows:
+        _write_csv(
+            tables_dir / 'Table15_scientific_controls_and_small_tests.csv',
+            [
+                'Section', 'Model_Or_Config', 'Mode', 'Packets', 'TP', 'FP', 'TN', 'FN',
+                'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct', 'MCC', 'BalAcc_pct',
+                'MacroRecall8_pct', 'Ref_Updates',
+            ],
+            t15_rows,
         )
 
     # ---- Pseudocode + Testbed + Limitations ----

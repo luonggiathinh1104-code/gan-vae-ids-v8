@@ -10,5 +10,5 @@ unsupervised_benign_only,OC-SVM (RBF),sklearn_joblib,4.09,772266,112242,2567,182
 supervised_dev_ceiling,BranchyNet EE (Sup. ONNX FP32),onnx_branchynet_fp32,30.48,167808,36001,78808,786850,28.971,82.336,17.578,31.357,0.8956,0.4124,298592.1,11172.1,729.79,NOT_MEASURED
 supervised_dev_ceiling,Random Forest (Sup. Dev),sklearn_joblib,392.12,324100,5416,109393,630558,50.476,98.356,33.949,4.717,0.9421,0.6110,44901.4,9222.5,729.79,NOT_MEASURED
 supervised_dev_ceiling,HistGBT (Sup. Dev GBDT),sklearn_joblib,113.31,325241,94301,20508,629417,47.335,77.523,34.069,82.137,0.8721,0.2141,45657.5,9253.9,729.79,NOT_MEASURED
-proposed_gan_vae_at_eefp,Proposed V8.5.2+T3 (int8_ptq_mixed),onnx_runtime_full,64.59,954408,10134,104675,250,99.459,98.949,99.974,8.827,N/A,N/A,N/A (stateful),957.0,229.84,NOT_MEASURED
-proposed_gan_vae_at_eefp,Proposed V8.5.2+T3 (fp32),onnx_runtime_full,182.33,954408,9666,105143,250,99.483,98.997,99.974,8.419,N/A,N/A,N/A (stateful),955.2,228.81,NOT_MEASURED
+proposed_gan_vae_at_eefp,Proposed V8.5.2+T3 (int8_ptq_mixed),onnx_runtime_full,64.59,954408,10134,104675,250,99.459,98.949,99.974,8.827,0.9932,0.9712,N/A (stateful),957.0,229.84,NOT_MEASURED
+proposed_gan_vae_at_eefp,Proposed V8.5.2+T3 (fp32),onnx_runtime_full,182.33,954408,9666,105143,250,99.483,98.997,99.974,8.419,0.9932,0.9713,N/A (stateful),955.2,228.81,NOT_MEASURED

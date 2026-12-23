@@ -1,0 +1,13 @@
+﻿Section,Model_Or_Config,Mode,Packets,TP,FP,TN,FN,Precision_pct,Recall_pct,F1_pct,FPR_pct,MCC,BalAcc_pct,MacroRecall8_pct,Ref_Updates
+control_a_guard_isolation,V8.5.2+T3 Q8_0 (1000/30s),observe_neural_at,1237447,677549,23006,516236,20656,96.716,97.042,96.879,4.266,0.9282,96.388,89.247,35
+control_a_guard_isolation,V8.5.2+T3 Q8_0 (1000/30s),guard,1237447,697976,22940,516302,229,96.818,99.967,98.367,4.254,0.9624,97.857,99.945,35
+control_a_guard_isolation,V8.5.3 Q8_0 (512/10s --at-v2),observe_neural_at,1237447,677432,20078,519164,20773,97.121,97.025,97.073,3.723,0.9329,96.651,92.678,100
+control_a_guard_isolation,V8.5.3 Q8_0 (512/10s --at-v2),guard,1237447,697777,19866,519376,428,97.232,99.939,98.567,3.684,0.9670,98.127,99.893,103
+control_b_cohort_at_1000_30s,ae_q8_0,static_1000_30s,1237447,697647,539242,0,558,56.403,99.920,72.105,100.000,-0.0187,49.960,99.350,0
+control_b_cohort_at_1000_30s,ae_q8_0,protocol_cohort_at_observe,1237447,155365,4916,534326,542840,96.933,22.252,36.195,0.912,0.3151,60.670,14.908,50
+control_b_cohort_at_1000_30s,ae_q8_0,protocol_cohort_at_plus_guard,1237447,374788,5934,533308,323417,98.441,53.679,69.474,1.100,0.5649,76.289,86.577,50
+control_b_cohort_at_1000_30s,vae_q8_0,static_1000_30s,1237447,697646,539242,0,559,56.403,99.920,72.105,100.000,-0.0187,49.960,99.349,0
+control_b_cohort_at_1000_30s,vae_q8_0,protocol_cohort_at_observe,1237447,155369,4914,534328,542836,96.934,22.253,36.196,0.911,0.3152,60.671,14.909,51
+control_b_cohort_at_1000_30s,vae_q8_0,protocol_cohort_at_plus_guard,1237447,374788,5932,533310,323417,98.442,53.679,69.474,1.100,0.5649,76.289,86.577,51
+small_test_xai_5593,V8_1Exp (Q8_0),parity_and_xai,5593,3912,283,1217,181,93.254,95.578,94.401,18.867,N/A,N/A,N/A,N/A
+small_test_resume_2500,V8.1_edge (int8_ptq_mixed),pause_resume_benign,2500,0,472,2028,0,N/A,N/A,N/A,18.880,N/A,N/A,N/A,N/A

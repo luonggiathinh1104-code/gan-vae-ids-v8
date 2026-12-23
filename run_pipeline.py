@@ -52,6 +52,7 @@ def main():
         _run([py, ROOT / 'training' / 'train_base_ganvae.py', '--epochs', '2', '--max-per-file', '1000', '--out', ROOT / '_smoke' / 'base_ganvae'])
         _run([py, EDGE / 'verify_t7_optimization.py'])
         _run([py, EDGE / 'verify_resume_edge.py', 'int8_ptq_mixed'])
+        _run([py, EDGE / 'verify_v853_at_opt.py', '--quick-unit'])
         _run([
             py, EDGE / 'run_v8_edge.py',
             '--precision', 'int8_ptq_mixed', '--ort-threads', '1',
@@ -145,6 +146,7 @@ def main():
     if args.stage in ('verify-all', 'all'):
         _run([py, EDGE / 'verify_t7_optimization.py'])
         _run([py, EDGE / 'verify_resume_edge.py', 'int8_ptq_mixed'])
+        _run([py, EDGE / 'verify_v853_at_opt.py', '--quick-unit'])
         _run([py, EDGE / 'verify_adaptive_behavior.py'])
         _run([py, EDGE / 'verify_sll2_compat.py'])
         _run([py, EDGE / 'verify_t4_baselines.py', '--quick-smoke'])

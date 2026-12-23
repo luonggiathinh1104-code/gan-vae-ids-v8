@@ -238,7 +238,7 @@ class SessionBuffer(PacketBuffer):
             media_elig=np.asarray([bool(self.media_target.records.get(pid) and self.media_target.eligible(self.media_target.records[pid],now,self.inspector.media_envelope)) for pid in ids],bool)
             self.engine.set_eefp_guards(behavior_bad,pre_error,media_elig)
         if hasattr(self.engine,'set_online_refs'):
-            adapt_on=bool(self.engine.fallback.adaptation)
+            adapt_on=bool(getattr(getattr(self.engine,'fallback',self.engine),'adaptation',True))
             hard_pre=pre_error|behavior_bad
             mqtt_refs=self.target_reference.eligible_active_refs(x,ids,self.inspector,now,hard_pre,enabled=adapt_on)
             media_refs=self.media_target.eligible_active_refs(ids,now,self.inspector.media_envelope,hard_pre,enabled=adapt_on)
@@ -246,13 +246,14 @@ class SessionBuffer(PacketBuffer):
         result=self.engine.predict(x,ids,core_allowed=allowed if self.session_mode=='guard' else None)
         error=pre_error
         skip_ex1_norm=result.get('eefp_exit1_normal_mask')
-        target_used,target_score,target_generation,target_diag=self.target_reference.step(self.engine.source,x,ids,self.inspector,now,error|behavior_bad,result['source_attack'],enabled=bool(self.engine.fallback.adaptation),skip_scoring_mask=skip_ex1_norm)
+        adapt_flag=bool(getattr(getattr(self.engine,'fallback',self.engine),'adaptation',True))
+        target_used,target_score,target_generation,target_diag=self.target_reference.step(self.engine.source,x,ids,self.inspector,now,error|behavior_bad,result['source_attack'],enabled=adapt_flag,skip_scoring_mask=skip_ex1_norm)
         result['score'][target_used]=target_score[target_used]*result['scalar_threshold']
         result['attack'][target_used]=target_score[target_used]>1.
         result['reference_refreshed'] |= bool(target_diag['deployments_for_next_window'])
         result['effective_thresholds_changed'] |= bool(target_diag['deployments_for_next_window'])
         result.update(target_reference=target_diag,target_reference_used_packets=int(target_used.sum()))
-        media_used,media_score,media_generation,media_diag=self.media_target.step(self.engine.source,x,ids,now,self.inspector.media_envelope,error|behavior_bad,bool(self.engine.fallback.adaptation),skip_scoring_mask=skip_ex1_norm)
+        media_used,media_score,media_generation,media_diag=self.media_target.step(self.engine.source,x,ids,now,self.inspector.media_envelope,error|behavior_bad,adapt_flag,skip_scoring_mask=skip_ex1_norm)
         result['score'][media_used]=media_score[media_used]*result['scalar_threshold']
         result['attack'][media_used]=media_score[media_used]>1.
         result['reference_refreshed'] |= bool(media_diag['deploy_for_next_window'])

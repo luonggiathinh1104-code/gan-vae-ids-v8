@@ -28,6 +28,10 @@ def main():
         'Table 1–16', 'Figure1 .. Figure9', 'F1=72.11', '0.985', '0.989',
         'Bảng 3D', 'observe_neural_at', 'Protocol-Cohort AT', '5,593', '18.87%', '18.88%', 'post-guard',
         '11,371', '1,909', 'Bảng P.4', 'Bảng P.5', 'time_tolerance', 'False Alerts', 'nhị thức chính xác',
+        '14.84%', '85.16%', '119,052', '2,267', '0 kernel drop', '1.31–1.47s',
+        'protocol_routed_cohort_at_plus_guard', '92.66%', '71.72%', '144/222', '146/222', '64.86%', '65.77%', 't4_blind8h_pc_v3_normauc',
+        'CausalSocFlowCorrelator', 'Bảng P.6', '0.39/h', '1.91%', '134 flow', '1.291s', '100.00%',
+        'Exp 1.3', '194,883', '11.066%', '8.740%', '22.171%', '99.254%', '0.9341',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -36,6 +40,8 @@ def main():
         '72.12%', 'Bước tiếp theo (T7)', 'Table 1–10', 'Table 1–14', 'Table 1–15', 'Figure1 .. Figure8', '8 cặp hình',
         'Cross-domain zero-shot', '89.296%', '21.802%', 'hậu kiểm',
         '93.5%', '47.75%', '98.19%', 'Bảng 13', 'báo cáo ở T0.5',
+        'ĐÁNH BẠI HOÀN TOÀN', 'thắng hoàn toàn', '+0.740–0.870s', 'chờ py-spy',
+        'Q8_0 (W8A32, ΔFP=0) là lựa chọn tối ưu',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re

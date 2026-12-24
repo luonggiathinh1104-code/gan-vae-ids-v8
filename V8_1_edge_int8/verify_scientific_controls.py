@@ -68,12 +68,18 @@ def main():
     assert len(rep['control_a_rows']) == 4
     for lbl, r in rep['control_a_rows']:
         _check_cm(r, n_tot, f"ctrl_a.{lbl}.{r['session_mode']}")
+    has_routed = False
     for mname in ('ae_q8_0', 'vae_q8_0'):
         md = rep['control_b']['models'][mname]
-        for mode in ('static_1000_30s', 'protocol_cohort_at_observe', 'protocol_cohort_at_plus_guard'):
+        modes = ['static_1000_30s', 'protocol_cohort_at_observe', 'protocol_cohort_at_plus_guard']
+        if 'protocol_routed_cohort_at_observe' in md or 'protocol_routed_cohort_at_plus_guard' in md:
+            modes.extend(['protocol_routed_cohort_at_observe', 'protocol_routed_cohort_at_plus_guard'])
+            has_routed = True
+        for mode in modes:
             _check_cm(md[mode], n_tot, f'ctrl_b.{mname}.{mode}')
 
-    print(f'[VERIFY SCIENTIFIC CONTROLS ALL PASS] t4_blind_8h={n_tot:,} pkts | ctrl_a=4 rows | ctrl_b=6 rows | 0 leftover predictions.csv', flush=True)
+    n_b_rows = 10 if has_routed else 6
+    print(f'[VERIFY SCIENTIFIC CONTROLS ALL PASS] t4_blind_8h={n_tot:,} pkts | ctrl_a=4 rows | ctrl_b={n_b_rows} rows | routed={has_routed} | 0 leftover predictions.csv', flush=True)
 
 
 if __name__ == '__main__':

@@ -93,6 +93,20 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 | **T7 Tối ưu tốc độ (SHA-256 100% khớp)** | PC 4DS **`1.56×`** (`489.67s → 314.01s`); Pi 4 `t3_blind` **`1,243.5 pkt/s`** (**`1.72×`** mốc `723.8 pkt/s`); Stress 0% drop **`1,372.6 pkt/s`** (**`2.10×`**) |
 | **T9 Cửa sổ `512 / 10s` (Pi 4 `t3_blind`)** | F1 **`99.589%`**, FPR **`6.435%`**, `p50=62.55ms`, `p95=676.89ms`, `p99=2,263.83ms`, `1,047.1 pkt/s` (vượt trội `1000/30s`) |
 
+### Cập nhật kiểm chứng mới nhất (24/12/2026)
+
+- **Pi 4 Phase 1 (`py-spy --native`, 100 Hz, `t3_blind`):** `ONNX Neural & Early-Exit = 14.84%` (`non-neural = 85.16%`: `Protocol 33.98%`, `AT 21.80%`, `I/O 15.76%`, `Features 7.63%`, `PCAP Parse 6.00%`, `253.39 MB` RSS).
+- **Pi 4 Phase 2 (`live capture wlan0`, 180.26s, song song `mosquitto`):** `2,267/2,267` gói, **`0` kernel drop**, **`0` queue drop**, `165.46 MB` RSS, `throttled=0x0`.
+- **Đối chứng công bằng Control B (`scientific_controls_eval_v2`) & `v3_normauc`:** Khi định tuyến ngưỡng thích nghi theo giao thức (`protocol_routed_cohort_at_*`), `PlainAE/PlainVAE` hồi phục lên `F1=92.66%` / `MCC=0.8437` (`+guard`) và `71.72%` / `0.5625` (`observe`), nhưng `GAN-VAE` vẫn vượt rõ rệt (`98.37%–98.57%` `+guard`, `96.88%–97.07%` `observe`). `T4` `*_adapt` đã chuẩn hóa `PR-AUC / ROC-AUC` theo ngưỡng nhân quả `(sc + shift) / cur_pos`.
+- **`CausalSocFlowCorrelator v2` (`soc_flow_correlator.py`, zero IP/port hardcode):**
+  - `Exp 1.2b`: Flow FPR **`0.00%` (`0/73`)**, Flow Recall **`100.00%`**, `MCC=+1.000`.
+  - `t4_blind_8h`: pha nền giảm còn **`0.39` alert/giờ (`3/174`)**, Flow Recall **`100.00%`**; audit pháp chứng `134` flow lệch đồng hồ (`tol=1.5s`, giữ nguyên `LOCK.json`) đạt Flow FPR **`1.91%` (`5/262`, `MCC=+0.990`)**.
+- **Thực nghiệm mù cùng giao diện `Exp 1.3` (`wlan0 EN10MB`, `0` loopback, cùng IP LAN `192.168.1.233`, `194,883` gói):**
+  - `V8.5.3 (--at-v2, 512/10s)` Q8_0 = FP32 (`ΔFP=ΔFN=0`): `F1 = 99.254%`, `Recall = 99.952%`, `Macro-Recall(8) = 99.907%`, `MCC = 0.9341`, `PR-AUC = 0.9856`, `ROC-AUC = 0.9431`.
+  - `Quiet-Gap FPR = 8.740%` (`< 10%`), `Burst FPR = 22.171%`, `Overall Packet FPR = 11.066%`, `Flow SOC v2 FPR = 0.00%` (`online = 2.17%`, max latency `25.3 ms`).
+  - Toàn bộ biên nhận JSON/MD gọn nhẹ nằm trong `reports/receipts/` và khóa `T2_mqtt_testbed/exp_1_3_locked/` (không đẩy tệp `.pcap` thô).
+  - Cả 2 báo cáo Word mới nhất đã được đồng bộ tại `reports/`.
+
 ## 5. Giới hạn trung thực
 
 - **`Q8_0`** là **nén trọng số 8-bit (`W8A32`)**, giải lượng tử hóa về `FP32` khi tính toán (chưa phải `W8A8`).

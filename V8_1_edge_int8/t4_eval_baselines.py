@@ -169,16 +169,19 @@ def apply_causal_adaptive_threshold(
     anchor_floor: float = 0.95,
     max_expansion: float = 1.25,
     ema_alpha: float = 0.25,
+    return_norm_scores: bool = False,
 ):
     """Label-free causal rolling-window threshold adapter for unsupervised baselines.
 
     Uses zero attack labels. Shifts negative/zero thresholds (e.g. IsolationForest) into
     a strictly positive scale (+1.0 offset) so anchor_floor / max_expansion ratios behave
-    monotonically across all score families.
+    monotonically across all score families. When `return_norm_scores=True`, also returns
+    causal threshold-normalized scores `(sc + shift) / cur_pos` so `norm_sc >= 1.0 <=> y_pred == 1`.
     """
     sc = np.asarray(scores, dtype=np.float64)
     n = len(sc)
     y_pred = np.zeros(n, dtype=np.uint8)
+    norm_sc = np.empty(n, dtype=np.float64) if return_norm_scores else None
     shift = 0.0
     if init_thr <= 0.05:
         shift = max(1.0, abs(float(init_thr)) + 1.0)
@@ -194,6 +197,8 @@ def apply_causal_adaptive_threshold(
         blk = sc[start:end] + shift
         # Causal prediction using PREVIOUS threshold only
         y_pred[start:end] = (blk >= cur_pos).astype(np.uint8)
+        if norm_sc is not None:
+            norm_sc[start:end] = blk / max(float(cur_pos), 1e-9)
         # Update pseudo-benign reference from lower trim_frac of current window (label-free)
         if len(blk) >= 20:
             k_cut = np.quantile(blk, float(trim_frac))
@@ -209,6 +214,8 @@ def apply_causal_adaptive_threshold(
                     target_pos = min(max(q_est, lo_pos), hi_pos)
                     cur_pos = (1.0 - float(ema_alpha)) * cur_pos + float(ema_alpha) * target_pos
                     ref_updates += 1
+    if return_norm_scores:
+        return y_pred, ref_updates, float(cur_pos - shift), norm_sc
     return y_pred, ref_updates, float(cur_pos - shift)
 
 
@@ -425,27 +432,41 @@ def run_worker_model(args):
     }
     if getattr(args, '_worker_adapt', False) and model_spec['name'] in ADAPTIVE_CANDIDATES:
         adapt_y_all = []
+        adapt_sc_all = []
         adapt_per_ds = {}
         total_ref_updates = 0
         final_thr = thr
         for ds, _X_mm, y_arr in loaded_ds:
             sc = first_pass_scores[ds['name']]
             yt = np.asarray(y_arr, dtype=np.uint8)
-            yp_a, r_upd, f_thr = apply_causal_adaptive_threshold(sc, thr)
+            yp_a, r_upd, f_thr, norm_sc = apply_causal_adaptive_threshold(
+                sc, thr, return_norm_scores=True
+            )
             total_ref_updates += r_upd
             final_thr = f_thr
             tids = np.load(ds['tid_path']) if ds.get('tid_path') else None
-            am = calc_exact_metrics(yt, yp_a, sc, pkt_type_ids=tids, attack_type_table=attack_type_table)
+            am = calc_exact_metrics(yt, yp_a, norm_sc, pkt_type_ids=tids, attack_type_table=attack_type_table)
+            am['pr_auc_raw'] = per_ds_metrics[ds['name']].get('pr_auc')
+            am['roc_auc_raw'] = per_ds_metrics[ds['name']].get('roc_auc')
+            am['auc_score_basis'] = 'causal_threshold_normalized_ratio'
             am['extract_seconds'] = float(ds['extract_seconds'])
             am['packets'] = int(len(yt))
             adapt_per_ds[ds['name']] = am
             adapt_y_all.append(yp_a)
+            adapt_sc_all.append(norm_sc)
         yp_a_concat = np.concatenate(adapt_y_all, axis=0)
-        adapt_overall = calc_exact_metrics(y_concat, yp_a_concat, sc_concat, pkt_type_ids=tid_concat, attack_type_table=attack_type_table)
+        norm_sc_concat = np.concatenate(adapt_sc_all, axis=0)
+        adapt_overall = calc_exact_metrics(
+            y_concat, yp_a_concat, norm_sc_concat, pkt_type_ids=tid_concat, attack_type_table=attack_type_table
+        )
+        adapt_overall['pr_auc_raw'] = overall.get('pr_auc')
+        adapt_overall['roc_auc_raw'] = overall.get('roc_auc')
+        adapt_overall['auc_score_basis'] = 'causal_threshold_normalized_ratio'
         result['adaptive_variant'] = {
             'name': f'{model_spec["name"]}_adapt',
             'display_name': f'{model_spec["display_name"]} + AT (rolling)',
             'supervision': 'unsupervised_benign_only_adaptive',
+            'auc_score_basis': 'causal_threshold_normalized_ratio',
             'format': model_spec['format'],
             'input_features': result['input_features'],
             'threshold_init': thr,

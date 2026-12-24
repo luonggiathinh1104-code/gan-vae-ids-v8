@@ -1,0 +1,564 @@
+# -*- coding: utf-8 -*-
+"""Phase 2 (RPi4) — Live Network Capture Evaluation with Auditable Drop Telemetry.
+
+Captures live packets via `tcpdump -l -n -U -s 0 -w - -i <iface> <filter>`
+(or reads a raw binary PCAP stream from stdin via `--stdin-pcap`) concurrently
+with a running Mosquitto broker, feeds them through the exact `runtime/run.py`
+V8.5.2+T3 / V8.5.3 SessionBuffer + ConformalEEFP pipeline, and logs auditable
+packet-drop counters from BOTH the Linux kernel (`tcpdump` stderr) and the
+in-process Python queue (`queue_dropped_packets`).
+
+Outputs inside --out:
+  - LIVE_CAPTURE_REPORT.json
+  - LIVE_CAPTURE_REPORT.md
+  - live_windows.jsonl
+  - live_alerts.jsonl
+  - live_predictions.csv
+"""
+import os
+for _k, _v in {'MKL_CBWR': 'COMPATIBLE', 'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'}.items():
+    os.environ.setdefault(_k, _v)
+
+import argparse
+import csv
+import datetime
+import json
+import queue
+import re
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import threading
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+EDGE_ROOT = Path(__file__).resolve().parent
+if str(EDGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(EDGE_ROOT))
+
+from runtime.config_loader import load_config
+from runtime.controller import build_engine
+from runtime.core.onnx_backend import VALID_PRECISIONS
+from runtime.io.session_stream import SessionBuffer
+
+try:
+    import psutil
+except ImportError:
+    psutil = None
+
+PCAP_MAGICS = {
+    b'\xd4\xc3\xb2\xa1': ('<', 1e6),
+    b'\xa1\xb2\xc3\xd4': ('>', 1e6),
+    b'\x4d\x3c\xb2\xa1': ('<', 1e9),
+    b'\xa1\xb2\x3c\x4d': ('>', 1e9),
+}
+
+
+def parse_tcpdump_stderr(text: str) -> dict:
+    """Parse tcpdump's final stderr statistics block deterministically."""
+    def _match_int(pattern: str):
+        m = re.search(pattern, text or '', flags=re.IGNORECASE)
+        return int(m.group(1)) if m else None
+
+    captured = _match_int(r'(\d+)\s+packets?\s+captured')
+    recv_filter = _match_int(r'(\d+)\s+packets?\s+received\s+by\s+filter')
+    drop_kernel = _match_int(r'(\d+)\s+packets?\s+dropped\s+by\s+kernel')
+    drop_iface = _match_int(r'(\d+)\s+packets?\s+dropped\s+by\s+interface')
+    tail_lines = [ln for ln in (text or '').splitlines() if ln.strip()][-12:]
+    return {
+        'packets_captured': captured,
+        'packets_received_by_filter': recv_filter,
+        'packets_dropped_by_kernel': drop_kernel,
+        'packets_dropped_by_interface': drop_iface,
+        'raw_stderr_tail': tail_lines,
+    }
+
+
+def _read_rpi4_telemetry() -> dict:
+    vcg = shutil.which('vcgencmd')
+    temp_c = None
+    throttled = None
+    if vcg:
+        try:
+            out_t = subprocess.check_output([vcg, 'measure_temp'], text=True, stderr=subprocess.DEVNULL).strip()
+            m = re.search(r'temp=([0-9]+(?:\.[0-9]+)?)', out_t)
+            if m:
+                temp_c = float(m.group(1))
+        except Exception:
+            pass
+        try:
+            out_th = subprocess.check_output([vcg, 'get_throttled'], text=True, stderr=subprocess.DEVNULL).strip()
+            if '=' in out_th:
+                throttled = out_th.split('=', 1)[1].strip()
+        except Exception:
+            pass
+    return {'temp_c': temp_c, 'throttled': throttled}
+
+
+def _mosquitto_telemetry() -> dict:
+    if psutil is None:
+        return {'available': False, 'reason': 'psutil_not_installed'}
+    matches = []
+    for proc in psutil.process_iter(['pid', 'name', 'status', 'memory_info']):
+        try:
+            nm = (proc.info.get('name') or '').lower()
+            if 'mosquitto' in nm:
+                mi = proc.info.get('memory_info')
+                matches.append({
+                    'pid': int(proc.info['pid']),
+                    'name': proc.info.get('name'),
+                    'status': proc.info.get('status'),
+                    'rss_mb': round(mi.rss / (1024.0 * 1024.0), 2) if mi else None,
+                })
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            continue
+    return {'available': True, 'running': len(matches) > 0, 'processes': matches}
+
+
+def _rss_mb():
+    if psutil is None:
+        return 0.0
+    try:
+        return round(psutil.Process(os.getpid()).memory_info().rss / (1024.0 * 1024.0), 2)
+    except Exception:
+        return 0.0
+
+
+def _read_exact(stream, n: int) -> bytes:
+    buf = bytearray()
+    while len(buf) < n:
+        chunk = stream.read(n - len(buf))
+        if not chunk:
+            return bytes(buf)
+        buf.extend(chunk)
+    return bytes(buf)
+
+
+def _pcap_reader_thread(raw_stream, out_q: queue.Queue, link_holder: list, stats: dict, stop_ev: threading.Event):
+    try:
+        hdr = _read_exact(raw_stream, 24)
+        if len(hdr) < 24:
+            out_q.put(('EOF', None, None))
+            return
+        magic = hdr[:4]
+        if magic not in PCAP_MAGICS:
+            out_q.put(('ERR', f'Unsupported PCAP magic: {magic!r}', None))
+            return
+        endian, divisor = PCAP_MAGICS[magic]
+        link = struct.unpack_from(endian + 'I', hdr, 20)[0]
+        link_holder.append(link)
+        while not stop_ev.is_set():
+            ph = _read_exact(raw_stream, 16)
+            if len(ph) < 16:
+                break
+            sec, frac, cap, _wire = struct.unpack(endian + 'IIII', ph)
+            data = _read_exact(raw_stream, cap)
+            if len(data) < cap:
+                break
+            stats['reader_packets'] += 1
+            try:
+                out_q.put_nowait(('PKT', sec + frac / divisor, data))
+                qsz = out_q.qsize()
+                if qsz > stats['max_queue_depth']:
+                    stats['max_queue_depth'] = qsz
+            except queue.Full:
+                # Explicitly count dropped packets rather than blocking tcpdump or dropping silently
+                stats['queue_dropped_packets'] += 1
+    except Exception as exc:
+        if not stop_ev.is_set():
+            try:
+                out_q.put_nowait(('ERR', str(exc), None))
+            except queue.Full:
+                pass
+    finally:
+        try:
+            out_q.put(('EOF', None, None), timeout=2.0)
+        except queue.Full:
+            pass
+
+
+def _stderr_drain_thread(stderr_stream, chunks: list):
+    try:
+        for line in iter(stderr_stream.readline, b''):
+            chunks.append(line.decode('utf-8', errors='replace'))
+    except Exception:
+        pass
+
+
+def _render_markdown(report: dict) -> str:
+    td = report['tcpdump_stats']
+    ar = report['arrival_rates']
+    mosq = report['mosquitto_before']
+    mosq_s = (
+        f'running (pid={mosq["processes"][0]["pid"]}, RSS={mosq["processes"][0]["rss_mb"]} MB)'
+        if mosq.get('running') else 'not detected'
+    )
+    mode_str = 'stdin-pcap' if report['stdin_pcap'] else f'iface={report["iface"]} filter={report["filter"]}'
+    lines = [
+        '# Báo cáo Phase 2 — Đánh giá Chạy Trực tiếp (`live capture`) trên Raspberry Pi 4',
+        '',
+        f'- **Thời điểm:** `{report["started_at_utc"]}` → `{report["finished_at_utc"]}` (`{report["elapsed_seconds"]:.2f}s`)',
+        f'- **Chế độ:** `{mode_str}`',
+        f'- **Cấu hình:** `{report["precision"]}`, `ort_threads={report["ort_threads"]}`, `conformal_eefp={report["conformal_eefp"]}`, `at_v2={report["at_v2"]}`, `window={report["max_packets"]}/{report["max_buffer_seconds"]}s`',
+        f'- **Mosquitto broker:** `{mosq_s}`',
+        f'- **Telemetry Pi 4:** temp `{report["telemetry_before"].get("temp_c")}°C` → `{report["telemetry_after"].get("temp_c")}°C`, throttled `{report["telemetry_after"].get("throttled")}`',
+        '',
+        '## 1. Thống kê Gói & Kiểm toán Rơi Gói (Drop Telemetry)',
+        '',
+        '| Chỉ tiêu | Giá trị |',
+        '|---|---:|',
+        f'| Gói đọc từ PCAP/tcpdump (`reader_packets`) | {report["reader_packets"]:,} |',
+        f'| Gói đưa vào IDS (`packets_ingested`) | {report["packets_ingested"]:,} |',
+        f'| Gói xuất quyết định (`packets_emitted`) | {report["packets_emitted"]:,} |',
+        f'| Gói rơi tại hàng đợi Python (`queue_dropped_packets`) | **{report["queue_dropped_packets"]:,}** |',
+        f'| Gói rơi tại kernel (`tcpdump dropped by kernel`) | **{td.get("packets_dropped_by_kernel")}** |',
+        f'| Gói rơi tại interface (`dropped by interface`) | {td.get("packets_dropped_by_interface")} |',
+        f'| Độ sâu hàng đợi tối đa (`max_queue_depth` / `{report["queue_size"]}`) | {report["max_queue_depth"]:,} |',
+        '',
+        '## 2. Lưu lượng & Phản ứng IDS',
+        '',
+        '| Chỉ tiêu | Giá trị |',
+        '|---|---:|',
+        f'| Tốc độ đến trung bình / p95 / đỉnh 1s (pkt/s) | {ar["mean_pkt_s"]:.1f} / {ar["p95_1s_pkt_s"]:.1f} / **{ar["peak_1s_pkt_s"]:,}** |',
+        f'| Số cửa sổ đã flush | {report["windows_flushed"]:,} |',
+        f'| Tổng cảnh báo vận hành (`operational_alerts`) | {report["operational_alerts"]:,} |',
+        f'| Tỷ lệ thoát sớm (`EE%`) | {report["early_exit_rate"]*100:.2f}% |',
+        f'| Cập nhật AT / Rollback | {report["reference_updates"]} / {report["rollbacks"]} |',
+        f'| Peak RSS (MB) | {report["peak_rss_mb"]:.2f} |',
+        '',
+    ]
+    if td.get('raw_stderr_tail'):
+        lines.extend(['## 3. Log `tcpdump` stderr', '', '```text', *td['raw_stderr_tail'], '```', ''])
+    return '\n'.join(lines)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--config', type=Path, default=None)
+    ap.add_argument('--iface', default='wlan0')
+    ap.add_argument('--filter', default='tcp port 1883 or udp')
+    ap.add_argument('--stdin-pcap', action='store_true')
+    ap.add_argument('--duration', type=float, default=180.0, help='Seconds to capture (0 = until Ctrl+C / EOF)')
+    ap.add_argument('--precision', choices=list(VALID_PRECISIONS), default='fp32')
+    ap.add_argument('--ort-threads', type=int, default=1)
+    ap.add_argument('--no-conformal-eefp', action='store_true')
+    ap.add_argument('--no-adaptive-behavior', action='store_true')
+    ap.add_argument('--no-at-v2', action='store_true')
+    ap.add_argument('--max-packets', type=int, default=512)
+    ap.add_argument('--max-buffer-seconds', type=float, default=10.0)
+    ap.add_argument('--adaptive-flush-seconds', type=float, default=2.0)
+    ap.add_argument('--queue-size', type=int, default=32768)
+    ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--quiet-normal', action='store_true')
+    args = ap.parse_args()
+
+    conformal_eefp = not args.no_conformal_eefp
+    adaptive_behavior = not args.no_adaptive_behavior
+    at_v2 = not args.no_at_v2
+
+    os.environ['V8_PRECISION'] = args.precision
+    os.environ['V8_ORT_THREADS'] = str(max(1, int(args.ort_threads)))
+
+    cfg = load_config(args.config)
+    rt_cfg = cfg['runtime']
+    seed = int(cfg.get('seed', 20261102))
+    np.random.seed(seed)
+
+    out_dir = args.out.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    started_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    tel_before = _read_rpi4_telemetry()
+    mosq_before = _mosquitto_telemetry()
+
+    print(
+        f'[LIVE-EVAL] Loading engine (precision={args.precision}, threads={args.ort_threads}, '
+        f'conformal={conformal_eefp}, at_v2={at_v2}, window={args.max_packets}/{args.max_buffer_seconds}s)...',
+        flush=True,
+    )
+    t_load = time.perf_counter()
+    engine = build_engine(
+        policy=str(rt_cfg.get('policy', 'bounded_routed')),
+        adaptation=True,
+        session_mode=str(rt_cfg.get('session_mode', 'guard')),
+        seed=seed,
+    )
+    engine.preserve_unverified_source_alerts = True
+    engine.early_exit = True
+    if hasattr(engine, 'eefp_enabled'):
+        engine.eefp_enabled = True
+        engine.eefp_exit2_enabled = True
+        if conformal_eefp:
+            engine.conformal_eefp = True
+            from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
+            conf_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_conformal.pkl'
+            engine.eefp = ConformalEEFPPredictor(conf_path)
+        else:
+            from runtime.early_exit.eefp_predictor import EEFPPredictor
+            model_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_model.pkl'
+            if model_path.is_file():
+                engine.eefp = EEFPPredictor(model_path)
+
+    stream = SessionBuffer(
+        engine,
+        max_packets=int(args.max_packets),
+        max_wait_seconds=float(args.max_buffer_seconds),
+        session_mode=str(rt_cfg.get('session_mode', 'guard')),
+        early_session_alerts=True,
+        early_probe_policy='event',
+        adaptive_flush_seconds=float(args.adaptive_flush_seconds),
+        adaptive_behavior=adaptive_behavior,
+        at_v2=at_v2,
+    )
+    print(f'[LIVE-EVAL] Ready in {time.perf_counter()-t_load:.2f}s (RSS={_rss_mb():.2f} MB)', flush=True)
+
+    f_csv = (out_dir / 'live_predictions.csv').open('w', encoding='utf-8', newline='')
+    writer = csv.writer(f_csv)
+    writer.writerow([
+        'global_packet_index', 'epoch_time', 'window', 'source_attack', 'operational_attack',
+        'score', 'session_id', 'protocol_status', 'scorer',
+    ])
+    f_win = (out_dir / 'live_windows.jsonl').open('w', encoding='utf-8')
+    f_alert = (out_dir / 'live_alerts.jsonl').open('w', encoding='utf-8')
+
+    tcpdump_proc = None
+    stderr_chunks = []
+    stderr_thread = None
+    if args.stdin_pcap:
+        raw_stream = sys.stdin.buffer
+        print('[LIVE-EVAL] Reading binary PCAP stream from stdin...', flush=True)
+    else:
+        cmd = ['tcpdump', '-l', '-n', '-U', '-s', '0', '-w', '-', '-i', args.iface]
+        if args.filter.strip():
+            cmd.extend(args.filter.strip().split())
+        print(f'[LIVE-EVAL] Starting capture: {" ".join(cmd)}', flush=True)
+        tcpdump_proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        raw_stream = tcpdump_proc.stdout
+        stderr_thread = threading.Thread(target=_stderr_drain_thread, args=(tcpdump_proc.stderr, stderr_chunks), daemon=True)
+        stderr_thread.start()
+
+    q = queue.Queue(maxsize=max(256, int(args.queue_size)))
+    link_holder = []
+    reader_stats = {'reader_packets': 0, 'queue_dropped_packets': 0, 'max_queue_depth': 0}
+    stop_ev = threading.Event()
+    reader = threading.Thread(
+        target=_pcap_reader_thread,
+        args=(raw_stream, q, link_holder, reader_stats, stop_ev),
+        daemon=True,
+    )
+    reader.start()
+
+    def _handle_sig(_signum, _frame):
+        stop_ev.set()
+
+    signal.signal(signal.SIGINT, _handle_sig)
+    signal.signal(signal.SIGTERM, _handle_sig)
+
+    pkt_id = 0
+    total_alerts = 0
+    total_ee = 0
+    total_emitted = 0
+    windows_flushed = 0
+    ref_updates = 0
+    rollbacks = 0
+    peak_rss = _rss_mb()
+    per_sec_counts = defaultdict(int)
+    t_start = time.monotonic()
+
+    def emit_window(event):
+        nonlocal total_alerts, total_ee, total_emitted, windows_flushed, ref_updates, rollbacks, peak_rss
+        if event is None:
+            return
+        r = event['result']
+        items = event['packets']
+        n = len(items)
+        atk_n = int(r['attack'].sum())
+        src_n = int((r['source_attack'] == 1).sum())
+        ee_n = int(r.get('early_exit_packets', 0))
+        total_alerts += atk_n
+        total_ee += ee_n
+        total_emitted += n
+        windows_flushed += 1
+        ref_updates += int(r.get('reference_refreshed', False))
+        rollbacks += int(r.get('rollback', False))
+        rss = _rss_mb()
+        if rss > peak_rss:
+            peak_rss = rss
+
+        for j, item in enumerate(items):
+            o = r['session_records'][j]
+            writer.writerow([
+                item['packet_index'], item['metadata']['epoch_time'], r['window'],
+                int(r['source_attack'][j]), int(r['attack'][j]), round(float(r['score'][j]), 5),
+                o['session_id'] or '', o['status'], o['scorer'],
+            ])
+        f_win.write(json.dumps({
+            k: v for k, v in r.items()
+            if k not in ('attack', 'source_attack', 'score', 'session_records', 'eefp_exit1_normal_mask')
+        }) + '\n')
+
+        if atk_n > 0 or not args.quiet_normal:
+            tag = 'WARMUP' if r.get('warming_up') else ('ALERT' if atk_n > 0 else 'OK   ')
+            print(
+                f'[{tag}][W#{r["window"]:04d}] pkts={n:4d} ({r["flush_reason"]:8s}) | '
+                f'alerts={atk_n:4d} (src={src_n:4d}) | EE={100*ee_n/max(1,n):5.1f}% | '
+                f'qdrop={reader_stats["queue_dropped_packets"]} | RSS={rss:.1f}MB',
+                flush=True,
+            )
+
+    def emit_early_alerts():
+        for alert in stream.drain_alerts():
+            f_alert.write(json.dumps(alert) + '\n')
+
+    try:
+        while not stop_ev.is_set():
+            now_elapsed = time.monotonic() - t_start
+            if args.duration > 0 and now_elapsed >= args.duration:
+                print(f'[LIVE-EVAL] Reached duration={args.duration:.1f}s — stopping cleanly...', flush=True)
+                break
+            try:
+                kind, a, b = q.get(timeout=0.25)
+            except queue.Empty:
+                now_wall = max(stream.watermark, time.monotonic() - t_start)
+                emit_window(stream.poll(now_wall))
+                emit_early_alerts()
+                continue
+
+            if kind == 'EOF':
+                break
+            if kind == 'ERR':
+                print(f'[LIVE-EVAL][ERROR] {a}', file=sys.stderr, flush=True)
+                break
+
+            ts, pkt = a, b
+            link = link_holder[0]
+            if link not in (1, 113):
+                raise ValueError(f'Unsupported datalink {link}; use Ethernet (1) or Linux cooked (113)')
+            sec_bucket = int(max(0.0, time.monotonic() - t_start))
+            per_sec_counts[sec_bucket] += 1
+            clock = max(stream.watermark, time.monotonic() - t_start)
+            meta = dict(file_index=0, local_packet_index=pkt_id, epoch_time=float(ts))
+            for ev in stream.push_packet(pkt, link, pkt_id, clock, meta):
+                emit_window(ev)
+            emit_early_alerts()
+            pkt_id += 1
+    finally:
+        stop_ev.set()
+        if tcpdump_proc is not None:
+            # Send SIGINT on POSIX so tcpdump flushes and prints exact kernel drop summary
+            try:
+                sig = signal.SIGINT if hasattr(signal, 'SIGINT') and sys.platform != 'win32' else signal.SIGTERM
+                tcpdump_proc.send_signal(sig)
+            except Exception:
+                tcpdump_proc.terminate()
+            try:
+                tcpdump_proc.wait(timeout=5.0)
+            except subprocess.TimeoutExpired:
+                tcpdump_proc.kill()
+                tcpdump_proc.wait(timeout=2.0)
+        reader.join(timeout=2.0)
+        if stderr_thread is not None:
+            stderr_thread.join(timeout=2.0)
+
+        # Drain any remaining queued packets
+        while True:
+            try:
+                kind, a, b = q.get_nowait()
+            except queue.Empty:
+                break
+            if kind != 'PKT':
+                continue
+            ts, pkt = a, b
+            link = link_holder[0]
+            sec_bucket = int(max(0.0, time.monotonic() - t_start))
+            per_sec_counts[sec_bucket] += 1
+            clock = max(stream.watermark, time.monotonic() - t_start)
+            meta = dict(file_index=0, local_packet_index=pkt_id, epoch_time=float(ts))
+            for ev in stream.push_packet(pkt, link, pkt_id, clock, meta):
+                emit_window(ev)
+            pkt_id += 1
+
+        emit_window(stream.finish_input())
+        emit_early_alerts()
+        f_csv.close()
+        f_win.close()
+        f_alert.close()
+
+    elapsed_s = max(1e-6, time.monotonic() - t_start)
+    finished_utc = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    tel_after = _read_rpi4_telemetry()
+    mosq_after = _mosquitto_telemetry()
+    td_stats = parse_tcpdump_stderr(''.join(stderr_chunks))
+
+    if per_sec_counts:
+        vals = np.array(list(per_sec_counts.values()), dtype=np.float64)
+        arr_rates = {
+            'active_seconds': int(len(vals)),
+            'mean_pkt_s': round(float(pkt_id / elapsed_s), 2),
+            'mean_active_pkt_s': round(float(vals.mean()), 2),
+            'p95_1s_pkt_s': round(float(np.percentile(vals, 95)), 2),
+            'peak_1s_pkt_s': int(vals.max()),
+        }
+    else:
+        arr_rates = {'active_seconds': 0, 'mean_pkt_s': 0.0, 'mean_active_pkt_s': 0.0, 'p95_1s_pkt_s': 0.0, 'peak_1s_pkt_s': 0}
+
+    # Check engine reference stats if tracked
+    tr_updates = ref_updates
+    tr_rollbacks = rollbacks
+    if hasattr(engine, 'reference_updates'):
+        tr_updates = int(getattr(engine, 'reference_updates'))
+    if hasattr(engine, 'rollbacks'):
+        tr_rollbacks = int(getattr(engine, 'rollbacks'))
+
+    report = {
+        'started_at_utc': started_utc,
+        'finished_at_utc': finished_utc,
+        'elapsed_seconds': round(elapsed_s, 3),
+        'stdin_pcap': bool(args.stdin_pcap),
+        'iface': args.iface,
+        'filter': args.filter,
+        'precision': args.precision,
+        'ort_threads': int(args.ort_threads),
+        'conformal_eefp': conformal_eefp,
+        'adaptive_behavior': adaptive_behavior,
+        'at_v2': at_v2,
+        'max_packets': int(args.max_packets),
+        'max_buffer_seconds': float(args.max_buffer_seconds),
+        'adaptive_flush_seconds': float(args.adaptive_flush_seconds),
+        'queue_size': int(args.queue_size),
+        'reader_packets': int(reader_stats['reader_packets']),
+        'packets_ingested': int(pkt_id),
+        'packets_emitted': int(total_emitted),
+        'queue_dropped_packets': int(reader_stats['queue_dropped_packets']),
+        'max_queue_depth': int(reader_stats['max_queue_depth']),
+        'windows_flushed': int(windows_flushed),
+        'operational_alerts': int(total_alerts),
+        'early_exit_rate': round(float(total_ee) / max(1, total_emitted), 6),
+        'reference_updates': tr_updates,
+        'rollbacks': tr_rollbacks,
+        'peak_rss_mb': round(float(peak_rss), 2),
+        'arrival_rates': arr_rates,
+        'tcpdump_stats': td_stats,
+        'mosquitto_before': mosq_before,
+        'mosquitto_after': mosq_after,
+        'telemetry_before': tel_before,
+        'telemetry_after': tel_after,
+    }
+    (out_dir / 'LIVE_CAPTURE_REPORT.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
+    (out_dir / 'LIVE_CAPTURE_REPORT.md').write_text(_render_markdown(report), encoding='utf-8')
+    print(
+        f'\n[LIVE-EVAL DONE] ingested={pkt_id:,} | emitted={total_emitted:,} | '
+        f'q_drop={report["queue_dropped_packets"]:,} | k_drop={td_stats.get("packets_dropped_by_kernel")} | '
+        f'peak_1s={arr_rates["peak_1s_pkt_s"]:,} pkt/s | RSS={peak_rss:.2f}MB | saved={out_dir / "LIVE_CAPTURE_REPORT.md"}',
+        flush=True,
+    )
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

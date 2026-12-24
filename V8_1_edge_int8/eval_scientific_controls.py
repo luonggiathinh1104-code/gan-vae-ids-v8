@@ -231,6 +231,8 @@ def _eval_plain_models_with_cohort_at(pcap_paths: list, y_true: np.ndarray, pkt_
             'pred_static': np.empty(len(y_true), dtype=np.uint8),
             'pred_cat_obs': np.empty(len(y_true), dtype=np.uint8),
             'pred_cat_grd': np.empty(len(y_true), dtype=np.uint8),
+            'pred_rcat_obs': np.empty(len(y_true), dtype=np.uint8),
+            'pred_rcat_grd': np.empty(len(y_true), dtype=np.uint8),
             'blocks': deque(maxlen=6),
             'active_thr': None,
             'anchor_thr': None,
@@ -307,6 +309,7 @@ def _eval_plain_models_with_cohort_at(pcap_paths: list, y_true: np.ndarray, pkt_
                             cohort[j] = True
 
         guard_bad = err | beh_bad
+        is_mqtt = raw_arr[:, 26] > 0
 
         for m in models.values():
             sc = m['sess'].run([m['out']], {m['inp']: Z})[0].reshape(-1).astype(np.float64)
@@ -316,10 +319,16 @@ def _eval_plain_models_with_cohort_at(pcap_paths: list, y_true: np.ndarray, pkt_
             p_st = (sc >= init_thr).astype(np.uint8)
             p_co = (sc >= cur_thr).astype(np.uint8)
             p_cg = (p_co | guard_bad.astype(np.uint8)).astype(np.uint8)
+            # Protocol-routed fair AT: apply MQTT-cohort-adapted threshold ONLY to MQTT packets
+            eff_thr = np.where(is_mqtt, cur_thr, init_thr)
+            p_rco = (sc >= eff_thr).astype(np.uint8)
+            p_rcg = (p_rco | guard_bad.astype(np.uint8)).astype(np.uint8)
             sl = slice(first_pid, first_pid + n)
             m['pred_static'][sl] = p_st
             m['pred_cat_obs'][sl] = p_co
             m['pred_cat_grd'][sl] = p_cg
+            m['pred_rcat_obs'][sl] = p_rco
+            m['pred_rcat_grd'][sl] = p_rcg
 
             # Post-decision label-free cohort collection & 6-block disjoint AT fit
             if np.any(cohort):
@@ -386,6 +395,8 @@ def _eval_plain_models_with_cohort_at(pcap_paths: list, y_true: np.ndarray, pkt_
             'static_1000_30s': _cm_metrics(y_true, m['pred_static'], pkt_tids, attack_table),
             'protocol_cohort_at_observe': _cm_metrics(y_true, m['pred_cat_obs'], pkt_tids, attack_table),
             'protocol_cohort_at_plus_guard': _cm_metrics(y_true, m['pred_cat_grd'], pkt_tids, attack_table),
+            'protocol_routed_cohort_at_observe': _cm_metrics(y_true, m['pred_rcat_obs'], pkt_tids, attack_table),
+            'protocol_routed_cohort_at_plus_guard': _cm_metrics(y_true, m['pred_rcat_grd'], pkt_tids, attack_table),
         }
     return out
 
@@ -416,7 +427,13 @@ def _write_md(rep: dict, md_path: Path):
         '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ])
     for mname, md in rep['control_b']['models'].items():
-        for mode in ('static_1000_30s', 'protocol_cohort_at_observe', 'protocol_cohort_at_plus_guard'):
+        for mode in (
+            'static_1000_30s',
+            'protocol_cohort_at_observe',
+            'protocol_cohort_at_plus_guard',
+            'protocol_routed_cohort_at_observe',
+            'protocol_routed_cohort_at_plus_guard',
+        ):
             r = md[mode]
             ru = md['ref_updates'] if mode != 'static_1000_30s' else 0
             lines.append(
@@ -474,9 +491,15 @@ def main():
     print('[CTRL-B] Running PlainAE/PlainVAE (Q8_0) on 1000/30s causal windows + Protocol-Cohort AT...', flush=True)
     ctrl_b = _eval_plain_models_with_cohort_at(pcap_paths, y_true, pkt_tids, attack_table, args.models_dir)
     for mname, md in ctrl_b['models'].items():
-        for mode in ('static_1000_30s', 'protocol_cohort_at_observe', 'protocol_cohort_at_plus_guard'):
+        for mode in (
+            'static_1000_30s',
+            'protocol_cohort_at_observe',
+            'protocol_cohort_at_plus_guard',
+            'protocol_routed_cohort_at_observe',
+            'protocol_routed_cohort_at_plus_guard',
+        ):
             r = md[mode]
-            print(f"  [{mname} | {mode}] F1={r['f1']*100:.3f}% Rec={r['recall']*100:.3f}% FPR={r['fpr']*100:.3f}% MCC={r['mcc']:.4f} (upd={md['ref_updates']})", flush=True)
+            print(f"  [{mname} | {mode}] F1={r['f1']*100:.3f}% Rec={r['recall']*100:.3f}% FPR={r['fpr']*100:.3f}% MCC={r['mcc']:.4f} MacRec={r.get('macro_recall_8', 0)*100:.2f}% (upd={md['ref_updates']})", flush=True)
 
     rep = {
         'created_at_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -484,7 +507,14 @@ def main():
         'total_packets': int(len(y_true)),
         'control_a_rows': ctrl_a_rows,
         'control_b': ctrl_b,
-        'note': 'Protocol-Cohort AT gives plain baselines the same 1000/30s causal windows and label-free MQTT clean-cohort selection as TargetReference; univariate threshold adaptation only (no Mahalanobis/KNN re-fit).',
+        'note': (
+            'Protocol-Cohort AT gives plain baselines the same 1000/30s causal windows and label-free '
+            'MQTT clean-cohort selection as TargetReference; univariate threshold adaptation only (no '
+            'Mahalanobis/KNN re-fit). Original `protocol_cohort_at_*` applies the MQTT-adapted scalar '
+            'threshold globally to all protocols (causing UDP/non-MQTT FN spike). Fair '
+            '`protocol_routed_cohort_at_*` applies the MQTT-adapted threshold ONLY when raw_arr[:,26] > 0 '
+            '(MQTT packets) and keeps source `init_thr` for non-MQTT packets.'
+        ),
     }
     json_p = args.out / 'SCIENTIFIC_CONTROLS_REPORT.json'
     md_p = args.out / 'SCIENTIFIC_CONTROLS_REPORT.md'

@@ -1,0 +1,184 @@
+# -*- coding: utf-8 -*-
+"""Verify generated rebuttal DOCX ("BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx").
+
+Checks:
+  1. Both output files exist and match in byte size.
+  2. All 7 main sections ("Phần 1".."Phần 7"), >=18 tables, and >=4 embedded images exist.
+  3. Critical verified metrics from JSON receipts appear accurately in document text.
+  4. Scientific prose hygiene: no unquoted overclaim phrases outside Section 5's quote column
+     and no leftover placeholders (TODO / TBD).
+  5. Old PDF (BAO_CAO_SO_SANH_NHAN_XET_GANVAE_IDS_V8.pdf) exists and was not overwritten.
+"""
+import argparse
+import re
+import sys
+from pathlib import Path
+from docx import Document
+
+EDGE_ROOT = Path(__file__).resolve().parent
+WS_ROOT = EDGE_ROOT.parent.parent.parent
+OUT_DIR = EDGE_ROOT / 'outputs'
+
+DEFAULT_DOCX = OUT_DIR / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
+DEFAULT_ROOT_COPY = WS_ROOT / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
+PROTECTED_PDF = OUT_DIR / 'BAO_CAO_SO_SANH_NHAN_XET_GANVAE_IDS_V8.pdf'
+
+
+def main():
+    ap = argparse.ArgumentParser(description='Verify rebuttal DOCX integrity and numbers.')
+    ap.add_argument('--docx', type=Path, default=DEFAULT_DOCX)
+    ap.add_argument('--root-copy', type=Path, default=DEFAULT_ROOT_COPY)
+    args = ap.parse_args()
+
+    errors = []
+    if not args.docx.is_file():
+        print(f'[FAIL] Missing DOCX: {args.docx}', file=sys.stderr)
+        sys.exit(1)
+    if args.root_copy is not None:
+        if not args.root_copy.is_file():
+            errors.append(f'Missing root copy: {args.root_copy}')
+        elif args.root_copy.stat().st_size != args.docx.stat().st_size:
+            errors.append(f'Size mismatch: {args.docx.stat().st_size} vs {args.root_copy.stat().st_size}')
+
+    if not PROTECTED_PDF.is_file():
+        errors.append(f'Protected PDF missing: {PROTECTED_PDF}')
+
+    doc = Document(str(args.docx))
+    para_texts = [p.text for p in doc.paragraphs]
+    all_chunks = list(para_texts)
+    table_nonquote_chunks = []
+
+    for tbl in doc.tables:
+        is_s5_table = False
+        if tbl.rows and len(tbl.rows[0].cells) >= 2:
+            h1 = tbl.rows[0].cells[1].text.strip()
+            if 'Nội dung cũ bị phản biện' in h1:
+                is_s5_table = True
+        for r_idx, row in enumerate(tbl.rows):
+            for c_idx, cell in enumerate(row.cells):
+                t = cell.text
+                all_chunks.append(t)
+                if not (is_s5_table and r_idx > 0 and c_idx == 1):
+                    table_nonquote_chunks.append(t)
+
+    full_text = '\n'.join(all_chunks)
+    clean_prose = '\n'.join(para_texts + table_nonquote_chunks)
+
+    # 1. Sections
+    for s_idx in range(1, 8):
+        if f'Phần {s_idx}.' not in full_text:
+            errors.append(f'Missing heading: Phần {s_idx}.')
+
+    # 2. Structural counts
+    if len(doc.tables) < 18:
+        errors.append(f'Expected >=18 tables, got {len(doc.tables)}')
+    if len(doc.inline_shapes) < 4:
+        errors.append(f'Expected >=4 embedded images, got {len(doc.inline_shapes)}')
+
+    # 3. Critical verified numbers
+    required_tokens = [
+        '1,237,447',
+        '7.101%',
+        '6.648%',
+        '4.692%',
+        '99.685%',
+        '99.771%',
+        '4.254%',
+        '2.148%',
+        '11,371',
+        '1,909',
+        '96.88%',
+        '97.07%',
+        '36.20%',
+        '68.46%',
+        '1.401e-45',
+        '1,372.6',
+        '0.78',
+        '1.04',
+        'NOT_MEASURED',
+        'W8A32',
+        'Exp 1.1b',
+        'Exp 1.2b',
+        '119,052',
+        '33.98%',
+        '21.80%',
+        '14.84%',
+        '85.16%',
+        '2,267',
+        '165.46',
+        '18 / 20 (90%)',
+        '114,809 / 954,658',
+        '89.26%',
+        'any/LINUX_SLL2',
+        '90.41%',
+        'mqtt_behavior.joblib',
+        'protocol_routed_cohort_at_plus_guard',
+        '92.66%',
+        '71.72%',
+        '144/222',
+        '146/222',
+        '3.260%',
+        '3.633%',
+        '1.145%',
+        '1.523%',
+        't4_blind8h_pc_v3_normauc',
+        'CausalSocFlowCorrelator',
+        'Bảng 2.6b',
+        '0.39/h',
+        '1.91%',
+        '134 flow',
+        '1.291s',
+        'Exp 1.3',
+        '194,883',
+        '11.066%',
+        '8.740%',
+        '22.171%',
+        '99.254%',
+        '0.9341',
+    ]
+    for tok in required_tokens:
+        if tok not in full_text:
+            errors.append(f'Missing required verified token: {tok}')
+
+    # 4. Prose hygiene (outside Section 5 quote column)
+    banned = [
+        'dẫn đầu tuyệt đối',
+        'cực kỳ ổn định',
+        'FPR nổ',
+        'hoàn toàn khớp',
+        'Tuyệt đối',
+        'FPR 88%+',
+        'W8A8',  # only check it isn't wrongly claimed as W8A8 execution
+        'TODO',
+        'TBD',
+    ]
+    for phrase in banned:
+        if phrase == 'W8A8':
+            # Allow explicit negation "không phải thực thi số nguyên W8A8"
+            for m in re.finditer(r'W8A8', clean_prose):
+                ctx = clean_prose[max(0, m.start()-40):m.end()+10]
+                if 'không phải' not in ctx.lower():
+                    errors.append(f'Unexpected un-negated W8A8 reference: {ctx!r}')
+        elif phrase in clean_prose:
+            # Allow explicit reporting of removed phrasing inside quotes
+            for m in re.finditer(re.escape(phrase), clean_prose):
+                ctx = clean_prose[max(0, m.start()-40):m.end()+40]
+                if not any(q in ctx for q in ('"', '“', '”', 'bỏ ', 'Đã bỏ')):
+                    errors.append(f'Unquoted banned phrase {phrase!r}: {ctx!r}')
+
+    if errors:
+        print('[VERIFY REBUTTAL DOCX FAIL]')
+        for e in errors:
+            print('  -', e, file=sys.stderr)
+        sys.exit(1)
+
+    print(
+        f'[VERIFY REBUTTAL DOCX ALL PASS] '
+        f'size={args.docx.stat().st_size:,}B | tables={len(doc.tables)} | '
+        f'images={len(doc.inline_shapes)} | tokens={len(required_tokens)}/{len(required_tokens)} | '
+        f'protected_pdf_intact=True'
+    )
+
+
+if __name__ == '__main__':
+    main()

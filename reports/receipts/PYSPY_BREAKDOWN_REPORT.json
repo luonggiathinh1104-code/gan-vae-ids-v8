@@ -1,0 +1,182 @@
+{
+  "evaluated_at_utc": "2026-12-23T11:11:17.376915+00:00",
+  "mode": "live_pyspy_record",
+  "lock_meta": {
+    "lock_dir": "/home/admin/sdcard/t3_blind/locked_v3_flowconsistent",
+    "created_at_utc": "2026-12-17T12:31:08.115274+00:00",
+    "total_packets": 1069467,
+    "pcap_count": 3
+  },
+  "speedscope_file": "/home/admin/sdcard/rpi4_phase1_2/pyspy_t3_blind/pyspy.speedscope.json",
+  "pyspy_command": [
+    "/home/admin/datn_ids/venv_int8/bin/py-spy",
+    "record",
+    "--rate",
+    "100",
+    "--format",
+    "speedscope",
+    "-o",
+    "/home/admin/sdcard/rpi4_phase1_2/pyspy_t3_blind/pyspy.speedscope.json",
+    "--native",
+    "--",
+    "/home/admin/datn_ids/venv_int8/bin/python3",
+    "/home/admin/datn_ids/V8_1_RPi4/runtime/run.py",
+    "--precision",
+    "int8_ptq_mixed",
+    "--ort-threads",
+    "1",
+    "--adaptive-behavior",
+    "--continuous-stream",
+    "--conformal-eefp",
+    "--early-session-alerts",
+    "--preserve-unverified-source-alerts",
+    "--early-probe-policy",
+    "event",
+    "--freeze-marker",
+    "/home/admin/datn_ids/V8_1_RPi4/STOP_REQUESTED.json",
+    "--pcap",
+    "/home/admin/sdcard/t3_blind/pcaps/benign/benign_20261217_125726.pcap",
+    "/home/admin/sdcard/t3_blind/pcaps/benign/benign_20261217_135726.pcap",
+    "/home/admin/sdcard/t3_blind/pcaps/attack_session.pcap",
+    "--out",
+    "/home/admin/sdcard/rpi4_phase1_2/pyspy_t3_blind/profiled_run_tmp"
+  ],
+  "precision": "int8_ptq_mixed",
+  "ort_threads": 1,
+  "at_v2": false,
+  "max_packets": null,
+  "max_buffer_seconds": null,
+  "limit_per_file": 0,
+  "sample_rate_hz": 100,
+  "native_mode": true,
+  "packets_emitted": 1069467,
+  "processing_seconds": 1248.6365,
+  "wall_seconds_with_pyspy": 1280.3973,
+  "throughput_pkt_s": 856.51,
+  "peak_rss_mb": 253.39,
+  "early_exit_rate": 0.7449523921729235,
+  "reference_updates": 11,
+  "rollbacks": 0,
+  "telemetry_before": {
+    "temp_c": 40.4,
+    "throttled": "0x0"
+  },
+  "telemetry_after": {
+    "temp_c": 44.3,
+    "throttled": "0x0"
+  },
+  "profile_types": [
+    "sampled"
+  ],
+  "num_profiles": 1,
+  "total_samples": 119052,
+  "total_weight": 1190.52,
+  "buckets_weights": {
+    "PCAP Read & Parsing": 71.38,
+    "Protocol & Session Inspection": 404.56,
+    "Window Feature Extraction": 90.79,
+    "ONNX Neural & Early-Exit": 176.72,
+    "Online Drift Adaptation (AT)": 259.49,
+    "I/O & Orchestration": 187.58
+  },
+  "buckets_pct": {
+    "PCAP Read & Parsing": 5.9957,
+    "Protocol & Session Inspection": 33.9818,
+    "Window Feature Extraction": 7.6261,
+    "ONNX Neural & Early-Exit": 14.8439,
+    "Online Drift Adaptation (AT)": 21.7964,
+    "I/O & Orchestration": 15.7561
+  },
+  "top_functions": [
+    {
+      "function": "session_quality.py:70 History.observe",
+      "bucket": "Protocol & Session Inspection",
+      "weight": 34.96,
+      "pct": 2.9365
+    },
+    {
+      "function": "run.py:323 main.<locals>.emit",
+      "bucket": "I/O & Orchestration",
+      "weight": 21.95,
+      "pct": 1.8437
+    },
+    {
+      "function": "session_quality.py:65 History.observe",
+      "bucket": "Protocol & Session Inspection",
+      "weight": 21.47,
+      "pct": 1.8034
+    },
+    {
+      "function": "session_quality.py:69 History.observe",
+      "bucket": "Protocol & Session Inspection",
+      "weight": 19.57,
+      "pct": 1.6438
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 FLOAT_subtract",
+      "bucket": "Online Drift Adaptation (AT)",
+      "weight": 17.61,
+      "pct": 1.4792
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 float_sum_of_products_outstride0_three",
+      "bucket": "ONNX Neural & Early-Exit",
+      "weight": 15.85,
+      "pct": 1.3314
+    },
+    {
+      "function": "signatures.py:8 keys",
+      "bucket": "ONNX Neural & Early-Exit",
+      "weight": 15.34,
+      "pct": 1.2885
+    },
+    {
+      "function": "session_quality.py:72 History.observe",
+      "bucket": "Protocol & Session Inspection",
+      "weight": 15.32,
+      "pct": 1.2868
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 DOUBLE_multiply",
+      "bucket": "Online Drift Adaptation (AT)",
+      "weight": 13.78,
+      "pct": 1.1575
+    },
+    {
+      "function": "_local.py:517 Path.stat",
+      "bucket": "I/O & Orchestration",
+      "weight": 11.03,
+      "pct": 0.9265
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 FLOAT_absolute",
+      "bucket": "Online Drift Adaptation (AT)",
+      "weight": 9.83,
+      "pct": 0.8257
+    },
+    {
+      "function": "session_stream.py:304 SessionBuffer._flush",
+      "bucket": "I/O & Orchestration",
+      "weight": 9.78,
+      "pct": 0.8215
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 DOUBLE_add",
+      "bucket": "Online Drift Adaptation (AT)",
+      "weight": 9.15,
+      "pct": 0.7686
+    },
+    {
+      "function": "_multiarray_umath.cpython-313-aarch64-linux-gnu.so:0 hwy::N_NEON_WITHOUT_AES::detail::Recurse<(hwy::N_NEON_WITHOUT_AES::detail::RecurseMode)0, hwy::N_NEON_WITHOUT_AES::Simd<double, (unsigned long)2, 0>, hwy::N_NEON_WITHOUT_AES::detail::SharedTraits<hwy::N_NEON_WITHOUT_AES::detail::TraitsLane<hwy::N_NEON_WITHOUT_AES::detail::OrderAscending<double> > >, double>",
+      "bucket": "Online Drift Adaptation (AT)",
+      "weight": 8.29,
+      "pct": 0.6963
+    },
+    {
+      "function": "libc.so.6:0 fstatat64",
+      "bucket": "I/O & Orchestration",
+      "weight": 8.26,
+      "pct": 0.6938
+    }
+  ]
+}

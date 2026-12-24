@@ -1,0 +1,73 @@
+{
+  "created_at_utc": "2026-12-24T13:36:41.770131+00:00",
+  "experiment": "exp_1_3_same_interface_lan",
+  "locked_before_first_model_run": true,
+  "policy": "Pre-evaluation SHA-256 lock for Exp 1.3 same-interface wlan0 EN10MB interleaved capture.",
+  "datalinks": {
+    "exp_1_3_wlan0.pcap": 1
+  },
+  "loopback_packets": 0,
+  "same_ip_overlap_verified": true,
+  "overlapping_lan_ips": [
+    "192.168.1.233"
+  ],
+  "time_tolerance_seconds": 1.5,
+  "total_packets": 194883,
+  "total_flows": 4233,
+  "reused_5tuple_segments": 29,
+  "benign_mqtt_logged_packets": 22542,
+  "benign_background_packets": 113,
+  "attack_packets": 172228,
+  "attack_packets_by_type": {
+    "connect_flood": 12695,
+    "mqtt_bruteforce": 9045,
+    "mqtt_malformed_fuzz": 10437,
+    "publish_flood": 27273,
+    "slowite_dos": 2168,
+    "subscribe_wildcard": 14813,
+    "tcp_syn_flood": 2891,
+    "udp_flood_portscan": 92906
+  },
+  "attack_type_table": [
+    "connect_flood",
+    "mqtt_bruteforce",
+    "mqtt_malformed_fuzz",
+    "publish_flood",
+    "slowite_dos",
+    "subscribe_wildcard",
+    "tcp_syn_flood",
+    "udp_flood_portscan"
+  ],
+  "flows_by_type": {
+    "benign": 92,
+    "connect_flood": 597,
+    "mqtt_bruteforce": 374,
+    "mqtt_malformed_fuzz": 1293,
+    "publish_flood": 1,
+    "slowite_dos": 222,
+    "subscribe_wildcard": 1643,
+    "tcp_syn_flood": 5,
+    "udp_flood_portscan": 6
+  },
+  "inputs_pcaps": [
+    {
+      "file": "d:\\DATN(1)\\DATN\\\u0110ATN\\T2_mqtt_testbed\\exp_1_3_run_logs\\exp_1_3_wlan0.pcap",
+      "name": "exp_1_3_wlan0.pcap",
+      "role": "same_iface_interleaved",
+      "datalink": 1,
+      "packets": 194883,
+      "attack_packets": 172228,
+      "benign_packets": 22655,
+      "bytes": 77729883,
+      "sha256": "cf09a0cf0eb525d5ca6dde8f909995eb08fb1e74c13ac8d54faaeeaa06056f1c"
+    }
+  ],
+  "artifacts": {
+    "attack_log.csv": "b861ac76adf507be68357b8260dd28d7b9490aad5ce9c0ae54cb8a6afaf6ef7e",
+    "benign_5tuples.json": "1e0ed9554bfb3694ab43adc9678108c006d83b1312f1c02781f0a2b3bcd6d85b",
+    "flow_labels.csv": "ff80d78fef955e101eb2b490af70d80394a883d34b1fa28b5c7218d73ebabe32",
+    "packet_labels.u8": "c6930c53a3fecdee7f47a9fc035916c6b579235e90cd602bdbade5abb348e45e",
+    "packet_type_ids.u8": "1bd69f66b5b06571ee92b425556e03ce5807a6c8cbe498e1e47eee0f30d4ddbd",
+    "sample_50_flows_audit.csv": "9a5a3e44add772f483627b0d2cb3795a7f1616bfe9cade5027b6b09ab0f6466f"
+  }
+}

@@ -1,0 +1,4598 @@
+{
+  "schema": "soc_flow_correlator_report_v2",
+  "created_at_utc": "2026-12-24T09:51:55.329339+00:00",
+  "total_wall_seconds": 445.39,
+  "correlator_params": {
+    "warmup_windows": 5,
+    "tcp_hard_min_alerts": 2,
+    "tcp_neural_min_alerts": 5,
+    "tcp_existing_flow_min_eval": 10,
+    "non_tcp_min_alerts": 10,
+    "non_tcp_burst_window_s": 10.0,
+    "non_tcp_min_burst_alerts": 10,
+    "min_alert_ratio": 0.5,
+    "hardcoded_ips": false,
+    "hardcoded_ports": false
+  },
+  "t4_clock_skew_audit": {
+    "locked_time_tolerance_s": 0.25,
+    "audit_time_tolerance_s": 1.5,
+    "reclassified_flows": 134,
+    "reclassified_packets": 1206,
+    "reclassified_by_attack_type": {
+      "subscribe_wildcard": 134
+    },
+    "max_start_gap_seconds": 1.291,
+    "attack_packets_tol_1_5s": 699411,
+    "note": "LOCK.json was NOT modified. Forensic audit shows 134 TCP flows (1,206 packets, 9 pkts/flow) from the attacker host 192.168.1.233 -> 192.168.1.189:1883 started up to 1.291s before subscribe_wildcard start_epoch (consistent with the Pi4-vs-Windows clock offset)."
+  },
+  "t4_clock_skew_tol_packets": 1206,
+  "runs": [
+    {
+      "name": "t4_v852_t3_q8_0",
+      "group": "t4_blind_8h",
+      "wall_seconds": 342.29,
+      "total_packets": 1237447,
+      "total_flows": 15571,
+      "reference_updates": 35,
+      "rollbacks": 0,
+      "views": {
+        "locked_tol_0_25s": {
+          "total_groups": 15571,
+          "benign_groups": 396,
+          "attack_groups": 15175,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 222,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 395,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.974630700064226,
+              "recall": 1.0,
+              "f1": 0.9871523825012197,
+              "fpr": 0.9974747474747475,
+              "balanced_accuracy": 0.5012626262626263,
+              "mcc": 0.049610368236144176,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 221,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 253,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9836012444905367,
+              "recall": 1.0,
+              "f1": 0.9917328366500017,
+              "fpr": 0.6388888888888888,
+              "balanced_accuracy": 0.6805555555555556,
+              "mcc": 0.5959776323724317,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 205,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 253,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9836012444905367,
+              "recall": 1.0,
+              "f1": 0.9917328366500017,
+              "fpr": 0.6388888888888888,
+              "balanced_accuracy": 0.6805555555555556,
+              "mcc": 0.5959776323724317,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 205,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15174,
+              "fp": 153,
+              "tn": 243,
+              "fn": 1,
+              "precision": 0.9900176159718145,
+              "recall": 0.9999341021416804,
+              "f1": 0.9949511507442135,
+              "fpr": 0.38636363636363635,
+              "balanced_accuracy": 0.806785232889022,
+              "mcc": 0.7777730624699133,
+              "benign_phase_fp_groups": 7,
+              "attack_mix_fp_groups": 146,
+              "false_alerts_per_hour_benign_phase": 0.91,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.875
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8795,
+              "fp": 17,
+              "tn": 379,
+              "fn": 6380,
+              "precision": 0.9980708125283704,
+              "recall": 0.5795716639209225,
+              "f1": 0.7333138783507733,
+              "fpr": 0.04292929292929293,
+              "balanced_accuracy": 0.7683211854958147,
+              "mcc": 0.17045841077935442,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5041,
+                  "fn": 1,
+                  "total": 5042,
+                  "recall": 0.9998016660055533
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2443,
+                  "fn": 1,
+                  "total": 2444,
+                  "recall": 0.9995908346972177
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 387,
+                  "fn": 2936,
+                  "total": 3323,
+                  "recall": 0.11646102919049052
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 841,
+                  "fn": 24,
+                  "total": 865,
+                  "recall": 0.9722543352601156
+                },
+                "subscribe_wildcard": {
+                  "tp": 75,
+                  "fn": 3417,
+                  "total": 3492,
+                  "recall": 0.02147766323024055
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6386981910479522
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 139,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9909233381219799,
+              "recall": 1.0,
+              "f1": 0.9954409787136345,
+              "fpr": 0.351010101010101,
+              "balanced_accuracy": 0.8244949494949495,
+              "mcc": 0.8019346838206446,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 136,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 258,
+              "tn": 138,
+              "fn": 0,
+              "precision": 0.9832825762975442,
+              "recall": 1.0,
+              "f1": 0.9915708311552536,
+              "fpr": 0.6515151515151515,
+              "balanced_accuracy": 0.6742424242424243,
+              "mcc": 0.5853708906486905,
+              "benign_phase_fp_groups": 106,
+              "attack_mix_fp_groups": 152,
+              "false_alerts_per_hour_benign_phase": 13.82,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15175,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          }
+        },
+        "audit_clock_skew_tol_1_5s": {
+          "total_groups": 15571,
+          "benign_groups": 262,
+          "attack_groups": 15309,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 88,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 261,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.9832369942196532,
+              "recall": 1.0,
+              "f1": 0.9915476537452638,
+              "fpr": 0.9961832061068703,
+              "balanced_accuracy": 0.5019083969465649,
+              "mcc": 0.061260206945755936,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 87,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 119,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9922867513611615,
+              "recall": 1.0,
+              "f1": 0.9961284445456616,
+              "fpr": 0.4541984732824427,
+              "balanced_accuracy": 0.7729007633587786,
+              "mcc": 0.7359290888628652,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 71,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 119,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9922867513611615,
+              "recall": 1.0,
+              "f1": 0.9961284445456616,
+              "fpr": 0.4541984732824427,
+              "balanced_accuracy": 0.7729007633587786,
+              "mcc": 0.7359290888628652,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 71,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15308,
+              "fp": 19,
+              "tn": 243,
+              "fn": 1,
+              "precision": 0.9987603575389835,
+              "recall": 0.9999346789470246,
+              "f1": 0.9993471732602167,
+              "fpr": 0.07251908396946564,
+              "balanced_accuracy": 0.9637077974887795,
+              "mcc": 0.9604504399712889,
+              "benign_phase_fp_groups": 7,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 0.91,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3719,
+                  "fn": 1,
+                  "total": 3720,
+                  "recall": 0.999731182795699
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.9999615975422428
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8795,
+              "fp": 17,
+              "tn": 245,
+              "fn": 6514,
+              "precision": 0.9980708125283704,
+              "recall": 0.574498660918414,
+              "f1": 0.729240081256996,
+              "fpr": 0.0648854961832061,
+              "balanced_accuracy": 0.7548065823676039,
+              "mcc": 0.1322471215953941,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 9,
+                  "fn": 1,
+                  "total": 10,
+                  "recall": 0.9
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 173,
+                  "fn": 2862,
+                  "total": 3035,
+                  "recall": 0.05700164744645799
+                },
+                "slowite_dos": {
+                  "tp": 841,
+                  "fn": 24,
+                  "total": 865,
+                  "recall": 0.9722543352601156
+                },
+                "subscribe_wildcard": {
+                  "tp": 4120,
+                  "fn": 3551,
+                  "total": 7671,
+                  "recall": 0.5370877330204666
+                },
+                "tcp_syn_flood": {
+                  "tp": 3645,
+                  "fn": 75,
+                  "total": 3720,
+                  "recall": 0.9798387096774194
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6351689179149229
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 5,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9996735013712943,
+              "recall": 1.0,
+              "f1": 0.9998367240309571,
+              "fpr": 0.019083969465648856,
+              "balanced_accuracy": 0.9904580152671756,
+              "mcc": 0.9902503535952442,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 2,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 124,
+              "tn": 138,
+              "fn": 0,
+              "precision": 0.9919652692282771,
+              "recall": 1.0,
+              "f1": 0.9959664302908073,
+              "fpr": 0.4732824427480916,
+              "balanced_accuracy": 0.7633587786259541,
+              "mcc": 0.7228316010570165,
+              "benign_phase_fp_groups": 106,
+              "attack_mix_fp_groups": 18,
+              "false_alerts_per_hour_benign_phase": 13.82,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15309,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          },
+          "attack_packets_tol_1_5s": 699411
+        }
+      }
+    },
+    {
+      "name": "t4_v852_t3_fp32",
+      "group": "t4_blind_8h",
+      "wall_seconds": 340.98,
+      "total_packets": 1237447,
+      "total_flows": 15571,
+      "reference_updates": 35,
+      "rollbacks": 0,
+      "views": {
+        "locked_tol_0_25s": {
+          "total_groups": 15571,
+          "benign_groups": 396,
+          "attack_groups": 15175,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 222,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 395,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.974630700064226,
+              "recall": 1.0,
+              "f1": 0.9871523825012197,
+              "fpr": 0.9974747474747475,
+              "balanced_accuracy": 0.5012626262626263,
+              "mcc": 0.049610368236144176,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 221,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 250,
+              "tn": 146,
+              "fn": 0,
+              "precision": 0.9837925445705025,
+              "recall": 1.0,
+              "f1": 0.9918300653594772,
+              "fpr": 0.6313131313131313,
+              "balanced_accuracy": 0.6843434343434344,
+              "mcc": 0.6022552554317689,
+              "benign_phase_fp_groups": 47,
+              "attack_mix_fp_groups": 203,
+              "false_alerts_per_hour_benign_phase": 6.13,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 250,
+              "tn": 146,
+              "fn": 0,
+              "precision": 0.9837925445705025,
+              "recall": 1.0,
+              "f1": 0.9918300653594772,
+              "fpr": 0.6313131313131313,
+              "balanced_accuracy": 0.6843434343434344,
+              "mcc": 0.6022552554317689,
+              "benign_phase_fp_groups": 47,
+              "attack_mix_fp_groups": 203,
+              "false_alerts_per_hour_benign_phase": 6.13,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15174,
+              "fp": 150,
+              "tn": 246,
+              "fn": 1,
+              "precision": 0.9902114330462021,
+              "recall": 0.9999341021416804,
+              "f1": 0.9950490180005902,
+              "fpr": 0.3787878787878788,
+              "balanced_accuracy": 0.8105731116769008,
+              "mcc": 0.7826565849212122,
+              "benign_phase_fp_groups": 6,
+              "attack_mix_fp_groups": 144,
+              "false_alerts_per_hour_benign_phase": 0.78,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.875
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8795,
+              "fp": 15,
+              "tn": 381,
+              "fn": 6380,
+              "precision": 0.9982973893303064,
+              "recall": 0.5795716639209225,
+              "f1": 0.7333750260579529,
+              "fpr": 0.03787878787878788,
+              "balanced_accuracy": 0.7708464380210673,
+              "mcc": 0.17205672209068182,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 10,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5041,
+                  "fn": 1,
+                  "total": 5042,
+                  "recall": 0.9998016660055533
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2443,
+                  "fn": 1,
+                  "total": 2444,
+                  "recall": 0.9995908346972177
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 387,
+                  "fn": 2936,
+                  "total": 3323,
+                  "recall": 0.11646102919049052
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 841,
+                  "fn": 24,
+                  "total": 865,
+                  "recall": 0.9722543352601156
+                },
+                "subscribe_wildcard": {
+                  "tp": 75,
+                  "fn": 3417,
+                  "total": 3492,
+                  "recall": 0.02147766323024055
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6386981910479522
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 139,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9909233381219799,
+              "recall": 1.0,
+              "f1": 0.9954409787136345,
+              "fpr": 0.351010101010101,
+              "balanced_accuracy": 0.8244949494949495,
+              "mcc": 0.8019346838206446,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 136,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 258,
+              "tn": 138,
+              "fn": 0,
+              "precision": 0.9832825762975442,
+              "recall": 1.0,
+              "f1": 0.9915708311552536,
+              "fpr": 0.6515151515151515,
+              "balanced_accuracy": 0.6742424242424243,
+              "mcc": 0.5853708906486905,
+              "benign_phase_fp_groups": 106,
+              "attack_mix_fp_groups": 152,
+              "false_alerts_per_hour_benign_phase": 13.82,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15175,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          }
+        },
+        "audit_clock_skew_tol_1_5s": {
+          "total_groups": 15571,
+          "benign_groups": 262,
+          "attack_groups": 15309,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 88,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 261,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.9832369942196532,
+              "recall": 1.0,
+              "f1": 0.9915476537452638,
+              "fpr": 0.9961832061068703,
+              "balanced_accuracy": 0.5019083969465649,
+              "mcc": 0.061260206945755936,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 87,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 116,
+              "tn": 146,
+              "fn": 0,
+              "precision": 0.9924797406807131,
+              "recall": 1.0,
+              "f1": 0.99622567840177,
+              "fpr": 0.44274809160305345,
+              "balanced_accuracy": 0.7786259541984732,
+              "mcc": 0.7436808653849002,
+              "benign_phase_fp_groups": 47,
+              "attack_mix_fp_groups": 69,
+              "false_alerts_per_hour_benign_phase": 6.13,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 116,
+              "tn": 146,
+              "fn": 0,
+              "precision": 0.9924797406807131,
+              "recall": 1.0,
+              "f1": 0.99622567840177,
+              "fpr": 0.44274809160305345,
+              "balanced_accuracy": 0.7786259541984732,
+              "mcc": 0.7436808653849002,
+              "benign_phase_fp_groups": 47,
+              "attack_mix_fp_groups": 69,
+              "false_alerts_per_hour_benign_phase": 6.13,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15308,
+              "fp": 16,
+              "tn": 246,
+              "fn": 1,
+              "precision": 0.9989558861915949,
+              "recall": 0.9999346789470246,
+              "f1": 0.9994450429275618,
+              "fpr": 0.061068702290076333,
+              "balanced_accuracy": 0.9694329883284741,
+              "mcc": 0.9664805310495956,
+              "benign_phase_fp_groups": 6,
+              "attack_mix_fp_groups": 10,
+              "false_alerts_per_hour_benign_phase": 0.78,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3719,
+                  "fn": 1,
+                  "total": 3720,
+                  "recall": 0.999731182795699
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.9999615975422428
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8795,
+              "fp": 15,
+              "tn": 247,
+              "fn": 6514,
+              "precision": 0.9982973893303064,
+              "recall": 0.574498660918414,
+              "f1": 0.7293005514324806,
+              "fpr": 0.05725190839694656,
+              "balanced_accuracy": 0.7586233762607337,
+              "mcc": 0.13422345315700623,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 10,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 9,
+                  "fn": 1,
+                  "total": 10,
+                  "recall": 0.9
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 173,
+                  "fn": 2862,
+                  "total": 3035,
+                  "recall": 0.05700164744645799
+                },
+                "slowite_dos": {
+                  "tp": 841,
+                  "fn": 24,
+                  "total": 865,
+                  "recall": 0.9722543352601156
+                },
+                "subscribe_wildcard": {
+                  "tp": 4120,
+                  "fn": 3551,
+                  "total": 7671,
+                  "recall": 0.5370877330204666
+                },
+                "tcp_syn_flood": {
+                  "tp": 3645,
+                  "fn": 75,
+                  "total": 3720,
+                  "recall": 0.9798387096774194
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6351689179149229
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 5,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9996735013712943,
+              "recall": 1.0,
+              "f1": 0.9998367240309571,
+              "fpr": 0.019083969465648856,
+              "balanced_accuracy": 0.9904580152671756,
+              "mcc": 0.9902503535952442,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 2,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 124,
+              "tn": 138,
+              "fn": 0,
+              "precision": 0.9919652692282771,
+              "recall": 1.0,
+              "f1": 0.9959664302908073,
+              "fpr": 0.4732824427480916,
+              "balanced_accuracy": 0.7633587786259541,
+              "mcc": 0.7228316010570165,
+              "benign_phase_fp_groups": 106,
+              "attack_mix_fp_groups": 18,
+              "false_alerts_per_hour_benign_phase": 13.82,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15309,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          },
+          "attack_packets_tol_1_5s": 699411
+        }
+      }
+    },
+    {
+      "name": "t4_v853_q8_0",
+      "group": "t4_blind_8h",
+      "wall_seconds": 391.39,
+      "total_packets": 1237447,
+      "total_flows": 15571,
+      "reference_updates": 103,
+      "rollbacks": 0,
+      "views": {
+        "locked_tol_0_25s": {
+          "total_groups": 15571,
+          "benign_groups": 396,
+          "attack_groups": 15175,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 222,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 395,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.974630700064226,
+              "recall": 1.0,
+              "f1": 0.9871523825012197,
+              "fpr": 0.9974747474747475,
+              "balanced_accuracy": 0.5012626262626263,
+              "mcc": 0.049610368236144176,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 221,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 253,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9836012444905367,
+              "recall": 1.0,
+              "f1": 0.9917328366500017,
+              "fpr": 0.6388888888888888,
+              "balanced_accuracy": 0.6805555555555556,
+              "mcc": 0.5959776323724317,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 205,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 253,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9836012444905367,
+              "recall": 1.0,
+              "f1": 0.9917328366500017,
+              "fpr": 0.6388888888888888,
+              "balanced_accuracy": 0.6805555555555556,
+              "mcc": 0.5959776323724317,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 205,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15174,
+              "fp": 154,
+              "tn": 242,
+              "fn": 1,
+              "precision": 0.9899530271398748,
+              "recall": 0.9999341021416804,
+              "f1": 0.9949185326033505,
+              "fpr": 0.3888888888888889,
+              "balanced_accuracy": 0.8055226066263959,
+              "mcc": 0.7761388208458468,
+              "benign_phase_fp_groups": 8,
+              "attack_mix_fp_groups": 146,
+              "false_alerts_per_hour_benign_phase": 1.04,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.875
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8792,
+              "fp": 17,
+              "tn": 379,
+              "fn": 6383,
+              "precision": 0.9980701555227608,
+              "recall": 0.5793739703459637,
+              "f1": 0.733155436957972,
+              "fpr": 0.04292929292929293,
+              "balanced_accuracy": 0.7682223387083353,
+              "mcc": 0.17038681907770367,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5041,
+                  "fn": 1,
+                  "total": 5042,
+                  "recall": 0.9998016660055533
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2443,
+                  "fn": 1,
+                  "total": 2444,
+                  "recall": 0.9995908346972177
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 387,
+                  "fn": 2936,
+                  "total": 3323,
+                  "recall": 0.11646102919049052
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 838,
+                  "fn": 27,
+                  "total": 865,
+                  "recall": 0.96878612716763
+                },
+                "subscribe_wildcard": {
+                  "tp": 75,
+                  "fn": 3417,
+                  "total": 3492,
+                  "recall": 0.02147766323024055
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6382646650363916
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 139,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9909233381219799,
+              "recall": 1.0,
+              "f1": 0.9954409787136345,
+              "fpr": 0.351010101010101,
+              "balanced_accuracy": 0.8244949494949495,
+              "mcc": 0.8019346838206446,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 136,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15175,
+              "fp": 227,
+              "tn": 169,
+              "fn": 0,
+              "precision": 0.9852616543306064,
+              "recall": 1.0,
+              "f1": 0.9925761193053603,
+              "fpr": 0.5732323232323232,
+              "balanced_accuracy": 0.7133838383838383,
+              "mcc": 0.6484426167572198,
+              "benign_phase_fp_groups": 78,
+              "attack_mix_fp_groups": 149,
+              "false_alerts_per_hour_benign_phase": 10.17,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 5042,
+                  "fn": 0,
+                  "total": 5042,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 2444,
+                  "fn": 0,
+                  "total": 2444,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3323,
+                  "fn": 0,
+                  "total": 3323,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 3492,
+                  "fn": 0,
+                  "total": 3492,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15175,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          }
+        },
+        "audit_clock_skew_tol_1_5s": {
+          "total_groups": 15571,
+          "benign_groups": 262,
+          "attack_groups": 15309,
+          "benign_phase_only_groups": 174,
+          "attack_mix_benign_groups": 88,
+          "rules": {
+            "any_alert_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 261,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.9832369942196532,
+              "recall": 1.0,
+              "f1": 0.9915476537452638,
+              "fpr": 0.9961832061068703,
+              "balanced_accuracy": 0.5019083969465649,
+              "mcc": 0.061260206945755936,
+              "benign_phase_fp_groups": 174,
+              "attack_mix_fp_groups": 87,
+              "false_alerts_per_hour_benign_phase": 22.69,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 119,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9922867513611615,
+              "recall": 1.0,
+              "f1": 0.9961284445456616,
+              "fpr": 0.4541984732824427,
+              "balanced_accuracy": 0.7729007633587786,
+              "mcc": 0.7359290888628652,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 71,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 119,
+              "tn": 143,
+              "fn": 0,
+              "precision": 0.9922867513611615,
+              "recall": 1.0,
+              "f1": 0.9961284445456616,
+              "fpr": 0.4541984732824427,
+              "balanced_accuracy": 0.7729007633587786,
+              "mcc": 0.7359290888628652,
+              "benign_phase_fp_groups": 48,
+              "attack_mix_fp_groups": 71,
+              "false_alerts_per_hour_benign_phase": 6.26,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 15571,
+              "tp": 15308,
+              "fp": 20,
+              "tn": 242,
+              "fn": 1,
+              "precision": 0.9986951983298539,
+              "recall": 0.9999346789470246,
+              "f1": 0.9993145542970917,
+              "fpr": 0.07633587786259542,
+              "balanced_accuracy": 0.9617994005422146,
+              "mcc": 0.9584325066037622,
+              "benign_phase_fp_groups": 8,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 1.04,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3719,
+                  "fn": 1,
+                  "total": 3720,
+                  "recall": 0.999731182795699
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.9999615975422428
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 15571,
+              "tp": 8792,
+              "fp": 17,
+              "tn": 245,
+              "fn": 6517,
+              "precision": 0.9980701555227608,
+              "recall": 0.5743026977594878,
+              "f1": 0.7290820134339497,
+              "fpr": 0.0648854961832061,
+              "balanced_accuracy": 0.7547086007881408,
+              "mcc": 0.13218944364651536,
+              "benign_phase_fp_groups": 5,
+              "attack_mix_fp_groups": 12,
+              "false_alerts_per_hour_benign_phase": 0.65,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 0,
+                  "fn": 1,
+                  "total": 1,
+                  "recall": 0.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 9,
+                  "fn": 1,
+                  "total": 10,
+                  "recall": 0.9
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 173,
+                  "fn": 2862,
+                  "total": 3035,
+                  "recall": 0.05700164744645799
+                },
+                "slowite_dos": {
+                  "tp": 838,
+                  "fn": 27,
+                  "total": 865,
+                  "recall": 0.96878612716763
+                },
+                "subscribe_wildcard": {
+                  "tp": 4120,
+                  "fn": 3551,
+                  "total": 7671,
+                  "recall": 0.5370877330204666
+                },
+                "tcp_syn_flood": {
+                  "tp": 3645,
+                  "fn": 75,
+                  "total": 3720,
+                  "recall": 0.9798387096774194
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.6346734596159963
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 5,
+              "tn": 257,
+              "fn": 0,
+              "precision": 0.9996735013712943,
+              "recall": 1.0,
+              "f1": 0.9998367240309571,
+              "fpr": 0.019083969465648856,
+              "balanced_accuracy": 0.9904580152671756,
+              "mcc": 0.9902503535952442,
+              "benign_phase_fp_groups": 3,
+              "attack_mix_fp_groups": 2,
+              "false_alerts_per_hour_benign_phase": 0.39,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 15571,
+              "tp": 15309,
+              "fp": 93,
+              "tn": 169,
+              "fn": 0,
+              "precision": 0.9939618231398519,
+              "recall": 1.0,
+              "f1": 0.9969717690729706,
+              "fpr": 0.3549618320610687,
+              "balanced_accuracy": 0.8225190839694656,
+              "mcc": 0.8007142520271324,
+              "benign_phase_fp_groups": 78,
+              "attack_mix_fp_groups": 15,
+              "false_alerts_per_hour_benign_phase": 10.17,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 10,
+                  "fn": 0,
+                  "total": 10,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 3035,
+                  "fn": 0,
+                  "total": 3035,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 865,
+                  "fn": 0,
+                  "total": 865,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 7671,
+                  "fn": 0,
+                  "total": 7671,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 3720,
+                  "fn": 0,
+                  "total": 3720,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 15309,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 3.9991
+              }
+            }
+          },
+          "attack_packets_tol_1_5s": 699411
+        }
+      }
+    },
+    {
+      "name": "exp12b_v853_q8_0",
+      "group": "exp_1_2b",
+      "wall_seconds": 52.73,
+      "total_packets": 178835,
+      "total_flows": 6250,
+      "reference_updates": 14,
+      "rollbacks": 0,
+      "views": {
+        "locked_tol_2_0s": {
+          "total_groups": 6250,
+          "benign_groups": 73,
+          "attack_groups": 6177,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 73,
+          "rules": {
+            "any_alert_raw": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 72,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.9884781565050408,
+              "recall": 1.0,
+              "f1": 0.994205697730565,
+              "fpr": 0.9863013698630136,
+              "balanced_accuracy": 0.5068493150684932,
+              "mcc": 0.11636492884221009,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 72,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 56,
+              "tn": 17,
+              "fn": 0,
+              "precision": 0.9910155623295364,
+              "recall": 1.0,
+              "f1": 0.9954875100725221,
+              "fpr": 0.7671232876712328,
+              "balanced_accuracy": 0.6164383561643836,
+              "mcc": 0.4804002976913595,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 56,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 52,
+              "tn": 21,
+              "fn": 0,
+              "precision": 0.991651950553861,
+              "recall": 1.0,
+              "f1": 0.9958084797678542,
+              "fpr": 0.7123287671232876,
+              "balanced_accuracy": 0.6438356164383562,
+              "mcc": 0.5341064867612317,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 52,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 6250,
+              "tp": 5321,
+              "fp": 6,
+              "tn": 67,
+              "fn": 856,
+              "precision": 0.9988736624741881,
+              "recall": 0.8614214019750688,
+              "f1": 0.9250695410292072,
+              "fpr": 0.0821917808219178,
+              "balanced_accuracy": 0.8896148105765755,
+              "mcc": 0.23597906988033068,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 6,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 87,
+                  "fn": 856,
+                  "total": 943,
+                  "recall": 0.09225874867444327
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.8865323435843054
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 6250,
+              "tp": 316,
+              "fp": 6,
+              "tn": 67,
+              "fn": 5861,
+              "precision": 0.9813664596273292,
+              "recall": 0.051157519831633476,
+              "f1": 0.09724573011232497,
+              "fpr": 0.0821917808219178,
+              "balanced_accuracy": 0.48448286950485786,
+              "mcc": -0.015083759716954803,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 6,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 4,
+                  "fn": 1386,
+                  "total": 1390,
+                  "recall": 0.0028776978417266188
+                },
+                "mqtt_bruteforce": {
+                  "tp": 0,
+                  "fn": 864,
+                  "total": 864,
+                  "recall": 0.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 118,
+                  "fn": 1342,
+                  "total": 1460,
+                  "recall": 0.08082191780821918
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 186,
+                  "fn": 30,
+                  "total": 216,
+                  "recall": 0.8611111111111112
+                },
+                "subscribe_wildcard": {
+                  "tp": 0,
+                  "fn": 1296,
+                  "total": 1296,
+                  "recall": 0.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 943,
+                  "total": 943,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.36810134084513213
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 0,
+              "tn": 73,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 0,
+              "tn": 73,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 6177,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 4.0049
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "exp12b_v853_fp32",
+      "group": "exp_1_2b",
+      "wall_seconds": 50.73,
+      "total_packets": 178835,
+      "total_flows": 6250,
+      "reference_updates": 14,
+      "rollbacks": 0,
+      "views": {
+        "locked_tol_2_0s": {
+          "total_groups": 6250,
+          "benign_groups": 73,
+          "attack_groups": 6177,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 73,
+          "rules": {
+            "any_alert_raw": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 72,
+              "tn": 1,
+              "fn": 0,
+              "precision": 0.9884781565050408,
+              "recall": 1.0,
+              "f1": 0.994205697730565,
+              "fpr": 0.9863013698630136,
+              "balanced_accuracy": 0.5068493150684932,
+              "mcc": 0.11636492884221009,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 72,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 54,
+              "tn": 19,
+              "fn": 0,
+              "precision": 0.9913336543090997,
+              "recall": 1.0,
+              "f1": 0.9956479690522244,
+              "fpr": 0.7397260273972602,
+              "balanced_accuracy": 0.6301369863013698,
+              "mcc": 0.507955065317613,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 54,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 50,
+              "tn": 23,
+              "fn": 0,
+              "precision": 0.9919704512606391,
+              "recall": 1.0,
+              "f1": 0.9959690422444373,
+              "fpr": 0.684931506849315,
+              "balanced_accuracy": 0.6575342465753424,
+              "mcc": 0.55905154979545,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 50,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 6250,
+              "tp": 5321,
+              "fp": 4,
+              "tn": 69,
+              "fn": 856,
+              "precision": 0.9992488262910798,
+              "recall": 0.8614214019750688,
+              "f1": 0.9252303947139627,
+              "fpr": 0.0547945205479452,
+              "balanced_accuracy": 0.9033134407135618,
+              "mcc": 0.2440575512106152,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 4,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 87,
+                  "fn": 856,
+                  "total": 943,
+                  "recall": 0.09225874867444327
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.8865323435843054
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 6250,
+              "tp": 316,
+              "fp": 4,
+              "tn": 69,
+              "fn": 5861,
+              "precision": 0.9875,
+              "recall": 0.051157519831633476,
+              "f1": 0.09727566569185778,
+              "fpr": 0.0547945205479452,
+              "balanced_accuracy": 0.49818149964184416,
+              "mcc": -0.0017729287452593462,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 4,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 4,
+                  "fn": 1386,
+                  "total": 1390,
+                  "recall": 0.0028776978417266188
+                },
+                "mqtt_bruteforce": {
+                  "tp": 0,
+                  "fn": 864,
+                  "total": 864,
+                  "recall": 0.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 118,
+                  "fn": 1342,
+                  "total": 1460,
+                  "recall": 0.08082191780821918
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 186,
+                  "fn": 30,
+                  "total": 216,
+                  "recall": 0.8611111111111112
+                },
+                "subscribe_wildcard": {
+                  "tp": 0,
+                  "fn": 1296,
+                  "total": 1296,
+                  "recall": 0.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 0,
+                  "fn": 943,
+                  "total": 943,
+                  "recall": 0.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 0.36810134084513213
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 0,
+              "tn": 73,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 6250,
+              "tp": 6177,
+              "fp": 0,
+              "tn": 73,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "connect_flood": {
+                  "tp": 1390,
+                  "fn": 0,
+                  "total": 1390,
+                  "recall": 1.0
+                },
+                "mqtt_bruteforce": {
+                  "tp": 864,
+                  "fn": 0,
+                  "total": 864,
+                  "recall": 1.0
+                },
+                "mqtt_malformed_fuzz": {
+                  "tp": 1460,
+                  "fn": 0,
+                  "total": 1460,
+                  "recall": 1.0
+                },
+                "publish_flood": {
+                  "tp": 1,
+                  "fn": 0,
+                  "total": 1,
+                  "recall": 1.0
+                },
+                "slowite_dos": {
+                  "tp": 216,
+                  "fn": 0,
+                  "total": 216,
+                  "recall": 1.0
+                },
+                "subscribe_wildcard": {
+                  "tp": 1296,
+                  "fn": 0,
+                  "total": 1296,
+                  "recall": 1.0
+                },
+                "tcp_syn_flood": {
+                  "tp": 943,
+                  "fn": 0,
+                  "total": 943,
+                  "recall": 1.0
+                },
+                "udp_flood_portscan": {
+                  "tp": 7,
+                  "fn": 0,
+                  "total": 7,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 6177,
+                "p50": 0.0,
+                "p95": 0.0,
+                "max": 4.0049
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4ds_mqtt_ids2020_260k_q8_0",
+      "group": "4ds",
+      "wall_seconds": 71.21,
+      "total_packets": 260000,
+      "total_flows": 26526,
+      "reference_updates": 14,
+      "rollbacks": 0,
+      "views": {
+        "official_4ds": {
+          "total_groups": 26526,
+          "benign_groups": 10649,
+          "attack_groups": 15877,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 10649,
+          "rules": {
+            "any_alert_raw": {
+              "total": 26526,
+              "tp": 15877,
+              "fp": 1901,
+              "tn": 8748,
+              "fn": 0,
+              "precision": 0.8930700866239172,
+              "recall": 1.0,
+              "f1": 0.9435150794829892,
+              "fpr": 0.17851441449901398,
+              "balanced_accuracy": 0.910742792750493,
+              "mcc": 0.8565303281283535,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 1901,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 15877,
+                  "fn": 0,
+                  "total": 15877,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 26526,
+              "tp": 15877,
+              "fp": 1404,
+              "tn": 9245,
+              "fn": 0,
+              "precision": 0.9187547016955038,
+              "recall": 1.0,
+              "f1": 0.9576572772784848,
+              "fpr": 0.13184336557423232,
+              "balanced_accuracy": 0.9340783172128838,
+              "mcc": 0.8930974133244474,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 1404,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 15877,
+                  "fn": 0,
+                  "total": 15877,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_majority": {
+              "total": 26526,
+              "tp": 15877,
+              "fp": 1164,
+              "tn": 9485,
+              "fn": 0,
+              "precision": 0.9316941494043777,
+              "recall": 1.0,
+              "f1": 0.9646394070113615,
+              "fpr": 0.1093060381256456,
+              "balanced_accuracy": 0.9453469809371772,
+              "mcc": 0.9109634203348352,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 1164,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 15877,
+                  "fn": 0,
+                  "total": 15877,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 26526,
+              "tp": 6529,
+              "fp": 112,
+              "tn": 10537,
+              "fn": 9348,
+              "precision": 0.9831350700195753,
+              "recall": 0.41122378283050953,
+              "f1": 0.5798916422417622,
+              "fpr": 0.010517419476007137,
+              "balanced_accuracy": 0.7003531816772512,
+              "mcc": 0.4534039897076729,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 112,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 6529,
+                  "fn": 9348,
+                  "total": 15877,
+                  "recall": 0.41122378283050953
+                }
+              },
+              "macro_flow_recall": 0.41122378283050953
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 26526,
+              "tp": 5779,
+              "fp": 20,
+              "tn": 10629,
+              "fn": 10098,
+              "precision": 0.9965511295050871,
+              "recall": 0.3639856396044593,
+              "f1": 0.533216460601587,
+              "fpr": 0.0018781106207155602,
+              "balanced_accuracy": 0.6810537644918719,
+              "mcc": 0.42946859620036165,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 20,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 5779,
+                  "fn": 10098,
+                  "total": 15877,
+                  "recall": 0.3639856396044593
+                }
+              },
+              "macro_flow_recall": 0.3639856396044593
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 26526,
+              "tp": 6529,
+              "fp": 19,
+              "tn": 10630,
+              "fn": 9348,
+              "precision": 0.9970983506414173,
+              "recall": 0.41122378283050953,
+              "f1": 0.5822965440356744,
+              "fpr": 0.0017842050896797821,
+              "balanced_accuracy": 0.7047197888704149,
+              "mcc": 0.4654768822798276,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 19,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 6529,
+                  "fn": 9348,
+                  "total": 15877,
+                  "recall": 0.41122378283050953
+                }
+              },
+              "macro_flow_recall": 0.41122378283050953
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 26526,
+              "tp": 6529,
+              "fp": 21,
+              "tn": 10628,
+              "fn": 9348,
+              "precision": 0.996793893129771,
+              "recall": 0.41122378283050953,
+              "f1": 0.5822446158648058,
+              "fpr": 0.001972016151751338,
+              "balanced_accuracy": 0.704625883339379,
+              "mcc": 0.4652156157322283,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 21,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 6529,
+                  "fn": 9348,
+                  "total": 15877,
+                  "recall": 0.41122378283050953
+                }
+              },
+              "macro_flow_recall": 0.41122378283050953,
+              "online_detection_latency_s": {
+                "count": 6529,
+                "p50": 0.0001,
+                "p95": 0.0019,
+                "max": 1.9933
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4ds_gothx_v1_q8_0",
+      "group": "4ds",
+      "wall_seconds": 106.75,
+      "total_packets": 298561,
+      "total_flows": 12696,
+      "reference_updates": 106,
+      "rollbacks": 1,
+      "views": {
+        "official_4ds": {
+          "total_groups": 12696,
+          "benign_groups": 12632,
+          "attack_groups": 64,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 12632,
+          "rules": {
+            "any_alert_raw": {
+              "total": 12696,
+              "tp": 41,
+              "fp": 732,
+              "tn": 11900,
+              "fn": 23,
+              "precision": 0.05304010349288486,
+              "recall": 0.640625,
+              "f1": 0.0979689366786141,
+              "fpr": 0.05794806839772008,
+              "balanced_accuracy": 0.79133846580114,
+              "mcc": 0.17257240482282857,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 732,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 41,
+                  "fn": 23,
+                  "total": 64,
+                  "recall": 0.640625
+                }
+              },
+              "macro_flow_recall": 0.640625
+            },
+            "majority_vote_raw": {
+              "total": 12696,
+              "tp": 41,
+              "fp": 446,
+              "tn": 12186,
+              "fn": 23,
+              "precision": 0.08418891170431211,
+              "recall": 0.640625,
+              "f1": 0.14882032667876588,
+              "fpr": 0.03530715642811906,
+              "balanced_accuracy": 0.8026589217859404,
+              "mcc": 0.22320555264168232,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 446,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 41,
+                  "fn": 23,
+                  "total": 64,
+                  "recall": 0.640625
+                }
+              },
+              "macro_flow_recall": 0.640625
+            },
+            "suppress_w1_w5_majority": {
+              "total": 12696,
+              "tp": 41,
+              "fp": 446,
+              "tn": 12186,
+              "fn": 23,
+              "precision": 0.08418891170431211,
+              "recall": 0.640625,
+              "f1": 0.14882032667876588,
+              "fpr": 0.03530715642811906,
+              "balanced_accuracy": 0.8026589217859404,
+              "mcc": 0.22320555264168232,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 446,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 41,
+                  "fn": 23,
+                  "total": 64,
+                  "recall": 0.640625
+                }
+              },
+              "macro_flow_recall": 0.640625
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 12696,
+              "tp": 40,
+              "fp": 21,
+              "tn": 12611,
+              "fn": 24,
+              "precision": 0.6557377049180327,
+              "recall": 0.625,
+              "f1": 0.64,
+              "fpr": 0.001662444585180494,
+              "balanced_accuracy": 0.8116687777074097,
+              "mcc": 0.6384057622655915,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 21,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 40,
+                  "fn": 24,
+                  "total": 64,
+                  "recall": 0.625
+                }
+              },
+              "macro_flow_recall": 0.625
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 12696,
+              "tp": 38,
+              "fp": 20,
+              "tn": 12612,
+              "fn": 26,
+              "precision": 0.6551724137931034,
+              "recall": 0.59375,
+              "f1": 0.6229508196721312,
+              "fpr": 0.0015832805573147563,
+              "balanced_accuracy": 0.7960833597213426,
+              "mcc": 0.621894719167513,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 20,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 38,
+                  "fn": 26,
+                  "total": 64,
+                  "recall": 0.59375
+                }
+              },
+              "macro_flow_recall": 0.59375
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 12696,
+              "tp": 40,
+              "fp": 21,
+              "tn": 12611,
+              "fn": 24,
+              "precision": 0.6557377049180327,
+              "recall": 0.625,
+              "f1": 0.64,
+              "fpr": 0.001662444585180494,
+              "balanced_accuracy": 0.8116687777074097,
+              "mcc": 0.6384057622655915,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 21,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 40,
+                  "fn": 24,
+                  "total": 64,
+                  "recall": 0.625
+                }
+              },
+              "macro_flow_recall": 0.625
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 12696,
+              "tp": 40,
+              "fp": 22,
+              "tn": 12610,
+              "fn": 24,
+              "precision": 0.6451612903225806,
+              "recall": 0.625,
+              "f1": 0.6349206349206349,
+              "fpr": 0.0017416086130462318,
+              "balanced_accuracy": 0.8116291956934769,
+              "mcc": 0.6331810357033638,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 22,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 40,
+                  "fn": 24,
+                  "total": 64,
+                  "recall": 0.625
+                }
+              },
+              "macro_flow_recall": 0.625,
+              "online_detection_latency_s": {
+                "count": 40,
+                "p50": 0.0162,
+                "p95": 0.0242,
+                "max": 224.2591
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4ds_mqttset_q8_0",
+      "group": "4ds",
+      "wall_seconds": 86.07,
+      "total_packets": 285240,
+      "total_flows": 3382,
+      "reference_updates": 13,
+      "rollbacks": 0,
+      "views": {
+        "official_4ds": {
+          "total_groups": 3382,
+          "benign_groups": 10,
+          "attack_groups": 3372,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 10,
+          "rules": {
+            "any_alert_raw": {
+              "total": 3382,
+              "tp": 3372,
+              "fp": 10,
+              "tn": 0,
+              "fn": 0,
+              "precision": 0.997043169722058,
+              "recall": 1.0,
+              "f1": 0.9985193959135327,
+              "fpr": 1.0,
+              "balanced_accuracy": 0.5,
+              "mcc": 0.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 10,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3372,
+                  "fn": 0,
+                  "total": 3372,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0
+            },
+            "majority_vote_raw": {
+              "total": 3382,
+              "tp": 3371,
+              "fp": 0,
+              "tn": 10,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.9997034400948992,
+              "f1": 0.9998516980572445,
+              "fpr": 0.0,
+              "balanced_accuracy": 0.9998517200474496,
+              "mcc": 0.9533211993746814,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3371,
+                  "fn": 1,
+                  "total": 3372,
+                  "recall": 0.9997034400948992
+                }
+              },
+              "macro_flow_recall": 0.9997034400948992
+            },
+            "suppress_w1_w5_majority": {
+              "total": 3382,
+              "tp": 3371,
+              "fp": 0,
+              "tn": 10,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.9997034400948992,
+              "f1": 0.9998516980572445,
+              "fpr": 0.0,
+              "balanced_accuracy": 0.9998517200474496,
+              "mcc": 0.9533211993746814,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3371,
+                  "fn": 1,
+                  "total": 3372,
+                  "recall": 0.9997034400948992
+                }
+              },
+              "macro_flow_recall": 0.9997034400948992
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 3382,
+              "tp": 3330,
+              "fp": 0,
+              "tn": 10,
+              "fn": 42,
+              "precision": 1.0,
+              "recall": 0.9875444839857651,
+              "f1": 0.9937332139659804,
+              "fpr": 0.0,
+              "balanced_accuracy": 0.9937722419928825,
+              "mcc": 0.43578939955727847,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3330,
+                  "fn": 42,
+                  "total": 3372,
+                  "recall": 0.9875444839857651
+                }
+              },
+              "macro_flow_recall": 0.9875444839857651
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 3382,
+              "tp": 2265,
+              "fp": 0,
+              "tn": 10,
+              "fn": 1107,
+              "precision": 1.0,
+              "recall": 0.6717081850533808,
+              "f1": 0.8036189462480042,
+              "fpr": 0.0,
+              "balanced_accuracy": 0.8358540925266904,
+              "mcc": 0.07754677365517854,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 2265,
+                  "fn": 1107,
+                  "total": 3372,
+                  "recall": 0.6717081850533808
+                }
+              },
+              "macro_flow_recall": 0.6717081850533808
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 3382,
+              "tp": 3371,
+              "fp": 0,
+              "tn": 10,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.9997034400948992,
+              "f1": 0.9998516980572445,
+              "fpr": 0.0,
+              "balanced_accuracy": 0.9998517200474496,
+              "mcc": 0.9533211993746814,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3371,
+                  "fn": 1,
+                  "total": 3372,
+                  "recall": 0.9997034400948992
+                }
+              },
+              "macro_flow_recall": 0.9997034400948992
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 3382,
+              "tp": 3372,
+              "fp": 0,
+              "tn": 10,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 0,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3372,
+                  "fn": 0,
+                  "total": 3372,
+                  "recall": 1.0
+                }
+              },
+              "macro_flow_recall": 1.0,
+              "online_detection_latency_s": {
+                "count": 3372,
+                "p50": 0.0011,
+                "p95": 0.0083,
+                "max": 3.045
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4ds_edge_q8_0",
+      "group": "4ds",
+      "wall_seconds": 85.31,
+      "total_packets": 400000,
+      "total_flows": 138535,
+      "reference_updates": 0,
+      "rollbacks": 0,
+      "views": {
+        "official_4ds": {
+          "total_groups": 138535,
+          "benign_groups": 6137,
+          "attack_groups": 132398,
+          "benign_phase_only_groups": 0,
+          "attack_mix_benign_groups": 6137,
+          "rules": {
+            "any_alert_raw": {
+              "total": 138535,
+              "tp": 132397,
+              "fp": 58,
+              "tn": 6079,
+              "fn": 1,
+              "precision": 0.9995621154354309,
+              "recall": 0.9999924470158159,
+              "f1": 0.9997772349189928,
+              "fpr": 0.00945087176144696,
+              "balanced_accuracy": 0.9952707876271845,
+              "mcc": 0.9949597551487976,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 58,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 132397,
+                  "fn": 1,
+                  "total": 132398,
+                  "recall": 0.9999924470158159
+                }
+              },
+              "macro_flow_recall": 0.9999924470158159
+            },
+            "majority_vote_raw": {
+              "total": 138535,
+              "tp": 132394,
+              "fp": 39,
+              "tn": 6098,
+              "fn": 4,
+              "precision": 0.9997055114661754,
+              "recall": 0.9999697880632638,
+              "f1": 0.9998376323013545,
+              "fpr": 0.006354896529248819,
+              "balanced_accuracy": 0.9968074457670075,
+              "mcc": 0.9963287339759165,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 39,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 132394,
+                  "fn": 4,
+                  "total": 132398,
+                  "recall": 0.9999697880632638
+                }
+              },
+              "macro_flow_recall": 0.9999697880632638
+            },
+            "suppress_w1_w5_majority": {
+              "total": 138535,
+              "tp": 132394,
+              "fp": 39,
+              "tn": 6098,
+              "fn": 4,
+              "precision": 0.9997055114661754,
+              "recall": 0.9999697880632638,
+              "f1": 0.9998376323013545,
+              "fpr": 0.006354896529248819,
+              "balanced_accuracy": 0.9968074457670075,
+              "mcc": 0.9963287339759165,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 39,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 132394,
+                  "fn": 4,
+                  "total": 132398,
+                  "recall": 0.9999697880632638
+                }
+              },
+              "macro_flow_recall": 0.9999697880632638
+            },
+            "suppress_w1_w5_sustained_5pkt_50pct": {
+              "total": 138535,
+              "tp": 3020,
+              "fp": 20,
+              "tn": 6117,
+              "fn": 129378,
+              "precision": 0.993421052631579,
+              "recall": 0.022810012235834377,
+              "f1": 0.044596051329759745,
+              "fpr": 0.0032589212970506763,
+              "balanced_accuracy": 0.5097755454693919,
+              "mcc": 0.027459418958417005,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 20,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3020,
+                  "fn": 129378,
+                  "total": 132398,
+                  "recall": 0.022810012235834377
+                }
+              },
+              "macro_flow_recall": 0.022810012235834377
+            },
+            "suppress_w1_w5_sustained_10pkt_50pct": {
+              "total": 138535,
+              "tp": 1578,
+              "fp": 14,
+              "tn": 6123,
+              "fn": 130820,
+              "precision": 0.9912060301507538,
+              "recall": 0.011918609042432665,
+              "f1": 0.02355399656690798,
+              "fpr": 0.0022812449079354733,
+              "balanced_accuracy": 0.5048186820672486,
+              "mcc": 0.01860525350957842,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 14,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 1578,
+                  "fn": 130820,
+                  "total": 132398,
+                  "recall": 0.011918609042432665
+                }
+              },
+              "macro_flow_recall": 0.011918609042432665
+            },
+            "causal_proto_rate_soc_v2": {
+              "total": 138535,
+              "tp": 3020,
+              "fp": 10,
+              "tn": 6127,
+              "fn": 129378,
+              "precision": 0.9966996699669967,
+              "recall": 0.022810012235834377,
+              "f1": 0.044599344301030804,
+              "fpr": 0.0016294606485253381,
+              "balanced_accuracy": 0.5105902757936546,
+              "mcc": 0.029795938236570584,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 10,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3020,
+                  "fn": 129378,
+                  "total": 132398,
+                  "recall": 0.022810012235834377
+                }
+              },
+              "macro_flow_recall": 0.022810012235834377
+            },
+            "causal_proto_rate_soc_v2_online": {
+              "total": 138535,
+              "tp": 3020,
+              "fp": 13,
+              "tn": 6124,
+              "fn": 129378,
+              "precision": 0.9957138147049126,
+              "recall": 0.022810012235834377,
+              "f1": 0.044598356358588505,
+              "fpr": 0.0021182988430829396,
+              "balanced_accuracy": 0.5103458566963758,
+              "mcc": 0.029094183280428187,
+              "benign_phase_fp_groups": 0,
+              "attack_mix_fp_groups": 13,
+              "per_attack_flow_recall": {
+                "attack": {
+                  "tp": 3020,
+                  "fn": 129378,
+                  "total": 132398,
+                  "recall": 0.022810012235834377
+                }
+              },
+              "macro_flow_recall": 0.022810012235834377,
+              "online_detection_latency_s": {
+                "count": 3020,
+                "p50": 15.2188,
+                "p95": 15.4667,
+                "max": 1399901.4394
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

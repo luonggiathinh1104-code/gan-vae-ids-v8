@@ -1,0 +1,79 @@
+{
+  "started_at_utc": "2026-12-23T11:25:41.259333+00:00",
+  "finished_at_utc": "2026-12-23T11:28:42.056610+00:00",
+  "elapsed_seconds": 180.258,
+  "stdin_pcap": false,
+  "iface": "wlan0",
+  "filter": "tcp port 1883 or udp",
+  "precision": "fp32",
+  "ort_threads": 1,
+  "conformal_eefp": true,
+  "adaptive_behavior": true,
+  "at_v2": true,
+  "max_packets": 512,
+  "max_buffer_seconds": 10.0,
+  "adaptive_flush_seconds": 2.0,
+  "queue_size": 32768,
+  "reader_packets": 2267,
+  "packets_ingested": 2267,
+  "packets_emitted": 2267,
+  "queue_dropped_packets": 0,
+  "max_queue_depth": 66,
+  "windows_flushed": 18,
+  "operational_alerts": 621,
+  "early_exit_rate": 0.282753,
+  "reference_updates": 0,
+  "rollbacks": 0,
+  "peak_rss_mb": 165.46,
+  "arrival_rates": {
+    "active_seconds": 170,
+    "mean_pkt_s": 12.58,
+    "mean_active_pkt_s": 13.34,
+    "p95_1s_pkt_s": 24.0,
+    "peak_1s_pkt_s": 66
+  },
+  "tcpdump_stats": {
+    "packets_captured": 2267,
+    "packets_received_by_filter": 2267,
+    "packets_dropped_by_kernel": 0,
+    "packets_dropped_by_interface": null,
+    "raw_stderr_tail": [
+      "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes",
+      "2267 packets captured",
+      "2267 packets received by filter",
+      "0 packets dropped by kernel"
+    ]
+  },
+  "mosquitto_before": {
+    "available": true,
+    "running": true,
+    "processes": [
+      {
+        "pid": 839,
+        "name": "mosquitto",
+        "status": "sleeping",
+        "rss_mb": 7.42
+      }
+    ]
+  },
+  "mosquitto_after": {
+    "available": true,
+    "running": true,
+    "processes": [
+      {
+        "pid": 839,
+        "name": "mosquitto",
+        "status": "sleeping",
+        "rss_mb": 7.44
+      }
+    ]
+  },
+  "telemetry_before": {
+    "temp_c": 41.3,
+    "throttled": "0x0"
+  },
+  "telemetry_after": {
+    "temp_c": 39.9,
+    "throttled": "0x0"
+  }
+}

@@ -1,0 +1,1092 @@
+{
+  "created_at_utc": "2026-12-24T09:16:04.455023+00:00",
+  "lock_verified": true,
+  "total_packets": 1237447,
+  "control_a_rows": [
+    [
+      "V8.5.2+T3 Q8_0 (1000/30s)",
+      {
+        "total_packets": 1237447,
+        "tp": 677549,
+        "fp": 23006,
+        "tn": 516236,
+        "fn": 20656,
+        "precision": 0.9671603228868539,
+        "recall": 0.9704155656290058,
+        "f1": 0.9687852097572135,
+        "fpr": 0.04266359074404442,
+        "mcc": 0.9282193876455116,
+        "balanced_accuracy": 0.9638759874424807,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 53870,
+            "fn": 9110,
+            "total": 62980,
+            "recall": 0.855350905049222
+          },
+          "mqtt_bruteforce": {
+            "tp": 33952,
+            "fn": 6479,
+            "total": 40431,
+            "recall": 0.8397516756943929
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 46814,
+            "fn": 2,
+            "total": 46816,
+            "recall": 0.9999572795625428
+          },
+          "publish_flood": {
+            "tp": 92498,
+            "fn": 0,
+            "total": 92498,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 7197,
+            "fn": 1412,
+            "total": 8609,
+            "recall": 0.8359855964688117
+          },
+          "subscribe_wildcard": {
+            "tp": 68242,
+            "fn": 241,
+            "total": 68483,
+            "recall": 0.9964808784661887
+          },
+          "tcp_syn_flood": {
+            "tp": 5387,
+            "fn": 3412,
+            "total": 8799,
+            "recall": 0.6122286623479941
+          },
+          "udp_flood_portscan": {
+            "tp": 369589,
+            "fn": 0,
+            "total": 369589,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_8": 0.892469374698644,
+        "processing_seconds": 233.13,
+        "throughput_pkt_s": 5308.1,
+        "reference_updates": 35,
+        "rollbacks": 1,
+        "early_exit_rate": 0.6937363782044806,
+        "session_mode": "observe_neural_at"
+      }
+    ],
+    [
+      "V8.5.2+T3 Q8_0 (1000/30s)",
+      {
+        "evaluated_packets": 1237447,
+        "unknown": 0,
+        "tp": 697976,
+        "fp": 22940,
+        "tn": 516302,
+        "fn": 229,
+        "attack_rate": 0.5642302256177436,
+        "precision": 0.968179371799211,
+        "recall": 0.9996720160984238,
+        "f1": 0.983673696605152,
+        "fpr": 0.042541196716872946,
+        "mcc": 0.9624188168030805,
+        "balanced_accuracy": 0.9785654096907754,
+        "pr_auc": 0.9845272259627843,
+        "pr_auc_random_baseline": 0.5642302256177436,
+        "pr_auc_benign": 0.9924575961484561,
+        "roc_auc": 0.9893680338888605,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 62919,
+            "fn": 61,
+            "total": 62980,
+            "recall": 0.9990314385519212
+          },
+          "mqtt_bruteforce": {
+            "tp": 40405,
+            "fn": 26,
+            "total": 40431,
+            "recall": 0.9993569290890654
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 46816,
+            "fn": 0,
+            "total": 46816,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 92498,
+            "fn": 0,
+            "total": 92498,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 8602,
+            "fn": 7,
+            "total": 8609,
+            "recall": 0.999186897432919
+          },
+          "subscribe_wildcard": {
+            "tp": 68348,
+            "fn": 135,
+            "total": 68483,
+            "recall": 0.998028707854504
+          },
+          "tcp_syn_flood": {
+            "tp": 8799,
+            "fn": 0,
+            "total": 8799,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 369589,
+            "fn": 0,
+            "total": 369589,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_8": 0.9994504966160511,
+        "per_exit": {
+          "exit1": {
+            "total_packets": 403619,
+            "share_pct": 32.61707370093426,
+            "tp": 103616,
+            "fp": 0,
+            "tn": 300003,
+            "fn": 0,
+            "benign_packets": 300003,
+            "fpr": 0.0,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 158180,
+            "share_pct": 12.782769686297677,
+            "tp": 155849,
+            "fp": 1909,
+            "tn": 422,
+            "fn": 0,
+            "benign_packets": 2331,
+            "fpr": 0.818961818961819,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 675648,
+            "share_pct": 54.60015661276806,
+            "tp": 438511,
+            "fp": 21031,
+            "tn": 215877,
+            "fn": 229,
+            "benign_packets": 236908,
+            "fpr": 0.08877285697401523,
+            "recall": 0.9994780507817842
+          }
+        },
+        "flow_detection_by_attack": {
+          "connect_flood": {
+            "total_flows": 7000,
+            "detected_any": 7000,
+            "detected_maj": 7000,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "mqtt_bruteforce": {
+            "total_flows": 4544,
+            "detected_any": 4544,
+            "detected_maj": 4544,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "mqtt_malformed_fuzz": {
+            "total_flows": 5991,
+            "detected_any": 5991,
+            "detected_maj": 5991,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "publish_flood": {
+            "total_flows": 1,
+            "detected_any": 1,
+            "detected_maj": 1,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "slowite_dos": {
+            "total_flows": 865,
+            "detected_any": 865,
+            "detected_maj": 865,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "subscribe_wildcard": {
+            "total_flows": 7610,
+            "detected_any": 7610,
+            "detected_maj": 7610,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "tcp_syn_flood": {
+            "total_flows": 3652,
+            "detected_any": 3652,
+            "detected_maj": 3652,
+            "rate_any": 1.0,
+            "rate_maj": 1.0
+          },
+          "udp_flood_portscan": {
+            "total_flows": 7,
+            "detected_any": 7,
+            "detected_maj": 6,
+            "rate_any": 1.0,
+            "rate_maj": 0.8571428571428571
+          }
+        },
+        "processing_seconds": 522.5373486999999,
+        "wall_seconds": 526.9967727999999,
+        "throughput_pkt_s": 2368.1503400256374,
+        "peak_rss_mb": 249.4,
+        "early_exit_rate": 0.7390870073627396,
+        "decoder_rows": 62437,
+        "reference_updates": 35,
+        "rollbacks": 0,
+        "onnx_model_bytes": 66143,
+        "bootstrap_95_ci": {
+          "n_boot": 1000,
+          "block_size": 1000,
+          "n_blocks": 1237,
+          "f1": {
+            "lo_95": 0.9804342868878766,
+            "hi_95": 0.9864416266346225,
+            "mean": 0.9837178450560066,
+            "sd": 0.0015151988484722093
+          },
+          "fpr": {
+            "lo_95": 0.03682434086036143,
+            "hi_95": 0.04984864290168083,
+            "mean": 0.04251499068097403,
+            "sd": 0.003284148257976815
+          },
+          "mcc": {
+            "lo_95": 0.9558826659348484,
+            "hi_95": 0.9677327272544686,
+            "mean": 0.9624746959726981,
+            "sd": 0.0029457266687856077
+          },
+          "balanced_accuracy": {
+            "lo_95": 0.974912936653012,
+            "hi_95": 0.9814367626183486,
+            "mean": 0.9785782610674985,
+            "sd": 0.00164230681031518
+          }
+        },
+        "total_packets": 1237447,
+        "session_mode": "guard"
+      }
+    ],
+    [
+      "V8.5.3 Q8_0 (512/10s --at-v2)",
+      {
+        "total_packets": 1237447,
+        "tp": 677432,
+        "fp": 20078,
+        "tn": 519164,
+        "fn": 20773,
+        "precision": 0.9712147496093246,
+        "recall": 0.9702479930679385,
+        "f1": 0.9707311306391347,
+        "fpr": 0.037233746629528115,
+        "mcc": 0.9328779845556945,
+        "balanced_accuracy": 0.9665071232192052,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 52400,
+            "fn": 10580,
+            "total": 62980,
+            "recall": 0.8320101619561766
+          },
+          "mqtt_bruteforce": {
+            "tp": 32400,
+            "fn": 8031,
+            "total": 40431,
+            "recall": 0.8013652890109074
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 46767,
+            "fn": 49,
+            "total": 46816,
+            "recall": 0.9989533492822966
+          },
+          "publish_flood": {
+            "tp": 92498,
+            "fn": 0,
+            "total": 92498,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 6833,
+            "fn": 1776,
+            "total": 8609,
+            "recall": 0.7937042629806017
+          },
+          "subscribe_wildcard": {
+            "tp": 68215,
+            "fn": 268,
+            "total": 68483,
+            "recall": 0.9960866200370895
+          },
+          "tcp_syn_flood": {
+            "tp": 8730,
+            "fn": 69,
+            "total": 8799,
+            "recall": 0.9921581997954313
+          },
+          "udp_flood_portscan": {
+            "tp": 369589,
+            "fn": 0,
+            "total": 369589,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_8": 0.9267847353828129,
+        "processing_seconds": 258.42,
+        "throughput_pkt_s": 4788.5,
+        "reference_updates": 100,
+        "rollbacks": 0,
+        "early_exit_rate": 0.5502692236515988,
+        "session_mode": "observe_neural_at"
+      }
+    ],
+    [
+      "V8.5.3 Q8_0 (512/10s --at-v2)",
+      {
+        "total_packets": 1237447,
+        "tp": 697777,
+        "fp": 19866,
+        "tn": 519376,
+        "fn": 428,
+        "precision": 0.9723177122887007,
+        "recall": 0.9993869995201983,
+        "f1": 0.9856665404760963,
+        "fpr": 0.036840602178613686,
+        "mcc": 0.9670100116224518,
+        "balanced_accuracy": 0.9812731986707923,
+        "unknown_packets": 0,
+        "reference_updates": 103,
+        "rollbacks": 0,
+        "processing_seconds": 383.2184,
+        "throughput_pkt_s": 3229.09,
+        "peak_rss_mb": 249.25,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 62861,
+            "fn": 119,
+            "total": 62980,
+            "recall": 0.9981105112734201
+          },
+          "mqtt_bruteforce": {
+            "tp": 40378,
+            "fn": 53,
+            "total": 40431,
+            "recall": 0.9986891246815562
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 46816,
+            "fn": 0,
+            "total": 46816,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 92498,
+            "fn": 0,
+            "total": 92498,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 8593,
+            "fn": 16,
+            "total": 8609,
+            "recall": 0.9981414798466721
+          },
+          "subscribe_wildcard": {
+            "tp": 68243,
+            "fn": 240,
+            "total": 68483,
+            "recall": 0.9964954806302294
+          },
+          "tcp_syn_flood": {
+            "tp": 8799,
+            "fn": 0,
+            "total": 8799,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 369589,
+            "fn": 0,
+            "total": 369589,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_8": 0.9989295745539847,
+        "session_mode": "guard"
+      }
+    ]
+  ],
+  "control_b": {
+    "stream_seconds": 57.12,
+    "windows": 1642,
+    "models": {
+      "ae_q8_0": {
+        "threshold_init": 0.029047779738903046,
+        "threshold_final": 1.9079087495803835,
+        "ref_updates": 50,
+        "rejections": 1,
+        "static_1000_30s": {
+          "total_packets": 1237447,
+          "tp": 697647,
+          "fp": 539242,
+          "tn": 0,
+          "fn": 558,
+          "precision": 0.5640336360012903,
+          "recall": 0.999200807785679,
+          "f1": 0.7210471429294908,
+          "fpr": 1.0,
+          "mcc": -0.018666036639137077,
+          "balanced_accuracy": 0.4996004038928395,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62980,
+              "fn": 0,
+              "total": 62980,
+              "recall": 1.0
+            },
+            "mqtt_bruteforce": {
+              "tp": 40419,
+              "fn": 12,
+              "total": 40431,
+              "recall": 0.9997031980411071
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46692,
+              "fn": 124,
+              "total": 46816,
+              "recall": 0.9973513328776487
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8187,
+              "fn": 422,
+              "total": 8609,
+              "recall": 0.9509815309559763
+            },
+            "subscribe_wildcard": {
+              "tp": 68483,
+              "fn": 0,
+              "total": 68483,
+              "recall": 1.0
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 369589,
+              "fn": 0,
+              "total": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_8": 0.9935045077343415
+        },
+        "protocol_cohort_at_observe": {
+          "total_packets": 1237447,
+          "tp": 155365,
+          "fp": 4916,
+          "tn": 534326,
+          "fn": 542840,
+          "precision": 0.9693288661787736,
+          "recall": 0.2225206064121569,
+          "f1": 0.36195115587208176,
+          "fpr": 0.009116500569317672,
+          "mcc": 0.31514016895424946,
+          "balanced_accuracy": 0.6067020529214197,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 19,
+              "fn": 62961,
+              "total": 62980,
+              "recall": 0.0003016830739917434
+            },
+            "mqtt_bruteforce": {
+              "tp": 0,
+              "fn": 40431,
+              "total": 40431,
+              "recall": 0.0
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 1195,
+              "fn": 45621,
+              "total": 46816,
+              "recall": 0.025525461380724538
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 0,
+              "fn": 8609,
+              "total": 8609,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "tp": 0,
+              "fn": 68483,
+              "total": 68483,
+              "recall": 0.0
+            },
+            "tcp_syn_flood": {
+              "tp": 0,
+              "fn": 8799,
+              "total": 8799,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "tp": 61653,
+              "fn": 307936,
+              "total": 369589,
+              "recall": 0.16681502966809078
+            }
+          },
+          "macro_recall_8": 0.14908027176535088
+        },
+        "protocol_cohort_at_plus_guard": {
+          "total_packets": 1237447,
+          "tp": 374788,
+          "fp": 5934,
+          "tn": 533308,
+          "fn": 323417,
+          "precision": 0.9844138242602214,
+          "recall": 0.5367879061307209,
+          "f1": 0.6947420909848395,
+          "fpr": 0.011004335715689801,
+          "mcc": 0.5648922769239332,
+          "balanced_accuracy": 0.7628917852075155,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62908,
+              "fn": 72,
+              "total": 62980,
+              "recall": 0.9988567799301366
+            },
+            "mqtt_bruteforce": {
+              "tp": 40402,
+              "fn": 29,
+              "total": 40431,
+              "recall": 0.9992827285993421
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46816,
+              "fn": 0,
+              "total": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8469,
+              "fn": 140,
+              "total": 8609,
+              "recall": 0.9837379486583807
+            },
+            "subscribe_wildcard": {
+              "tp": 53243,
+              "fn": 15240,
+              "total": 68483,
+              "recall": 0.7774630200195669
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 61653,
+              "fn": 307936,
+              "total": 369589,
+              "recall": 0.16681502966809078
+            }
+          },
+          "macro_recall_8": 0.8657694383594395
+        },
+        "protocol_routed_cohort_at_observe": {
+          "total_packets": 1237447,
+          "tp": 401714,
+          "fp": 20276,
+          "tn": 518966,
+          "fn": 296491,
+          "precision": 0.9519514680442664,
+          "recall": 0.5753525110819888,
+          "f1": 0.7172215551756613,
+          "fpr": 0.037600928711042536,
+          "mcc": 0.5624882015695502,
+          "balanced_accuracy": 0.7688757911854731,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 19,
+              "fn": 62961,
+              "total": 62980,
+              "recall": 0.0003016830739917434
+            },
+            "mqtt_bruteforce": {
+              "tp": 0,
+              "fn": 40431,
+              "total": 40431,
+              "recall": 0.0
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 1195,
+              "fn": 45621,
+              "total": 46816,
+              "recall": 0.025525461380724538
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 0,
+              "fn": 8609,
+              "total": 8609,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "tp": 0,
+              "fn": 68483,
+              "total": 68483,
+              "recall": 0.0
+            },
+            "tcp_syn_flood": {
+              "tp": 0,
+              "fn": 8799,
+              "total": 8799,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "tp": 308002,
+              "fn": 61587,
+              "total": 369589,
+              "recall": 0.8333635470752647
+            }
+          },
+          "macro_recall_8": 0.23239883644124762
+        },
+        "protocol_routed_cohort_at_plus_guard": {
+          "total_packets": 1237447,
+          "tp": 621137,
+          "fp": 21294,
+          "tn": 517948,
+          "fn": 77068,
+          "precision": 0.9668540279033857,
+          "recall": 0.8896198108005529,
+          "f1": 0.9266303455971643,
+          "fpr": 0.03948876385741467,
+          "mcc": 0.843706981780314,
+          "balanced_accuracy": 0.9250655234715691,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62908,
+              "fn": 72,
+              "total": 62980,
+              "recall": 0.9988567799301366
+            },
+            "mqtt_bruteforce": {
+              "tp": 40402,
+              "fn": 29,
+              "total": 40431,
+              "recall": 0.9992827285993421
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46816,
+              "fn": 0,
+              "total": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8469,
+              "fn": 140,
+              "total": 8609,
+              "recall": 0.9837379486583807
+            },
+            "subscribe_wildcard": {
+              "tp": 53243,
+              "fn": 15240,
+              "total": 68483,
+              "recall": 0.7774630200195669
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 308002,
+              "fn": 61587,
+              "total": 369589,
+              "recall": 0.8333635470752647
+            }
+          },
+          "macro_recall_8": 0.9490880030353362
+        }
+      },
+      "vae_q8_0": {
+        "threshold_init": 0.04031212255358696,
+        "threshold_final": 1.7208854556083681,
+        "ref_updates": 51,
+        "rejections": 0,
+        "static_1000_30s": {
+          "total_packets": 1237447,
+          "tp": 697646,
+          "fp": 539242,
+          "tn": 0,
+          "fn": 559,
+          "precision": 0.564033283530926,
+          "recall": 0.9991993755415673,
+          "f1": 0.7210464820037074,
+          "fpr": 1.0,
+          "mcc": -0.018682762543792412,
+          "balanced_accuracy": 0.4995996877707837,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62980,
+              "fn": 0,
+              "total": 62980,
+              "recall": 1.0
+            },
+            "mqtt_bruteforce": {
+              "tp": 40419,
+              "fn": 12,
+              "total": 40431,
+              "recall": 0.9997031980411071
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46692,
+              "fn": 124,
+              "total": 46816,
+              "recall": 0.9973513328776487
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8186,
+              "fn": 423,
+              "total": 8609,
+              "recall": 0.9508653734463933
+            },
+            "subscribe_wildcard": {
+              "tp": 68483,
+              "fn": 0,
+              "total": 68483,
+              "recall": 1.0
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 369589,
+              "fn": 0,
+              "total": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_8": 0.9934899880456436
+        },
+        "protocol_cohort_at_observe": {
+          "total_packets": 1237447,
+          "tp": 155369,
+          "fp": 4914,
+          "tn": 534328,
+          "fn": 542836,
+          "precision": 0.9693417268206859,
+          "recall": 0.22252633538860364,
+          "f1": 0.36195963135186515,
+          "fpr": 0.009112791659403385,
+          "mcc": 0.31515243249496766,
+          "balanced_accuracy": 0.6067067718646001,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 19,
+              "fn": 62961,
+              "total": 62980,
+              "recall": 0.0003016830739917434
+            },
+            "mqtt_bruteforce": {
+              "tp": 0,
+              "fn": 40431,
+              "total": 40431,
+              "recall": 0.0
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 1199,
+              "fn": 45617,
+              "total": 46816,
+              "recall": 0.025610902255639098
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 0,
+              "fn": 8609,
+              "total": 8609,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "tp": 0,
+              "fn": 68483,
+              "total": 68483,
+              "recall": 0.0
+            },
+            "tcp_syn_flood": {
+              "tp": 0,
+              "fn": 8799,
+              "total": 8799,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "tp": 61653,
+              "fn": 307936,
+              "total": 369589,
+              "recall": 0.16681502966809078
+            }
+          },
+          "macro_recall_8": 0.14909095187471522
+        },
+        "protocol_cohort_at_plus_guard": {
+          "total_packets": 1237447,
+          "tp": 374788,
+          "fp": 5932,
+          "tn": 533310,
+          "fn": 323417,
+          "precision": 0.9844189955873083,
+          "recall": 0.5367879061307209,
+          "f1": 0.6947433788261463,
+          "fpr": 0.011000626805775515,
+          "mcc": 0.5648970860972617,
+          "balanced_accuracy": 0.7628936396624727,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62908,
+              "fn": 72,
+              "total": 62980,
+              "recall": 0.9988567799301366
+            },
+            "mqtt_bruteforce": {
+              "tp": 40402,
+              "fn": 29,
+              "total": 40431,
+              "recall": 0.9992827285993421
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46816,
+              "fn": 0,
+              "total": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8469,
+              "fn": 140,
+              "total": 8609,
+              "recall": 0.9837379486583807
+            },
+            "subscribe_wildcard": {
+              "tp": 53243,
+              "fn": 15240,
+              "total": 68483,
+              "recall": 0.7774630200195669
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 61653,
+              "fn": 307936,
+              "total": 369589,
+              "recall": 0.16681502966809078
+            }
+          },
+          "macro_recall_8": 0.8657694383594395
+        },
+        "protocol_routed_cohort_at_observe": {
+          "total_packets": 1237447,
+          "tp": 401718,
+          "fp": 20276,
+          "tn": 518966,
+          "fn": 296487,
+          "precision": 0.9519519234870638,
+          "recall": 0.5753582400584356,
+          "f1": 0.7172261357133867,
+          "fpr": 0.037600928711042536,
+          "mcc": 0.5624929077647325,
+          "balanced_accuracy": 0.7688786556736965,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 19,
+              "fn": 62961,
+              "total": 62980,
+              "recall": 0.0003016830739917434
+            },
+            "mqtt_bruteforce": {
+              "tp": 0,
+              "fn": 40431,
+              "total": 40431,
+              "recall": 0.0
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 1199,
+              "fn": 45617,
+              "total": 46816,
+              "recall": 0.025610902255639098
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 0,
+              "fn": 8609,
+              "total": 8609,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "tp": 0,
+              "fn": 68483,
+              "total": 68483,
+              "recall": 0.0
+            },
+            "tcp_syn_flood": {
+              "tp": 0,
+              "fn": 8799,
+              "total": 8799,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "tp": 308002,
+              "fn": 61587,
+              "total": 369589,
+              "recall": 0.8333635470752647
+            }
+          },
+          "macro_recall_8": 0.23240951655061196
+        },
+        "protocol_routed_cohort_at_plus_guard": {
+          "total_packets": 1237447,
+          "tp": 621137,
+          "fp": 21294,
+          "tn": 517948,
+          "fn": 77068,
+          "precision": 0.9668540279033857,
+          "recall": 0.8896198108005529,
+          "f1": 0.9266303455971643,
+          "fpr": 0.03948876385741467,
+          "mcc": 0.843706981780314,
+          "balanced_accuracy": 0.9250655234715691,
+          "per_attack": {
+            "connect_flood": {
+              "tp": 62908,
+              "fn": 72,
+              "total": 62980,
+              "recall": 0.9988567799301366
+            },
+            "mqtt_bruteforce": {
+              "tp": 40402,
+              "fn": 29,
+              "total": 40431,
+              "recall": 0.9992827285993421
+            },
+            "mqtt_malformed_fuzz": {
+              "tp": 46816,
+              "fn": 0,
+              "total": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "tp": 92498,
+              "fn": 0,
+              "total": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "tp": 8469,
+              "fn": 140,
+              "total": 8609,
+              "recall": 0.9837379486583807
+            },
+            "subscribe_wildcard": {
+              "tp": 53243,
+              "fn": 15240,
+              "total": 68483,
+              "recall": 0.7774630200195669
+            },
+            "tcp_syn_flood": {
+              "tp": 8799,
+              "fn": 0,
+              "total": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "tp": 308002,
+              "fn": 61587,
+              "total": 369589,
+              "recall": 0.8333635470752647
+            }
+          },
+          "macro_recall_8": 0.9490880030353362
+        }
+      }
+    }
+  },
+  "note": "Protocol-Cohort AT gives plain baselines the same 1000/30s causal windows and label-free MQTT clean-cohort selection as TargetReference; univariate threshold adaptation only (no Mahalanobis/KNN re-fit). Original `protocol_cohort_at_*` applies the MQTT-adapted scalar threshold globally to all protocols (causing UDP/non-MQTT FN spike). Fair `protocol_routed_cohort_at_*` applies the MQTT-adapted threshold ONLY when raw_arr[:,26] > 0 (MQTT packets) and keeps source `init_thr` for non-MQTT packets."
+}

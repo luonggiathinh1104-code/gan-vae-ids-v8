@@ -4,6 +4,23 @@
 
 Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
 
+> **Bản khuyên dùng (Recommended)**
+>
+> - **Chạy triển khai / demo mạng LAN mới (`V8.5.3` — khuyến nghị):**
+>   ```bash
+>   python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 \
+>     --conformal-eefp --adaptive-behavior --at-v2 \
+>     --max-packets 512 --max-buffer-seconds 10.0 \
+>     --pcap datasets/eval_4ds/gothx_v1/00_mqttset_repro_normal.pcap \
+>     --out outputs/demo_v853
+>   ```
+> - **Tái lập nhanh & kiểm định toàn bộ báo cáo T0–T12 (`V8.5.2+T3` + `V8.5.3`):**
+>   ```bash
+>   python run_pipeline.py --stage quick
+>   python run_pipeline.py --stage verify-all
+>   ```
+> - **Ghi chú:** Các nhánh/mô hình đối chứng yếu hơn (`V8.5.2` chưa bật `--at-v2`, `FP32`, 11 baseline `T4`, các script `eval_*`) và toàn bộ lịch sử commit Git được giữ lại **có chủ đích** để tái lập các bảng so sánh khoa học và chứng minh mốc đóng băng kiểm thử mù.
+
 ---
 
 ## 1. Cấu trúc thư mục

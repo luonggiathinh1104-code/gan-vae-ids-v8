@@ -32,6 +32,7 @@ def main():
         'protocol_routed_cohort_at_plus_guard', '92.66%', '71.72%', '144/222', '146/222', '64.86%', '65.77%', 't4_blind8h_pc_v3_normauc',
         'CausalSocFlowCorrelator', 'Bảng P.6', '0.39/h', '1.91%', '134 flow', '1.291s', '100.00%',
         'Exp 1.3', '194,883', '11.066%', '8.740%', '22.171%', '99.254%', '0.9341',
+        '182.33 KiB', '64.59 KiB', 'Bảng P.7', 'Bảng P.8', '97.72%', '58.88%', 'T3-Clean-6Split', '2.446%', '1,239,325',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -42,6 +43,7 @@ def main():
         '93.5%', '47.75%', '98.19%', 'Bảng 13', 'báo cáo ở T0.5',
         'ĐÁNH BẠI HOÀN TOÀN', 'thắng hoàn toàn', '+0.740–0.870s', 'chờ py-spy',
         'Q8_0 (W8A32, ΔFP=0) là lựa chọn tối ưu',
+        'bỏ qua tấn công khởi phát ngay trong W1–W5 nên Flow Recall thấp ở Edge',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re

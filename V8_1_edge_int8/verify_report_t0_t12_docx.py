@@ -34,6 +34,7 @@ def main():
         'Exp 1.3', '194,883', '11.066%', '8.740%', '22.171%', '99.254%', '0.9341',
         '182.33 KiB', '64.59 KiB', 'Bảng P.7', 'Bảng P.8', '97.72%', '58.88%', 'T3-Clean-6Split', '2.446%', '1,239,325',
         'EE_engine', 'EE_scorer', '73.91%', '74.74%', '35.11%', 'valid=False', 'R_conditional=N/A', '≥2 cảnh báo',
+        'Bảng 11.2', '943,801', '300,000', '50.90%', '18.99×', '61.3×', 'continuous_stream=False',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'

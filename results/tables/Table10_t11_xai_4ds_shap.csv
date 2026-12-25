@@ -1,5 +1,7 @@
-﻿Dataset,Attack_Packets,Family_Match_Count,Family_Acc_pct,Meets_80pct,Purity_ref,ARI_ref,NMI_ref,SHAP_Samples,Top3_Overlap_pct,Spearman_r,MSE_Fidelity_Ratio,SHAP_Fidelity_Ratio,Speedup_vs_SHAP,XAI_Overhead_5x
-mqtt_ids2020_260k,113278,113184,99.92,YES,0.97,0.5709,0.6536,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
-gothx_v1,98561,82727,83.93,YES,0.9416,0.0028,0.112,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
-mqttset,85240,76863,90.17,YES,0.8926,0.7586,0.6046,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
-edge,200000,184266,92.13,YES,0.8627,0.6162,0.7054,1000,49.10,0.4399,16.13x,15.58x,62.5x,+13.31%
+﻿Dataset_or_Summary,Attack_Packets,Acceptable_Set_Match_Count,Acceptable_Set_Match_pct,Ref_80pct_Threshold,Purity_ref,ARI_ref,NMI_ref,SHAP_Samples,Top3_Overlap_pct,Spearman_r,MSE_Fidelity_Ratio,SHAP_Fidelity_Ratio,Attr_Speedup_vs_SHAP,XAI_Overhead_5x,Scope_Note
+mqtt_ids2020_260k,113278,113184,99.92,YES,0.97,0.5709,0.6536,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
+gothx_v1,98561,82727,83.93,YES,0.9416,0.0028,0.112,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
+mqttset,85240,76863,90.17,YES,0.8926,0.7586,0.6046,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
+edge,200000,184266,92.13,YES,0.8627,0.6162,0.7054,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
+POOLED_1000_HIGH_MSE_PREFIX_LEGACY,—,—,—,—,—,—,—,1000,49.10,0.4399,16.13x,15.58x,62.5x,—,high_mse_prefix_unfiltered_by_operational_attack_clamped_drop_attr_only
+"CONFIRMED_ALERTS_1000 (TP=900,FP=100)",—,—,—,—,—,—,—,1000,50.90,0.4932,18.99x (clamped 14.69x),18.15x (clamped 14.07x),61.3x,—,operational_attack==1_stratified_TP_FP_signed_and_clamped_attr_only

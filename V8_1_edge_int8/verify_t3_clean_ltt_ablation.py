@@ -49,13 +49,26 @@ def _check_cm(m: dict, tag: str):
         assert abs(m[k] - v) < 1e-9, f'{tag}: {k} mismatch {m[k]} vs {v}'
 
 
+def _resolve_default_report(explicit: Path) -> Path:
+    if explicit is not None:
+        return explicit
+    cands = [
+        DEFAULT_JSON,
+        REPO_ROOT / 'reports' / 'receipts' / 'T3_CLEAN_LTT_ABLATION.json',
+    ]
+    for c in cands:
+        if c.is_file():
+            return c
+    raise FileNotFoundError(f'Missing T3_CLEAN_LTT_ABLATION.json; tried {[str(c) for c in cands]}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--report', type=Path, default=DEFAULT_JSON)
+    p.add_argument('--report', type=Path, default=None)
     p.add_argument('--artifact', type=Path, default=None)
     args = p.parse_args()
 
-    rep_path = args.report.resolve()
+    rep_path = _resolve_default_report(args.report).resolve()
     rep = json.loads(rep_path.read_text(encoding='utf-8'))
     cal = rep['clean_6split_calibration']
     assert cal['attack_labels_used'] is False, 'attack_labels_used must be False'

@@ -20,7 +20,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |
 | `T2_mqtt_testbed/` | Bộ công cụ thu/gán nhãn/khóa SHA-256 `LOCK.json` trên Raspberry Pi 4 + bằng chứng `t4_blind_8h_eval_rpi4/` & `t3_locked_receipt_20261217/` |
 | `results/` | Gói tái lập T12 (`Table1..Table16` CSV gồm đối chứng tách biến `observe` vs `guard`, `Protocol-Cohort AT`, chẩn đoán vòng 2 `Q8_0` vs `FP32` / `pre-guard AUC` / `SOC False Alerts/h` / `time_tolerance`, `Figure1..Figure9` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`, `35` tệp) |
-| `reports/` | `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx` (báo cáo đầy đủ T0–T12, gồm `V8.5.2+T3` & `V8.5.3`) |
+| `reports/` | Đủ 3 báo cáo Word mới nhất (`BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx`, `BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx`, `BANG_KET_QUA_TONG_QUAT_GANVAE_IDS_V8.docx`) + `receipts/` (`T3_CLEAN_LTT_ABLATION`, `eefp_conformal_clean.pkl`, `SOC_FLOW_LENGTH_ABLATION`, `T11_SHAP_CONFIRMED_ALERTS`, `EXP_1_3`, `SOC_v2`, `PYSPY`, `LIVE_CAPTURE`, `Control v2`, `v3_normauc`) |
 
 ---
 
@@ -30,7 +30,9 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 
 Repo có sẵn **2 workflow**:
 - **`Run GAN-VAE IDS Pipeline`** (chạy từng giai đoạn riêng lẻ hoặc `quick`/`all`): mở tab **Actions** → **Run GAN-VAE IDS Pipeline** → **Run workflow** → chọn 1 trong **15 stage** (`quick`, `all`, `train-base`, `export-q8`, `train-t3`, `train-t4`, `eval-4ds`, `eval-t4-blind`, `eval-t4-baselines`, `eval-t5`, `eval-t8`, `eval-t9`, `xai`, `t2-verify`, `verify-all`).
-- **`Full End-to-End Pipeline (Train -> Export -> Eval)`** (chạy nối chuỗi tự động): 1 bấm chạy `train-base` → `export-q8` → `train-t3` → `train-t4`, truyền trực tiếp trọng số vừa train sang 6 job đánh giá song song (`eval-4ds`, `eval-t4-blind`, `eval-t4-baselines`, `eval-t5`, `eval-t8`, `eval-t9`), rồi kết thúc bằng `verify-all`.
+- **`Full End-to-End Pipeline (Train -> Export -> Eval)`** (hai luồng **độc lập** để giữ nguyên checkpoint đóng băng):
+  1. **Luồng tái lập từ checkpoint đóng băng:** `export-q8` đọc `checkpoints/source_v8_eefp/runtime/runtime_bundle.joblib` → xuất ONNX FP32/Q8_0 → `train-t3` → `train-t4` → 6 job đánh giá song song → `verify-all`.
+  2. **Luồng thực hành huấn luyện mô hình cơ sở:** `train-base` huấn luyện độc lập và lưu `outputs/base_ganvae_trained/model.joblib` (KHÔNG tự động nạp sang `export-q8` để tránh ghi đè trọng số/ngưỡng lịch sử).
 
 Xem log trực tiếp trên máy Linux của GitHub; khi chạy xong, tải file báo cáo (`.md`, `.json`, `.csv`, `.png`, `.pdf`) tại mục **Artifacts** cuối trang.
 
@@ -112,4 +114,7 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 - **`Q8_0`** là **nén trọng số 8-bit (`W8A32`)**, giải lượng tử hóa về `FP32` khi tính toán (chưa phải `W8A8`).
 - **Công suất (`J/gói`):** `NOT_MEASURED` (chưa có đồng hồ USB/INA219). **`Pi Zero 2W / Pi 3`:** `NOT_TESTED`.
 - **Testbed `t4_blind_8h`:** thu nền `7.67h` liên tục (chưa phải `24h`).
+- **`LIVE_CAPTURE` (`wlan0`, `180.26s`, `2,267` gói):** chạy **FP32 (`AT v2, 512/10s, AF=2s`)** với `621` `operational_alerts` không có nhãn (chưa xác nhận FP, chưa thử live `Q8_0` hoặc đỉnh tải flood).
+- **Cơ cấu `4DS`:** `943,801` bản ghi đọc một lần + `300,000` lượt phát lại nền (`100k × 3` trên `Edge`, `MQTTset`, `GothX`) = `1,243,801` lượt xử lý / `1,239,325` lượt tính chỉ số (loại `4,476` nhãn `255`); lượt phát lại không phải mẫu độc lập.
+- **Tái lập & dữ liệu ngoài Git:** Repo đóng gói đầy đủ `datasets/eval_4ds/`, `datasets/t4_blind_8h/` và biên nhận `reports/receipts/`. Các script xác minh có thể gọi trần trực tiếp từ bản clone sạch (`verify_t3_clean_ltt_ablation.py`, `verify_soc_flow_length_ablation.py`, `verify_t11_shap_confirmed_alerts.py`), nhưng PCAP thô `Exp 1.2b/1.3` và cache `dev_unlabeled_3exit.npz` không được đẩy vào Git (chỉ kèm `LOCK.json` và biên nhận).
 - **Phân tách dữ liệu:** 4 bộ dữ liệu công khai trong `datasets/eval_4ds/` là tập phát triển/đối chứng; đánh giá mù độc lập thuộc riêng về các bản thu đã khóa `LOCK.json` trong `T2_mqtt_testbed/`.

@@ -40,14 +40,27 @@ def _resolve_ref(explicit: Path, primary: Path, fallback: Path, label: str) -> P
     raise FileNotFoundError(f'Missing {label}; tried {primary} and {fallback}')
 
 
+def _resolve_default_report(explicit: Path) -> Path:
+    if explicit is not None:
+        return explicit
+    cands = [
+        DEFAULT_JSON,
+        EDGE_ROOT.parent / 'reports' / 'receipts' / 'SOC_FLOW_LENGTH_ABLATION.json',
+    ]
+    for c in cands:
+        if c.is_file():
+            return c
+    raise FileNotFoundError(f'Missing SOC_FLOW_LENGTH_ABLATION.json; tried {[str(c) for c in cands]}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--report', type=Path, default=DEFAULT_JSON)
+    p.add_argument('--report', type=Path, default=None)
     p.add_argument('--soc-ref', type=Path, default=None)
     p.add_argument('--exp13-ref', type=Path, default=None)
     args = p.parse_args()
 
-    rep_path = args.report.resolve()
+    rep_path = _resolve_default_report(args.report).resolve()
     rep = json.loads(rep_path.read_text(encoding='utf-8'))
     soc_ref_path = _resolve_ref(args.soc_ref, SOC_REF_JSON, rep_path.parent / 'SOC_FLOW_CORRELATOR_REPORT.json', 'SOC_FLOW_CORRELATOR_REPORT.json')
     exp13_ref_path = _resolve_ref(args.exp13_ref, EXP13_REF_JSON, rep_path.parent / 'EXP_1_3_REPORT.json', 'EXP_1_3_REPORT.json')

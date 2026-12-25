@@ -1,0 +1,505 @@
+{
+  "schema": "t11_shap_confirmed_alerts_v1",
+  "created_at_utc": "2026-12-25T09:50:46.422342+00:00",
+  "total_wall_seconds": 183.86,
+  "precision": "int8_ptq_mixed",
+  "ort_threads": 1,
+  "seed": 20261225,
+  "n_perms": 12,
+  "selection_filter": "operational_attack == 1 AND y_true in {0, 1} (strictly stratified TP vs FP)",
+  "baseline_x_ref": "zero (benign median in normalized log1p space)",
+  "overall_1000": {
+    "samples_evaluated": 1000,
+    "mc_shapley_permutations_per_packet": 12,
+    "top3_feature_overlap_mean": 0.509,
+    "top5_feature_overlap_mean": 0.5462,
+    "spearman_rank_corr_mean": 0.4932,
+    "mean_base_mse_score": 0.5682,
+    "signed_drop": {
+      "top3_mse_drop_mean": 0.4499,
+      "top3_shap_drop_mean": 0.4298,
+      "random3_drop_mean": 0.0237,
+      "mse_vs_random_ratio": 18.99,
+      "shap_vs_random_ratio": 18.15
+    },
+    "clamped_drop": {
+      "top3_mse_drop_mean": 0.452,
+      "top3_shap_drop_mean": 0.4328,
+      "random3_drop_mean": 0.0308,
+      "mse_vs_random_ratio": 14.69,
+      "shap_vs_random_ratio": 14.07
+    },
+    "attribution_only_timing": {
+      "mse_attr_seconds": 0.0394,
+      "shap_attr_seconds": 2.4138,
+      "speedup_attribution_only": 61.3,
+      "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+    }
+  },
+  "tp_only": {
+    "samples_evaluated": 900,
+    "mc_shapley_permutations_per_packet": 12,
+    "top3_feature_overlap_mean": 0.53,
+    "top5_feature_overlap_mean": 0.5636,
+    "spearman_rank_corr_mean": 0.5023,
+    "mean_base_mse_score": 0.6245,
+    "signed_drop": {
+      "top3_mse_drop_mean": 0.4955,
+      "top3_shap_drop_mean": 0.4739,
+      "random3_drop_mean": 0.0268,
+      "mse_vs_random_ratio": 18.46,
+      "shap_vs_random_ratio": 17.66
+    },
+    "clamped_drop": {
+      "top3_mse_drop_mean": 0.496,
+      "top3_shap_drop_mean": 0.4754,
+      "random3_drop_mean": 0.0342,
+      "mse_vs_random_ratio": 14.51,
+      "shap_vs_random_ratio": 13.91
+    },
+    "attribution_only_timing": {
+      "mse_attr_seconds": 0.0348,
+      "shap_attr_seconds": 2.1261,
+      "speedup_attribution_only": 61.2,
+      "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+    }
+  },
+  "fp_only": {
+    "samples_evaluated": 100,
+    "mc_shapley_permutations_per_packet": 12,
+    "top3_feature_overlap_mean": 0.32,
+    "top5_feature_overlap_mean": 0.39,
+    "spearman_rank_corr_mean": 0.4118,
+    "mean_base_mse_score": 0.0616,
+    "signed_drop": {
+      "top3_mse_drop_mean": 0.0394,
+      "top3_shap_drop_mean": 0.0333,
+      "random3_drop_mean": -0.0047,
+      "mse_vs_random_ratio": -8.47,
+      "shap_vs_random_ratio": -7.16
+    },
+    "clamped_drop": {
+      "top3_mse_drop_mean": 0.0561,
+      "top3_shap_drop_mean": 0.0498,
+      "random3_drop_mean": 0.0,
+      "mse_vs_random_ratio": 1240.01,
+      "shap_vs_random_ratio": 1101.27
+    },
+    "attribution_only_timing": {
+      "mse_attr_seconds": 0.0046,
+      "shap_attr_seconds": 0.2877,
+      "speedup_attribution_only": 62.3,
+      "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+    }
+  },
+  "per_dataset": {
+    "mqtt_ids2020_260k": {
+      "population": {
+        "total_rows": 260000,
+        "total_alerts_all": 128072,
+        "unknown_alerts_excluded": 4444,
+        "tp_alerts": 113274,
+        "fp_alerts": 10354,
+        "labeled_alerts": 123628
+      },
+      "sampling": {
+        "quota_requested": 250,
+        "n_tp_sampled": 225,
+        "n_fp_sampled": 25,
+        "weight_tp": 503.44,
+        "weight_fp": 414.16
+      },
+      "metrics": {
+        "samples_evaluated": 250,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.404,
+        "top5_feature_overlap_mean": 0.4792,
+        "spearman_rank_corr_mean": 0.491,
+        "mean_base_mse_score": 0.0285,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.0146,
+          "top3_shap_drop_mean": 0.0149,
+          "random3_drop_mean": -0.0015,
+          "mse_vs_random_ratio": -10.04,
+          "shap_vs_random_ratio": -10.21
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0195,
+          "top3_shap_drop_mean": 0.0186,
+          "random3_drop_mean": 0.0006,
+          "mse_vs_random_ratio": 30.78,
+          "shap_vs_random_ratio": 29.38
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0102,
+          "shap_attr_seconds": 0.6216,
+          "speedup_attribution_only": 60.8,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "tp_metrics": {
+        "samples_evaluated": 225,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.4148,
+        "top5_feature_overlap_mean": 0.4907,
+        "spearman_rank_corr_mean": 0.4961,
+        "mean_base_mse_score": 0.0292,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.0194,
+          "top3_shap_drop_mean": 0.0173,
+          "random3_drop_mean": -0.0009,
+          "mse_vs_random_ratio": -20.73,
+          "shap_vs_random_ratio": -18.53
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.02,
+          "top3_shap_drop_mean": 0.019,
+          "random3_drop_mean": 0.0007,
+          "mse_vs_random_ratio": 28.44,
+          "shap_vs_random_ratio": 27.08
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0093,
+          "shap_attr_seconds": 0.564,
+          "speedup_attribution_only": 60.9,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "fp_metrics": {
+        "samples_evaluated": 25,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.3067,
+        "top5_feature_overlap_mean": 0.376,
+        "spearman_rank_corr_mean": 0.4449,
+        "mean_base_mse_score": 0.0225,
+        "signed_drop": {
+          "top3_mse_drop_mean": -0.028,
+          "top3_shap_drop_mean": -0.0071,
+          "random3_drop_mean": -0.0062,
+          "mse_vs_random_ratio": 4.54,
+          "shap_vs_random_ratio": 1.15
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0152,
+          "top3_shap_drop_mean": 0.015,
+          "random3_drop_mean": 0.0,
+          "mse_vs_random_ratio": 939.52,
+          "shap_vs_random_ratio": 924.81
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.001,
+          "shap_attr_seconds": 0.0576,
+          "speedup_attribution_only": 60.2,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "feature_extract_seconds": 5.6
+    },
+    "gothx_v1": {
+      "population": {
+        "total_rows": 298561,
+        "total_alerts_all": 102402,
+        "unknown_alerts_excluded": 0,
+        "tp_alerts": 98464,
+        "fp_alerts": 3938,
+        "labeled_alerts": 102402
+      },
+      "sampling": {
+        "quota_requested": 250,
+        "n_tp_sampled": 225,
+        "n_fp_sampled": 25,
+        "weight_tp": 437.6178,
+        "weight_fp": 157.52
+      },
+      "metrics": {
+        "samples_evaluated": 250,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.576,
+        "top5_feature_overlap_mean": 0.576,
+        "spearman_rank_corr_mean": 0.5052,
+        "mean_base_mse_score": 1.5671,
+        "signed_drop": {
+          "top3_mse_drop_mean": 1.2115,
+          "top3_shap_drop_mean": 1.1772,
+          "random3_drop_mean": 0.0521,
+          "mse_vs_random_ratio": 23.25,
+          "shap_vs_random_ratio": 22.59
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 1.2127,
+          "top3_shap_drop_mean": 1.1798,
+          "random3_drop_mean": 0.0726,
+          "mse_vs_random_ratio": 16.71,
+          "shap_vs_random_ratio": 16.25
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0101,
+          "shap_attr_seconds": 0.6168,
+          "speedup_attribution_only": 61.4,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "tp_metrics": {
+        "samples_evaluated": 225,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.6193,
+        "top5_feature_overlap_mean": 0.6107,
+        "spearman_rank_corr_mean": 0.52,
+        "mean_base_mse_score": 1.7405,
+        "signed_drop": {
+          "top3_mse_drop_mean": 1.3472,
+          "top3_shap_drop_mean": 1.3107,
+          "random3_drop_mean": 0.0586,
+          "mse_vs_random_ratio": 23.0,
+          "shap_vs_random_ratio": 22.38
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 1.3472,
+          "top3_shap_drop_mean": 1.3107,
+          "random3_drop_mean": 0.0807,
+          "mse_vs_random_ratio": 16.7,
+          "shap_vs_random_ratio": 16.25
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0085,
+          "shap_attr_seconds": 0.521,
+          "speedup_attribution_only": 61.6,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "fp_metrics": {
+        "samples_evaluated": 25,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.1867,
+        "top5_feature_overlap_mean": 0.264,
+        "spearman_rank_corr_mean": 0.3719,
+        "mean_base_mse_score": 0.0071,
+        "signed_drop": {
+          "top3_mse_drop_mean": -0.0094,
+          "top3_shap_drop_mean": -0.0244,
+          "random3_drop_mean": -0.006,
+          "mse_vs_random_ratio": 1.58,
+          "shap_vs_random_ratio": 4.07
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0019,
+          "top3_shap_drop_mean": 0.0016,
+          "random3_drop_mean": 0.0,
+          "mse_vs_random_ratio": null,
+          "shap_vs_random_ratio": null
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0016,
+          "shap_attr_seconds": 0.0958,
+          "speedup_attribution_only": 59.9,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "feature_extract_seconds": 7.69
+    },
+    "mqttset": {
+      "population": {
+        "total_rows": 285240,
+        "total_alerts_all": 85289,
+        "unknown_alerts_excluded": 0,
+        "tp_alerts": 85234,
+        "fp_alerts": 55,
+        "labeled_alerts": 85289
+      },
+      "sampling": {
+        "quota_requested": 250,
+        "n_tp_sampled": 225,
+        "n_fp_sampled": 25,
+        "weight_tp": 378.8178,
+        "weight_fp": 2.2
+      },
+      "metrics": {
+        "samples_evaluated": 250,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.62,
+        "top5_feature_overlap_mean": 0.6216,
+        "spearman_rank_corr_mean": 0.4904,
+        "mean_base_mse_score": 0.649,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.5645,
+          "top3_shap_drop_mean": 0.5196,
+          "random3_drop_mean": 0.0464,
+          "mse_vs_random_ratio": 12.16,
+          "shap_vs_random_ratio": 11.19
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.5648,
+          "top3_shap_drop_mean": 0.5204,
+          "random3_drop_mean": 0.0483,
+          "mse_vs_random_ratio": 11.7,
+          "shap_vs_random_ratio": 10.78
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0097,
+          "shap_attr_seconds": 0.5971,
+          "speedup_attribution_only": 61.8,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "tp_metrics": {
+        "samples_evaluated": 225,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.6281,
+        "top5_feature_overlap_mean": 0.6284,
+        "spearman_rank_corr_mean": 0.4883,
+        "mean_base_mse_score": 0.6972,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.6044,
+          "top3_shap_drop_mean": 0.5573,
+          "random3_drop_mean": 0.0517,
+          "mse_vs_random_ratio": 11.7,
+          "shap_vs_random_ratio": 10.79
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.6046,
+          "top3_shap_drop_mean": 0.558,
+          "random3_drop_mean": 0.0536,
+          "mse_vs_random_ratio": 11.27,
+          "shap_vs_random_ratio": 10.41
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0086,
+          "shap_attr_seconds": 0.5235,
+          "speedup_attribution_only": 61.2,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "fp_metrics": {
+        "samples_evaluated": 25,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.5467,
+        "top5_feature_overlap_mean": 0.56,
+        "spearman_rank_corr_mean": 0.5096,
+        "mean_base_mse_score": 0.2154,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.2063,
+          "top3_shap_drop_mean": 0.1804,
+          "random3_drop_mean": -0.0007,
+          "mse_vs_random_ratio": -301.54,
+          "shap_vs_random_ratio": -263.8
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.2063,
+          "top3_shap_drop_mean": 0.1821,
+          "random3_drop_mean": 0.0001,
+          "mse_vs_random_ratio": 3360.3,
+          "shap_vs_random_ratio": 2967.34
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0011,
+          "shap_attr_seconds": 0.0736,
+          "speedup_attribution_only": 67.2,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "feature_extract_seconds": 5.25
+    },
+    "edge": {
+      "population": {
+        "total_rows": 400000,
+        "total_alerts_all": 200857,
+        "unknown_alerts_excluded": 0,
+        "tp_alerts": 199984,
+        "fp_alerts": 873,
+        "labeled_alerts": 200857
+      },
+      "sampling": {
+        "quota_requested": 250,
+        "n_tp_sampled": 225,
+        "n_fp_sampled": 25,
+        "weight_tp": 888.8178,
+        "weight_fp": 34.92
+      },
+      "metrics": {
+        "samples_evaluated": 250,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.436,
+        "top5_feature_overlap_mean": 0.508,
+        "spearman_rank_corr_mean": 0.4862,
+        "mean_base_mse_score": 0.0282,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.0088,
+          "top3_shap_drop_mean": 0.0077,
+          "random3_drop_mean": -0.0023,
+          "mse_vs_random_ratio": -3.81,
+          "shap_vs_random_ratio": -3.33
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0112,
+          "top3_shap_drop_mean": 0.0125,
+          "random3_drop_mean": 0.0016,
+          "mse_vs_random_ratio": 7.07,
+          "shap_vs_random_ratio": 7.89
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0094,
+          "shap_attr_seconds": 0.5782,
+          "speedup_attribution_only": 61.2,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "tp_metrics": {
+        "samples_evaluated": 225,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.4578,
+        "top5_feature_overlap_mean": 0.5244,
+        "spearman_rank_corr_mean": 0.5046,
+        "mean_base_mse_score": 0.0311,
+        "signed_drop": {
+          "top3_mse_drop_mean": 0.0111,
+          "top3_shap_drop_mean": 0.0103,
+          "random3_drop_mean": -0.0019,
+          "mse_vs_random_ratio": -5.71,
+          "shap_vs_random_ratio": -5.34
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0123,
+          "top3_shap_drop_mean": 0.0138,
+          "random3_drop_mean": 0.0017,
+          "mse_vs_random_ratio": 7.05,
+          "shap_vs_random_ratio": 7.9
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.0085,
+          "shap_attr_seconds": 0.5176,
+          "speedup_attribution_only": 61.1,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "fp_metrics": {
+        "samples_evaluated": 25,
+        "mc_shapley_permutations_per_packet": 12,
+        "top3_feature_overlap_mean": 0.24,
+        "top5_feature_overlap_mean": 0.36,
+        "spearman_rank_corr_mean": 0.321,
+        "mean_base_mse_score": 0.0016,
+        "signed_drop": {
+          "top3_mse_drop_mean": -0.0112,
+          "top3_shap_drop_mean": -0.0158,
+          "random3_drop_mean": -0.0058,
+          "mse_vs_random_ratio": 1.95,
+          "shap_vs_random_ratio": 2.74
+        },
+        "clamped_drop": {
+          "top3_mse_drop_mean": 0.0011,
+          "top3_shap_drop_mean": 0.0006,
+          "random3_drop_mean": 0.0001,
+          "mse_vs_random_ratio": 10.21,
+          "shap_vs_random_ratio": 6.12
+        },
+        "attribution_only_timing": {
+          "mse_attr_seconds": 0.001,
+          "shap_attr_seconds": 0.0606,
+          "speedup_attribution_only": 62.6,
+          "scope": "Attribution step only (excludes PCAP parsing, feature extraction, session/AT guards, and full IDS pipeline)."
+        }
+      },
+      "feature_extract_seconds": 10.96
+    }
+  }
+}

@@ -546,6 +546,7 @@ def main():
                 f"{t6r['early_exit_rate']*100:.2f}",
                 f"{tp_s['median']:.1f} ± {tp_s['std']:.1f}",
                 f"{t6r['peak_rss_mb']['median']:.2f}",
+                'PC_T6_continuous_False',
             ])
         else:
             t2_rows.append([
@@ -553,6 +554,7 @@ def main():
                 f"{m['precision']*100:.3f}", f"{m['recall']*100:.3f}", f"{m['f1']*100:.3f}", f"{m['fpr']*100:.3f}",
                 'N/A', 'N/A', 'N/A', 'N/A', 'N/A', 'N/A',
                 f"{m['early_exit_rate']*100:.2f}", f"{t7m['throughput_pps']:.1f}", f"{t7m.get('peak_rss_mb', 0):.2f}",
+                'PC_T9_no_T6_AUC',
             ])
     for prec in ('int8_ptq_mixed', 'fp32'):
         r = _find_run(t4_blind, prec)
@@ -570,6 +572,7 @@ def main():
             f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['f1']*100:.3f}", f"{ov['fpr']*100:.3f}",
             pr_auc, roc_auc, ff1_m, ffpr_m, ff1_a, ffpr_a,
             f"{r['early_exit_rate']*100:.2f}", f"{r['throughput_pkt_s']:.1f}", f"{r['peak_rss_mb']:.2f}",
+            'PC_T6_30648_sessions_separate_run',
         ])
     _write_csv(
         tables_dir / 'Table2_main_results.csv',
@@ -578,6 +581,7 @@ def main():
             'Precision_pct', 'Recall_pct', 'F1_pct', 'FPR_pct',
             'PR_AUC', 'ROC_AUC', 'Flow_F1_maj_pct', 'Flow_FPR_maj_pct',
             'Flow_F1_any_pct', 'Flow_FPR_any_pct', 'EE_pct', 'Throughput_pps', 'Peak_RSS_MB',
+            'AUC_Flow_Source',
         ],
         t2_rows,
     )
@@ -849,7 +853,7 @@ def main():
             if src_f.is_file():
                 shutil.copy2(src_f, figs_dir / f'Figure8_t10_quant_sensitivity{ext}')
 
-    # ---- Table 10: T11 XAI 4DS Family Accuracy + SHAP 1,000-pkt Comparison ----
+    # ---- Table 10: T11 XAI 4DS Acceptable-Set Match + Separated SHAP Summary Rows ----
     if t11_doc is not None:
         t10x_rows = []
         sh = t11_doc['shap_comparison_1000']
@@ -859,18 +863,40 @@ def main():
                 ds_name, r['attack_packets_evaluated'], r['family_match_count'],
                 f"{r['family_accuracy_pct']:.2f}", 'YES' if r['meets_80pct_target'] else 'NO',
                 r['cluster_purity_ref'], r['cluster_ari_ref'], r['cluster_nmi_ref'],
-                sh['samples_evaluated'], f"{sh['top3_feature_overlap_mean']*100:.2f}",
-                f"{sh['spearman_rank_corr_mean']:.4f}",
-                f"{sh['mse_vs_random_fidelity_ratio']:.2f}x", f"{sh['shap_vs_random_fidelity_ratio']:.2f}x",
-                f"{sh['speedup_vs_shap']:.1f}x", f"+{tm['overhead_pct']:.2f}%",
+                '—', '—', '—', '—', '—', '—', f"+{tm['overhead_pct']:.2f}%",
+                'acceptable_set_match_only_not_single_class_family_acc',
+            ])
+        t10x_rows.append([
+            'POOLED_1000_HIGH_MSE_PREFIX_LEGACY', '—', '—', '—', '—', '—', '—', '—',
+            sh['samples_evaluated'], f"{sh['top3_feature_overlap_mean']*100:.2f}",
+            f"{sh['spearman_rank_corr_mean']:.4f}",
+            f"{sh['mse_vs_random_fidelity_ratio']:.2f}x", f"{sh['shap_vs_random_fidelity_ratio']:.2f}x",
+            f"{sh['speedup_vs_shap']:.1f}x", '—',
+            'high_mse_prefix_unfiltered_by_operational_attack_clamped_drop_attr_only',
+        ])
+        sh_conf_p = EDGE_ROOT.parent / 'V8_1Exp' / 'outputs' / 't11_shap_confirmed_alerts' / 'T11_SHAP_CONFIRMED_ALERTS.json'
+        if sh_conf_p.is_file():
+            sc = _jload(sh_conf_p)
+            sc_ov = sc['overall_1000']
+            sc_tp = sc['tp_only']['samples_evaluated']
+            sc_fp = sc['fp_only']['samples_evaluated']
+            t10x_rows.append([
+                f'CONFIRMED_ALERTS_1000 (TP={sc_tp},FP={sc_fp})', '—', '—', '—', '—', '—', '—', '—',
+                sc_ov['samples_evaluated'], f"{sc_ov['top3_feature_overlap_mean']*100:.2f}",
+                f"{sc_ov['spearman_rank_corr_mean']:.4f}",
+                f"{sc_ov['signed_drop']['mse_vs_random_ratio']}x (clamped {sc_ov['clamped_drop']['mse_vs_random_ratio']}x)",
+                f"{sc_ov['signed_drop']['shap_vs_random_ratio']}x (clamped {sc_ov['clamped_drop']['shap_vs_random_ratio']}x)",
+                f"{sc_ov['attribution_only_timing']['speedup_attribution_only']:.1f}x", '—',
+                'operational_attack==1_stratified_TP_FP_signed_and_clamped_attr_only',
             ])
         _write_csv(
             tables_dir / 'Table10_t11_xai_4ds_shap.csv',
             [
-                'Dataset', 'Attack_Packets', 'Family_Match_Count', 'Family_Acc_pct', 'Meets_80pct',
+                'Dataset_or_Summary', 'Attack_Packets', 'Acceptable_Set_Match_Count', 'Acceptable_Set_Match_pct', 'Ref_80pct_Threshold',
                 'Purity_ref', 'ARI_ref', 'NMI_ref',
                 'SHAP_Samples', 'Top3_Overlap_pct', 'Spearman_r',
-                'MSE_Fidelity_Ratio', 'SHAP_Fidelity_Ratio', 'Speedup_vs_SHAP', 'XAI_Overhead_5x',
+                'MSE_Fidelity_Ratio', 'SHAP_Fidelity_Ratio', 'Attr_Speedup_vs_SHAP', 'XAI_Overhead_5x',
+                'Scope_Note',
             ],
             t10x_rows,
         )

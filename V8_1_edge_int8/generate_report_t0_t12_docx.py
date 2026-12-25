@@ -441,14 +441,16 @@ def build_t0_t12_report(out_path: Path) -> Path:
 
     if t11_doc is not None:
         doc.add_page_break()
-        base.add_h1(doc, 'T11. ĐÁNH GIÁ ĐỊNH LƯỢNG XAI TRÊN 4 DATASET & ĐỐI CHIẾU SHAP (1,000 GÓI)')
+        base.add_h1(doc, 'T11. ĐÁNH GIÁ ĐỊNH LƯỢNG XAI TRÊN 4 DATASET & ĐỐI CHIẾU SHAP (1,000 CẢNH BÁO THẬT)')
         sh = t11_doc['shap_comparison_1000']
         tm = t11_doc['interleaved_timing_5x']
+        sh_conf_p = EDGE_ROOT.parent / 'V8_1Exp' / 'outputs' / 't11_shap_confirmed_alerts' / 'T11_SHAP_CONFIRMED_ALERTS.json'
+        sh_conf = base._jload(sh_conf_p) if sh_conf_p.is_file() else None
         base.add_advisor_qa_table(doc, 'Bảng đối chiếu hoàn thành Mục T11 (Không tuyên bố Zero-Day)', [
             ('Sửa luật & Bỏ Zero-Day', 'Sửa luật header TCP/ICMP/UDP/MQTT, bỏ ép cụm, bỏ chữ Zero-Day khi chưa có leave-one-attack-out.',
              'Đã nâng cấp infer_attack_family() bằng đặc trưng header phi giám sát từng gói (0 nhãn tấn công, giữ nguyên dự đoán nhị phân 100%) và loại bỏ hoàn toàn tuyên bố Zero-Day.'),
-            ('Nghiệm thu ≥ 80% trên 4DS & SHAP', 'Đạt ≥ 80% nhãn gợi ý đúng trên mọi dataset và đối chiếu SHAP trên 1,000 gói.',
-             f"Đạt ≥ 80% trên cả 4/4 dataset; đối chiếu Monte-Carlo Shapley trên {sh['samples_evaluated']:,} gói (FeatureExplainer fidelity {sh['mse_vs_random_fidelity_ratio']:.2f}× vs SHAP {sh['shap_vs_random_fidelity_ratio']:.2f}×, nhanh hơn {sh['speedup_vs_shap']:.1f}×)."),
+            ('Tỷ lệ thuộc tập gợi ý chấp nhận & SHAP', 'Đo tỷ lệ khớp tập gợi ý chấp nhận theo kịch bản (không phải độ chính xác phân loại họ đơn lớp) và đối chiếu SHAP.',
+             f"Lưu ý đính chính: cột % trên 4DS đo tỷ lệ gợi ý thuộc tập chấp nhận (IDS2020 kiểm tra thuộc tập 4 họ chung không đối chiếu pha — không gọi là độ chính xác phân loại họ ≥80%). Đối chiếu SHAP cũ (1,000 mẫu MSE cao tiền tố, không lọc operational_attack=1, clamped drop) đạt Top-3={sh['top3_feature_overlap_mean']*100:.2f}%, Spearman={sh['spearman_rank_corr_mean']:.4f}. Bản đối chứng mới trên 1,000 cảnh báo thật (operational_attack=1, TP=900/FP=100) xem Bảng 11.2."),
             ('Đo overhead 5× xen kẽ', 'Chạy lặp ≥ 5 lần, xen kẽ, bỏ warm-up.',
              f"5× interleaved: default {tm['default_median_s']:.3f}±{tm['default_std_s']:.3f}s vs V8_1Exp {tm['exp_median_s']:.3f}±{tm['exp_std_s']:.3f}s (+{tm['overhead_pct']:.2f}% overhead)."),
         ])
@@ -456,29 +458,62 @@ def build_t0_t12_report(out_path: Path) -> Path:
         for ds_k, r in t11_doc['per_dataset'].items():
             t11_rows.append([
                 ds_k, f"{r['attack_packets_evaluated']:,}", f"{r['family_match_count']:,}",
-                f"{r['family_accuracy_pct']:.2f}%", 'ĐẠT' if r['meets_80pct_target'] else 'CHƯA ĐẠT',
+                f"{r['family_accuracy_pct']:.2f}%", 'Tập cho phép' if ds_k == 'mqtt_ids2020_260k' else 'Theo kịch bản',
                 f"{r['cluster_purity_ref']:.3f}", f"{r['cluster_ari_ref']:.3f}", f"{r['cluster_nmi_ref']:.3f}",
             ])
         base.add_styled_table(
             doc,
-            ['Dataset', 'Attack Pkts', 'Khớp nhãn', 'Tỷ lệ (%)', '≥ 80%', 'Purity', 'ARI', 'NMI'],
+            ['Dataset', 'Attack Pkts', 'Thuộc tập\nchấp nhận', 'Tỷ lệ\nkhớp tập', 'Phạm vi\nchấm điểm', 'Purity', 'ARI', 'NMI'],
             t11_rows,
-            [3.3, 2.2, 2.2, 2.0, 1.8, 1.8, 1.8, 1.8],
-            font_size=8.1,
+            [3.2, 2.0, 2.0, 1.8, 2.6, 1.7, 1.7, 1.7],
+            font_size=7.9,
             right_cols={1, 2, 3, 5, 6, 7},
             center_cols={4},
             bold_col0=True,
         )
         base.add_table_comment(
             doc,
-            f'Sau khi sửa luật header phi giám sát từng gói (khử loang cờ cấp flow và phân mảnh TCP), cả 4/4 dataset đều vượt ngưỡng ≥ 80%. '
-            f'Trên {sh["samples_evaluated"]:,} gói đối chiếu Monte-Carlo Shapley (SHAP), Top-3 overlap đạt {sh["top3_feature_overlap_mean"]*100:.2f}%, Spearman r = {sh["spearman_rank_corr_mean"]:.4f}, '
-            f'fidelity của FeatureExplainer ({sh["mse_vs_random_fidelity_ratio"]:.2f}×) thậm chí nhỉnh hơn SHAP ({sh["shap_vs_random_fidelity_ratio"]:.2f}×) trong khi nhanh hơn {sh["speedup_vs_shap"]:.1f}×. '
-            'Công thức fidelity_ratio = mean(base_mse − masked_top3_mse) / mean(base_mse − masked_random3_mse) = 1.5792 / 0.0979 = 16.13× (SHAP: 1.5256 / 0.0979 = 15.58×). '
-            'Giải trình gothx_v1 ARI = 0.0028 (dù Purity = 0.9416): OnlineLatentClusterer sinh 22 cụm (28 lần gộp) trong đó 2 cụm khổng lồ chiếm 95.77% (72,651 + 25,434 / 102,413 gói) và 13 cụm đuôi ≤ 100 gói; Purity cao do vote đa số trên pha malaria áp đảo (90,181 gói), còn ARI sụt mạnh do lệch kích thước lớp cực đoan (malformed1 chỉ 1,093 gói). Luật gán nhãn header (83.93%) độc lập với gom cụm. '
-            'Bổ sung minh bạch (Mục 6.4): bài test đơn vị 5,593 gói (V8_1Exp/TEST_REPORT.json) đạt TP=3,912, FP=283, TN=1,217, FN=181 (F1=94.40%, Recall=95.58%, FPR=18.87%, parity=True); '
-            'lưu ý riêng pha slowite.pcap chấp nhận 5 họ chồng lấp giao thức trong EXPECTED_FAMILIES.'
+            f'Đính chính quan trọng (Mục 1.1 & 1.2): (1) Cột Tỷ lệ khớp tập đo phần trăm gợi ý nằm trong tập chấp nhận theo kịch bản — KHÔNG phải độ chính xác phân loại họ đơn lớp (riêng mqtt_ids2020_260k kiểm tra thuộc tập 4 họ chung, không đối chiếu nhãn pha từng gói; vì vậy rút kết luận "phân loại họ ≥80% trên cả 4/4 dataset"). '
+            f'(2) Thống kê SHAP cũ (Top-3={sh["top3_feature_overlap_mean"]*100:.2f}%, Spearman={sh["spearman_rank_corr_mean"]:.4f}, clamped fidelity={sh["mse_vs_random_fidelity_ratio"]:.2f}× vs SHAP {sh["shap_vs_random_fidelity_ratio"]:.2f}×, speedup bước attribution={sh["speedup_vs_shap"]:.1f}×) lấy trên tiền tố MSE cao (4 tệp đầu Edge là benign, 2,000 gói đầu IDS2020 có 0 nhãn 1, KHÔNG lọc operational_attack=1) và dùng công thức chặn âm mean(max(0, MSE_orig − MSE_masked)). '
+            'Giải trình gothx_v1 ARI = 0.0028 (dù Purity = 0.9416): luôn báo cáo song song cả hai; 2 cụm lớn chiếm 95.77% do lệch kích thước lớp cực đoan (malaria 90,181 vs malformed1 1,093). '
+            'Bài test đơn vị 5,593 gói (V8_1Exp/TEST_REPORT.json) xác nhận nhất quán dự đoán với Edge (TP=3,912, FP=283, TN=1,217, FN=181, parity=True).'
         )
+        if sh_conf is not None:
+            base.add_h2(doc, 'Bảng 11.2: Đối chứng SHAP thực trên 1,000 cảnh báo xác nhận (`operational_attack == 1`, tách rõ `TP` / `FP`)')
+            sc_rows = []
+            for lbl, d in (
+                ('Overall (1,000)', sh_conf['overall_1000']),
+                ('TP only (900)', sh_conf['tp_only']),
+                ('FP only (100)', sh_conf['fp_only']),
+                ('DS: mqtt_ids2020_260k (250)', sh_conf['per_dataset']['mqtt_ids2020_260k']['metrics']),
+                ('DS: gothx_v1 (250)', sh_conf['per_dataset']['gothx_v1']['metrics']),
+                ('DS: mqttset (250)', sh_conf['per_dataset']['mqttset']['metrics']),
+                ('DS: edge (250)', sh_conf['per_dataset']['edge']['metrics']),
+            ):
+                sc_rows.append([
+                    lbl,
+                    f"{d['top3_feature_overlap_mean']*100:.2f}% / {d['top5_feature_overlap_mean']*100:.2f}%",
+                    f"{d['spearman_rank_corr_mean']:.4f}",
+                    f"{d['signed_drop']['mse_vs_random_ratio']}× / {d['signed_drop']['shap_vs_random_ratio']}×",
+                    f"{d['clamped_drop']['mse_vs_random_ratio']}× / {d['clamped_drop']['shap_vs_random_ratio']}×",
+                    f"{d['attribution_only_timing']['speedup_attribution_only']:.1f}×",
+                ])
+            base.add_styled_table(
+                doc,
+                ['Nhóm (operational_attack=1)', 'Top-3 / Top-5', 'Spearman r', 'Signed Ratio\n(MSE / SHAP)', 'Clamped Ratio\n(MSE / SHAP)', 'Speedup\n(attr only)'],
+                sc_rows,
+                [4.4, 2.7, 2.0, 2.9, 2.9, 1.9],
+                font_size=7.6,
+                right_cols={1, 2, 3, 4, 5},
+                bold_col0=True,
+            )
+            base.add_table_comment(
+                doc,
+                'Nguồn: V8_1Exp/outputs/t11_shap_confirmed_alerts/T11_SHAP_CONFIRMED_ALERTS.json (seed=20261225, int8_ptq_mixed, ort_threads=1, n_perms=12, loại nhãn 255). '
+                'Mẫu lấy phân tầng trực tiếp từ đầu ra IDS thật (TP=900, FP=100; kèm trọng số nghịch đảo xác suất w_tp/w_fp trong JSON). '
+                'Lưu ý: nhóm FP (100 mẫu biên lỗi nhỏ) có Signed Ratio âm (-8.47×/-7.16×) vì che 3 đặc trưng ngẫu nhiên đôi khi làm MSE tăng nhẹ; công thức chặn âm (clamped) làm phồng tỷ số lên >1,100×. '
+                'Tỷ lệ tăng tốc 61.3× CHỈ đo riêng bước tính đóng góp (attribution-only), không suy rộng sang toàn bộ hệ thống IDS.'
+            )
 
     # ===== PHỤ LỤC KIỂM ĐỊNH BỔ SUNG (MỤC 2.6, 3.1, 3.3, 6 REVIEW FIXES) =====
     rf_path = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
@@ -864,7 +899,7 @@ def build_t0_t12_report(out_path: Path) -> Path:
     base.add_table_comment(
         doc,
         'Toàn bộ bảng số liệu, hình vẽ PDF/PNG 300 DPI và mã giả đều được sinh tự động từ một script tái lập duy nhất (build_t12_results_bundle.py), khóa SHA-256 trong RESULTS_MANIFEST.json '
-        'và đã tích hợp đầy đủ kết quả thực đo trên PC (4DS = 1,243,801 gói xử lý / 1,239,325 gói có nhãn hợp lệ; 4,476 gói nhãn không xác định thuộc MQTT IDS2020) lẫn Raspberry Pi 4 (t4_blind_8h 7.67h nền, t3_blind sau T7 & T9 512/10s).'
+        'và đã tích hợp đầy đủ kết quả thực đo trên PC (4DS = 943,801 bản ghi đọc một lần + 300,000 lượt phát lại nền = 1,243,801 lượt xử lý / 1,239,325 lượt có nhãn hợp lệ; 4,476 nhãn 255 bị loại; T6 PC chạy continuous_stream=False & 30,648 session, tách biệt với Clean-6Split continuous_stream=True và LOCK Pi 4 15,571 flow) lẫn Raspberry Pi 4 (t4_blind_8h 7.67h nền, t3_blind sau T7 & T9 512/10s; lưu ý quy trình GitHub có 2 luồng độc lập: export-q8 từ checkpoint đóng băng runtime_bundle.joblib vs train-base thực hành độc lập).'
     )
 
     saved = _safe_save(doc, out_path)

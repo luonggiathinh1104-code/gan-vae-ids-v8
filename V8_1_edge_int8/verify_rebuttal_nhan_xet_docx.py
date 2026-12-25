@@ -163,6 +163,9 @@ def main():
         'R_conditional=N/A',
         '2.266%',
         '≥2 cảnh báo',
+        '943,801',
+        '300,000',
+        '621 operational_alerts',
     ]
     for tok in required_tokens:
         if tok not in full_text:

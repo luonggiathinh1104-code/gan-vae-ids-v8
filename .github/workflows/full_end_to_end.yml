@@ -28,10 +28,10 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
-      - name: Train base GAN-VAE (benign-only)
+      - name: Train base GAN-VAE (standalone Stage-1 practice -> outputs/base_ganvae_trained)
         run: python run_pipeline.py --stage train-base
 
-      - name: Export ONNX FP32 & Q8_0 (W8A32)
+      - name: Export ONNX FP32 & Q8_0 (from frozen checkpoint runtime_bundle.joblib)
         run: python run_pipeline.py --stage export-q8
 
       - name: Train & verify T3 Conformal+LTT EEFP
@@ -40,7 +40,7 @@ jobs:
       - name: Train 11 T4 baseline models
         run: python run_pipeline.py --stage train-t4
 
-      - name: Upload freshly trained models and reports
+      - name: Upload exported/trained models and reports
         uses: actions/upload-artifact@v4
         with:
           name: trained-models-${{ github.run_number }}

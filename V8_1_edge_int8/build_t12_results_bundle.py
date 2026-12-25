@@ -878,17 +878,28 @@ def main():
         if sh_conf_p.is_file():
             sc = _jload(sh_conf_p)
             sc_ov = sc['overall_1000']
+            sc_ow = sc.get('overall_weighted_population')
             sc_tp = sc['tp_only']['samples_evaluated']
             sc_fp = sc['fp_only']['samples_evaluated']
             t10x_rows.append([
-                f'CONFIRMED_ALERTS_1000 (TP={sc_tp},FP={sc_fp})', '—', '—', '—', '—', '—', '—', '—',
+                f'CONFIRMED_ALERTS_1000_RUNTIME_X (TP={sc_tp},FP={sc_fp})', '—', '—', '—', '—', '—', '—', '—',
                 sc_ov['samples_evaluated'], f"{sc_ov['top3_feature_overlap_mean']*100:.2f}",
                 f"{sc_ov['spearman_rank_corr_mean']:.4f}",
                 f"{sc_ov['signed_drop']['mse_vs_random_ratio']}x (clamped {sc_ov['clamped_drop']['mse_vs_random_ratio']}x)",
                 f"{sc_ov['signed_drop']['shap_vs_random_ratio']}x (clamped {sc_ov['clamped_drop']['shap_vs_random_ratio']}x)",
                 f"{sc_ov['attribution_only_timing']['speedup_attribution_only']:.1f}x", '—',
-                'operational_attack==1_stratified_TP_FP_signed_and_clamped_attr_only',
+                'exact_runtime_x_1000_of_1000_T6_parity_VAE_recon_MSE_only_unweighted',
             ])
+            if sc_ow:
+                t10x_rows.append([
+                    'CONFIRMED_ALERTS_WEIGHTED_8STRATA', '—', '—', '—', '—', '—', '—', '—',
+                    sc_ow['samples_evaluated'], f"{sc_ow['top3_feature_overlap_mean']*100:.2f}",
+                    f"{sc_ow['spearman_rank_corr_mean']:.4f}",
+                    f"{sc_ow['signed_drop']['mse_vs_random_ratio']}x (clamped {sc_ow['clamped_drop']['mse_vs_random_ratio']}x)",
+                    f"{sc_ow['signed_drop']['shap_vs_random_ratio']}x (clamped {sc_ow['clamped_drop']['shap_vs_random_ratio']}x)",
+                    f"{sc_ow['attribution_only_timing']['speedup_attribution_only']:.1f}x", '—',
+                    'inverse_prob_weighted_w_h=N_h/n_h_VAE_recon_MSE_only',
+                ])
         _write_csv(
             tables_dir / 'Table10_t11_xai_4ds_shap.csv',
             [

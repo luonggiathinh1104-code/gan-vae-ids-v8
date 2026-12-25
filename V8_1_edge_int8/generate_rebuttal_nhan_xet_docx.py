@@ -1568,7 +1568,7 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     add_figure(
         doc, img_t8_cs, 15.6,
-        'Hình 4. Phân tích khởi động lạnh và chống đầu độc tham chiếu AT (T8): giữ chặt anchor_state và min_contraction ngăn tham chiếu bị co rút/đầu độc sau đợt tấn công.',
+        'Hình 4. Phân tích khởi động lạnh và cơ chế kẹp neo tham chiếu AT (T8): cơ chế kẹp neo anchor_state và min_contraction được thiết kế nhằm hạn chế sự co rút tham chiếu và giảm nguy cơ đầu độc trong quá trình thích nghi trực tuyến.',
     )
 
     # =========================================================================

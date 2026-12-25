@@ -4,4 +4,5 @@ gothx_v1,98561,82727,83.93,YES,0.9416,0.0028,0.112,—,—,—,—,—,—,+13.3
 mqttset,85240,76863,90.17,YES,0.8926,0.7586,0.6046,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
 edge,200000,184266,92.13,YES,0.8627,0.6162,0.7054,—,—,—,—,—,—,+13.31%,acceptable_set_match_only_not_single_class_family_acc
 POOLED_1000_HIGH_MSE_PREFIX_LEGACY,—,—,—,—,—,—,—,1000,49.10,0.4399,16.13x,15.58x,62.5x,—,high_mse_prefix_unfiltered_by_operational_attack_clamped_drop_attr_only
-"CONFIRMED_ALERTS_1000 (TP=900,FP=100)",—,—,—,—,—,—,—,1000,50.90,0.4932,18.99x (clamped 14.69x),18.15x (clamped 14.07x),61.3x,—,operational_attack==1_stratified_TP_FP_signed_and_clamped_attr_only
+"CONFIRMED_ALERTS_1000_RUNTIME_X (TP=900,FP=100)",—,—,—,—,—,—,—,1000,47.90,0.4754,27.02x (clamped 16.88x),24.92x (clamped 15.61x),58.4x,—,exact_runtime_x_1000_of_1000_T6_parity_VAE_recon_MSE_only_unweighted
+CONFIRMED_ALERTS_WEIGHTED_8STRATA,—,—,—,—,—,—,—,1000,47.67,0.4817,26.97x (clamped 16.33x),24.96x (clamped 15.17x),58.4x,—,inverse_prob_weighted_w_h=N_h/n_h_VAE_recon_MSE_only

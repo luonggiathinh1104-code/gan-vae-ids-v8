@@ -453,7 +453,7 @@ def build_docx(out_path: Path, root_copy: Path = None):
             '(1) Q8_0 là nén trọng số khối 8-bit W8A32 (182.33 KiB → 64.59 KiB, 186,709 B → 66,143 B), giải lượng tử hóa về FP32 khi tính toán — không phải thực thi số nguyên W8A8. '
             '(2) Đối chứng độ bền hậu nghiệm T3-Clean-6Split (15/15 cặp overlap=0 cấp gói; còn chia sẻ cửa sổ biên 3,932/11,200 = 35.11% gói Audit Holdout) giữ nguyên F1/FPR trên các tập mù và duy trì hiệu năng 4DS gộp (F1 98.475%→98.511%, FPR 2.057%→2.003%, FN 121→149; EE_engine 66.48%→74.74% vs EE_scorer sau ghi đè 51.92%→57.55%; t4_blind_8h EE_engine=73.91% vs EE_scorer=45.40%). Trên dev_audit_holdout (MLP PyTorch trước export), ε=0.002 (chỉ Exit 1, Exit 2 valid=False, R_conditional=N/A) đạt R_joint=0.000%; ε=0.01 (τ_low=0.01) có Exit 1 R_joint=2.446%, phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên mẫu. '
             '(3) Đính chính SOC Flow v2: trên 4DS, suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%, IDS2020 100.00%); Recall thấp của SOC v2 (Edge 2.28%, IDS2020 41.12%) do 3 nhánh ngưỡng cảnh báo (TCP hard ≥2 cảnh báo; TCP neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo + burst) lọc bỏ các flow tấn công <5 gói (Edge 97.72%, IDS2020 58.88%). SOC v2 chỉ định vị là tầng mở rộng vận hành cho giám sát MQTT LAN dài hạn (Exp 1.3: 0/92 hoàn tất, 2/92 online; trễ 25.3 ms là độ trễ timestamp trong flow, chưa gồm buffer/hàng đợi đầu cuối; biên nhận SOC 09:51Z trước Exp 1.3 LOCK 13:36Z, commit đầu b72ddf9). '
-            '(4) Cơ cấu 4DS & nguồn dữ liệu: 943,801 bản ghi đọc một lần + 300,000 lượt phát lại nền (100k×3) = 1,243,801 lượt xử lý / 1,239,325 có nhãn hợp lệ (bỏ 4,476 nhãn 255). XAI T11 trên 1,000 cảnh báo thật (TP=900, FP=100): Top-3=50.90%, Spearman=0.4932, Signed=18.99×/18.15× (attr-only 61.3×). Quy trình GitHub tách 2 luồng độc lập: export-q8 từ checkpoint đóng băng vs train-base thực hành độc lập. Nguồn: BAO_CAO_DOI_CHUNG_T0_T12, BAO_CAO_TRA_LOI_NHAN_XET_T0_T6 & repo GitHub main.'
+            '(4) Cơ cấu 4DS & nguồn dữ liệu: 943,801 bản ghi đọc một lần + 300,000 lượt phát lại nền (100k×3) = 1,243,801 lượt xử lý / 1,239,325 có nhãn hợp lệ (bỏ 4,476 nhãn 255). XAI T11 trên 1,000 cảnh báo xác nhận (vector runtime 1,000/1,000, parity T6 4/4, chỉ giải thích reconstruction MSE của VAE nguồn): không trọng số Top-3=47.90% / Spearman=0.4754 / Signed=27.02×/24.92×; có trọng số 8 tầng Top-3=47.67% / Spearman=0.4817 (attr-only 58.4×). Quy trình GitHub tách 2 luồng độc lập: export-q8 từ checkpoint đóng băng vs train-base thực hành độc lập. Nguồn: BAO_CAO_DOI_CHUNG_T0_T12, BAO_CAO_TRA_LOI_NHAN_XET_T0_T6 & repo GitHub main.'
         ),
         size_pt=7.5, color=DARK_TEXT,
     )
@@ -485,7 +485,7 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '97.93%', '97.89%', '22.55%', '99.77%',
         '1,239,325', '97.72%', '58.88%', '2.446%', 'T3-Clean-6Split',
         'EE_engine', 'EE_scorer', '73.91%', '74.74%', '35.11%', 'valid=False', 'R_conditional=N/A', 'TCP hard ≥2',
-        '943,801', '300,000', '50.90%', '18.99×', '61.3×', '621 cảnh báo không nhãn',
+        '943,801', '300,000', '47.90%', '47.67%', '27.02×', '58.4×', '1,000/1,000', '621 cảnh báo không nhãn',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'

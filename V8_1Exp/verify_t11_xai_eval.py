@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Deterministic verification contract for T11 XAI evaluation & SHAP comparison."""
+"""Legacy verification contract for T11 acceptable-set match & high-MSE prefix SHAP receipt.
+
+NOTE: Kept strictly to verify the untouched historical `T11_XAI_EVAL_4DS_SHAP.json` artifact.
+`family_accuracy_pct` in that legacy JSON actually measures `acceptable_set_match` (not
+single-class attack-family accuracy). For runtime-vector SHAP on 1,000 confirmed IDS alerts
+with exact `T6` parity, run `verify_t11_shap_confirmed_alerts.py`.
+"""
 import json
 from pathlib import Path
 
@@ -18,7 +24,7 @@ def main() -> int:
     assert doc['interleaved_timing_5x']['repeats'] >= 5
     for ds_name, r in doc['per_dataset'].items():
         assert r['family_accuracy_pct'] >= 80.0, f'{ds_name} accuracy {r["family_accuracy_pct"]}% < 80%!'
-    print('[VERIFY T11 ALL PASS] All 4 datasets >= 80% family accuracy & SHAP 1,000-pkt comparison verified!', flush=True)
+    print('[VERIFY T11 LEGACY ALL PASS] Legacy acceptable_set_match >= 80% & high-MSE prefix SHAP receipt intact (see verify_t11_shap_confirmed_alerts.py for runtime-vector confirmed-alert SHAP)', flush=True)
     return 0
 
 

@@ -479,12 +479,13 @@ def build_t0_t12_report(out_path: Path) -> Path:
             'Bài test đơn vị 5,593 gói (V8_1Exp/TEST_REPORT.json) xác nhận nhất quán dự đoán với Edge (TP=3,912, FP=283, TN=1,217, FN=181, parity=True).'
         )
         if sh_conf is not None:
-            base.add_h2(doc, 'Bảng 11.2: Đối chứng SHAP thực trên 1,000 cảnh báo xác nhận (`operational_attack == 1`, tách rõ `TP` / `FP`)')
+            base.add_h2(doc, 'Bảng 11.2: Đối chứng SHAP thực trên 1,000 cảnh báo xác nhận (`run_v8_edge.py` / Vector Runtime chính xác, `TP` / `FP` & có trọng số)')
             sc_rows = []
             for lbl, d in (
-                ('Overall (1,000)', sh_conf['overall_1000']),
-                ('TP only (900)', sh_conf['tp_only']),
-                ('FP only (100)', sh_conf['fp_only']),
+                ('Overall (1,000 unweighted)', sh_conf['overall_1000']),
+                ('Weighted Pop. (8 tầng, N=513,727)', sh_conf['overall_weighted_population']),
+                ('TP only (900 unweighted)', sh_conf['tp_only']),
+                ('FP only (100 unweighted)', sh_conf['fp_only']),
                 ('DS: mqtt_ids2020_260k (250)', sh_conf['per_dataset']['mqtt_ids2020_260k']['metrics']),
                 ('DS: gothx_v1 (250)', sh_conf['per_dataset']['gothx_v1']['metrics']),
                 ('DS: mqttset (250)', sh_conf['per_dataset']['mqttset']['metrics']),
@@ -502,17 +503,19 @@ def build_t0_t12_report(out_path: Path) -> Path:
                 doc,
                 ['Nhóm (operational_attack=1)', 'Top-3 / Top-5', 'Spearman r', 'Signed Ratio\n(MSE / SHAP)', 'Clamped Ratio\n(MSE / SHAP)', 'Speedup\n(attr only)'],
                 sc_rows,
-                [4.4, 2.7, 2.0, 2.9, 2.9, 1.9],
-                font_size=7.6,
+                [4.6, 2.6, 1.9, 2.9, 2.9, 1.9],
+                font_size=7.4,
                 right_cols={1, 2, 3, 4, 5},
                 bold_col0=True,
             )
+            _ov_sc = sh_conf['overall_1000']
+            _ow_sc = sh_conf['overall_weighted_population']
             base.add_table_comment(
                 doc,
-                'Nguồn: V8_1Exp/outputs/t11_shap_confirmed_alerts/T11_SHAP_CONFIRMED_ALERTS.json (seed=20261225, int8_ptq_mixed, ort_threads=1, n_perms=12, loại nhãn 255). '
-                'Mẫu lấy phân tầng trực tiếp từ đầu ra IDS thật (TP=900, FP=100; kèm trọng số nghịch đảo xác suất w_tp/w_fp trong JSON). '
-                'Lưu ý: nhóm FP (100 mẫu biên lỗi nhỏ) có Signed Ratio âm (-8.47×/-7.16×) vì che 3 đặc trưng ngẫu nhiên đôi khi làm MSE tăng nhẹ; công thức chặn âm (clamped) làm phồng tỷ số lên >1,100×. '
-                'Tỷ lệ tăng tốc 61.3× CHỈ đo riêng bước tính đóng góp (attribution-only), không suy rộng sang toàn bộ hệ thống IDS.'
+                f"Nguồn: V8_1Exp/outputs/t11_shap_confirmed_alerts/T11_SHAP_CONFIRMED_ALERTS.json (v2, seed=20261225, int8_ptq_mixed, ort_threads=1, n_perms=12, loại nhãn 255). "
+                f"Bắt trực tiếp vector x sau inspector.feature_view tại engine.predict(x, ids): runtime_x_parity=1,000/1,000 (max_abs_diff=0.0) và khớp 4/4 số lượng (TP, FP) với T6_STANDARDIZED_EVAL.json (run_v8_edge.py, continuous_stream=False). "
+                f"Báo cáo song song trung bình mẫu 1,000 (Top-3={_ov_sc['top3_feature_overlap_mean']*100:.2f}%, Spearman={_ov_sc['spearman_rank_corr_mean']:.4f}, Signed={_ov_sc['signed_drop']['mse_vs_random_ratio']}×/{_ov_sc['signed_drop']['shap_vs_random_ratio']}×) và ước lượng có trọng số nghịch đảo xác suất 8 tầng (Top-3={_ow_sc['top3_feature_overlap_mean']*100:.2f}%, Spearman={_ow_sc['spearman_rank_corr_mean']:.4f}, Signed={_ow_sc['signed_drop']['mse_vs_random_ratio']}×/{_ow_sc['signed_drop']['shap_vs_random_ratio']}×). "
+                f"Đối tượng giải thích: chỉ reconstruction MSE của VAE nguồn (chưa gồm Mahalanobis, 1-NN, Early-Exit, AT và luật giao thức/phiên); tỷ lệ tăng tốc {_ov_sc['attribution_only_timing']['speedup_attribution_only']:.1f}× CHỈ đo bước tính đóng góp (attribution-only). Nhóm FP (100 mẫu biên lỗi nhỏ) có Signed Ratio âm vì che 3 đặc trưng ngẫu nhiên đôi khi làm MSE tăng nhẹ."
             )
 
     # ===== PHỤ LỤC KIỂM ĐỊNH BỔ SUNG (MỤC 2.6, 3.1, 3.3, 6 REVIEW FIXES) =====

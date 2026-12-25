@@ -1073,7 +1073,7 @@ def build_report(out_path: Path, root_copy: Path = None):
             font_size=7.0,
             alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 6,
             highlight_rows={3, 4, 5, 6, 7},
-            meta_note='Bảng 2.6b | Nguồn: soc_flow_correlator_eval/SOC_FLOW_CORRELATOR_REPORT.json (zero IP/port hardcode, không sửa runtime/ & LOCK.json). Trên Exp 1.2b: Flow FPR=0.00% (0/73), Macro Flow Recall=100.00%, F1=100.00%. Trên t4_blind_8h LOCK gốc (tol=0.25s, kết quả chính): pha nền giảm 6–8→3/174 (0.39/h), Flow Recall=100.00%, tổng Flow FPR=35.10% (139/396). Phân tích độ nhạy hậu nghiệm (không sửa LOCK.json): 134 flow (1,206 gói) từ IP tấn công 192.168.1.233 đến sớm tới 1.291s trước subscribe_wildcard; ở tol=1.5s, v2 đạt FPR=1.91% (5/262), F1=99.98%, MCC=+0.990. Đính chính nguyên nhân 4DS: suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%/FN=4, IDS2020 100.00%/FN=0); Recall thấp của SOC v2 trên Edge (2.28%) và IDS2020 (41.12%) do ngưỡng tích lũy tối thiểu ≥5/≥10 gói lọc bỏ các flow tấn công 1–4 gói (xem Bảng 2.6c).',
+            meta_note='Bảng 2.6b | Nguồn: soc_flow_correlator_eval/SOC_FLOW_CORRELATOR_REPORT.json (zero IP/port hardcode, không sửa runtime/ & LOCK.json). Trên Exp 1.2b: Flow FPR=0.00% (0/73), Macro Flow Recall=100.00%, F1=100.00%. Trên t4_blind_8h LOCK gốc (tol=0.25s, kết quả chính): pha nền giảm 6–8→3/174 (0.39/h), Flow Recall=100.00%, tổng Flow FPR=35.10% (139/396). Phân tích độ nhạy hậu nghiệm (không sửa LOCK.json): 134 flow (1,206 gói) từ IP tấn công 192.168.1.233 đến sớm tới 1.291s trước subscribe_wildcard; ở tol=1.5s, v2 đạt FPR=1.91% (5/262), F1=99.98%, MCC=+0.990. Đính chính nguyên nhân 4DS: suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%/FN=4, IDS2020 100.00%/FN=0); Recall thấp của SOC v2 trên Edge (2.28%) và IDS2020 (41.12%) do 3 nhánh ngưỡng tích lũy cảnh báo (TCP vi phạm giao thức nghiêm trọng ≥2 cảnh báo; TCP bất thường neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo kèm burst; phân biệt số gói vs số cảnh báo) lọc bỏ các flow tấn công 1–4 gói (xem Bảng 2.6c).',
         )
         _sl_map = {rr['name']: rr for rr in soc_len_rep['runs']}
         _sl_rows = []
@@ -1361,7 +1361,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         font_size=7.9,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
         highlight_rows={0, 1},
-        meta_note='Bảng 4.1 | Nguồn: REVIEW_ROUND2_DIAGNOSTICS.json (b1_q8_fp32_exit_diagnosis) & REVIEW_FIXES_RESULTS.json. Kết luận chính thức: đạt bảo đảm α=1% trên dữ liệu khả hoán (Exit-1 ≤ 0.62%, t4_blind_8h=0.000%), chưa đạt ở Exit-2/3 khi có drift.',
+        meta_note='Bảng 4.1 | Nguồn: REVIEW_ROUND2_DIAGNOSTICS.json (b1_q8_fp32_exit_diagnosis) & REVIEW_FIXES_RESULTS.json. Trên các bộ dữ liệu đã khảo sát, FPR thực nghiệm tại Exit 1 không vượt mục tiêu 1% (0.000%–0.62%); trên tập con nominal benign của Clean-6Split ở α=0.01, p-value Exit 2 đạt 2.266% (>1%) và quy tắc thực thi còn chứa nhánh definite_attack. Do đó bảo đảm lý thuyết Split-Conformal phụ thuộc giả định khả hoán và phạm vi quy tắc kiểm định.',
     )
 
     add_callout(
@@ -1427,31 +1427,36 @@ def build_report(out_path: Path, root_copy: Path = None):
             f'{_mo["f1"]*100:.3f}% → {_mc["f1"]*100:.3f}%',
             f'{_mo["fpr"]*100:.3f}% → {_mc["fpr"]*100:.3f}%',
             f'{_comp["delta_fp"]:+d} / {_comp["delta_fn"]:+d}',
+            f'{_ro["engine_exits"]["ee_pct"]:.2f}% → {_rc["engine_exits"]["ee_pct"]:.2f}%',
             f'{_ro["scorer_exits"]["ee_pct"]:.2f}% → {_rc["scorer_exits"]["ee_pct"]:.2f}%',
         ])
     _po, _pc = t3_clean_rep['pooled_4ds']['orig_t3'], t3_clean_rep['pooled_4ds']['clean_6split']
+    _eo_e = sum(c['orig_t3']['engine_exits']['exit1'] + c['orig_t3']['engine_exits']['exit2'] for c in t3_clean_rep['comparisons'] if c['dataset'].startswith('4ds_')) / 1243801.0 * 100.0
+    _ec_e = sum(c['clean_6split']['engine_exits']['exit1'] + c['clean_6split']['engine_exits']['exit2'] for c in t3_clean_rep['comparisons'] if c['dataset'].startswith('4ds_')) / 1243801.0 * 100.0
     _t3c_rows.append([
         '4DS gộp (1,239,325 có nhãn)', 'V8.5.2+T3(1000/30s)',
         f'{_po["metrics"]["f1"]*100:.3f}% → {_pc["metrics"]["f1"]*100:.3f}%',
         f'{_po["metrics"]["fpr"]*100:.3f}% → {_pc["metrics"]["fpr"]*100:.3f}%',
         f'{_pc["metrics"]["fp"]-_po["metrics"]["fp"]:+d} / {_pc["metrics"]["fn"]-_po["metrics"]["fn"]:+d}',
+        f'{_eo_e:.2f}% → {_ec_e:.2f}%',
         f'{_po["ee_pct"]:.2f}% → {_pc["ee_pct"]:.2f}%',
     ])
     _hc = t3_clean_rep['clean_6split_calibration']['holdout_ltt_audit']['0.01']
     _h2 = t3_clean_rep['clean_6split_calibration']['holdout_ltt_audit']['0.002']
     add_styled_table(
         doc,
-        ['Tập dữ liệu', 'Cấu hình', 'F1 (Orig → Clean)', 'FPR (Orig → Clean)', 'ΔFP / ΔFN', 'EE% (Orig → Clean)'],
+        ['Tập dữ liệu', 'Cấu hình', 'F1 (Orig → Clean)', 'FPR (Orig → Clean)', 'ΔFP / ΔFN', 'EE_engine\n(chính)', 'EE_scorer\n(sau ghi đè)'],
         _t3c_rows,
-        col_widths_cm=[3.9, 3.1, 3.0, 3.0, 2.2, 2.6],
-        font_size=7.4,
-        alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 4,
+        col_widths_cm=[3.5, 2.7, 2.7, 2.7, 2.0, 2.1, 2.1],
+        font_size=7.0,
+        alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 5,
         highlight_rows={len(_t3c_rows) - 1},
         meta_note=(
-            f'Bảng 4.4 | Nguồn: t3_clean_ltt_ablation/T3_CLEAN_LTT_ABLATION.json (15/15 cặp phân vùng overlap=0; δ_exit=0.025; exp_1_3 harness parity Δ=0). '
-            f'Kiểm toán trên dev_audit_holdout (11,200 gói chưa chạm): ε=0.002 (attack-only, τ_low=−1.0) đạt R_joint={_h2["cascade_total"]["r_joint"]*100:.3f}%; '
-            f'ε=0.01 (τ_low=0.01) có Exit 1 R_joint={_hc["exit1"]["r_joint"]*100:.3f}% (R_cond={_hc["exit1"]["r_conditional"]*100:.3f}%; Cascade R_joint={_hc["cascade_total"]["r_joint"]*100:.3f}%, R_cond={_hc["cascade_total"]["r_conditional"]*100:.3f}%). '
-            f'Do tương quan thời gian giữa các gói mạng, T3 được định vị là hiệu chuẩn ngưỡng thực nghiệm dựa trên Learn-Then-Test, không khẳng định bảo đảm hữu hạn mẫu vô điều kiện.'
+            f'Bảng 4.4 | Nguồn: t3_clean_ltt_ablation/T3_CLEAN_LTT_ABLATION.json (đối chứng độ bền hậu nghiệm sau khi đã quan sát testbed, tách biệt với mô hình T3 gốc đang triển khai; 15/15 cặp overlap=0 cấp gói, δ_exit=0.025; exp_1_3 harness parity Δ=0). '
+            f'Định nghĩa EE%: EE_engine đếm trực tiếp v8_exit1+v8_exit2 trong early_diverse.py (t4_blind_8h=73.91%, 4DS={_eo_e:.2f}%→{_ec_e:.2f}%); EE_scorer chỉ đếm sau khi session_stream.py ghi đè nhãn scorer của tầng phiên/AT (t4_blind_8h=45.40%, 4DS=51.92%→57.55%). '
+            f'Giới hạn: 6 phân vùng rời cấp gói (packet-disjoint) nhưng còn chia sẻ cửa sổ tại ranh giới (3,932/11,200 = 35.11% gói Audit Holdout nằm chung cửa sổ biên với LTT Exit 2; chưa giả định window-disjoint). dev_audit_holdout kiểm toán đầu MLP PyTorch trước export (khác bảng 7 tập đánh giá ONNX Q8_0 đầu cuối). Không kết luận vượt trội toàn diện (GothX +34 FP/+11 FN, Edge +17 FN, FN 4DS 121→149). '
+            f'Kiểm toán dev_audit_holdout: ε=0.002 (chỉ Exit 1 attack-only, τ_low=−1.0; Exit 2 valid=False, 0 thoát sớm, R_conditional=N/A) đạt R_joint={_h2["cascade_total"]["r_joint"]*100:.3f}%; '
+            f'ε=0.01 (τ_low=0.01; Exit 2 hiệu chuẩn theo unresolved của Exit 1 mặc định) có Exit 1 R_joint={_hc["exit1"]["r_joint"]*100:.3f}% (R_cond={_hc["exit1"]["r_conditional"]*100:.3f}%; Cascade R_joint={_hc["cascade_total"]["r_joint"]*100:.3f}%, R_cond={_hc["cascade_total"]["r_conditional"]*100:.3f}%), phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên mẫu giữa các phân vùng.'
         ),
     )
 

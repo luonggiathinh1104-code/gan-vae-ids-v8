@@ -607,7 +607,7 @@
       "eefp_exit2_conformal_fp32": 7356,
       "eefp_exit2_conformal_q8_0": 3528
     },
-    "artifact_path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\t3_clean_ltt_ablation\\eefp_conformal_clean.pkl",
+    "artifact_path": "reports/receipts/eefp_conformal_clean.pkl",
     "artifact_sha256": "39582299508960e9c4859925d41ffc26a638a4416d9737d65765816cb012f8c1"
   },
   "exp_1_3_harness_parity": {

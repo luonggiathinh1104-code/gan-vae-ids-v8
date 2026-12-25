@@ -28,14 +28,31 @@ def _check_hist(h: dict, tag: str):
     assert s == h['total'], f'{tag}: histogram sum {s} != {h["total"]}'
 
 
+def _resolve_ref(explicit: Path, primary: Path, fallback: Path, label: str) -> Path:
+    if explicit is not None:
+        if not explicit.is_file():
+            raise FileNotFoundError(f'Missing {label}: {explicit}')
+        return explicit
+    if primary.is_file():
+        return primary
+    if fallback.is_file():
+        return fallback
+    raise FileNotFoundError(f'Missing {label}; tried {primary} and {fallback}')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--report', type=Path, default=DEFAULT_JSON)
+    p.add_argument('--soc-ref', type=Path, default=None)
+    p.add_argument('--exp13-ref', type=Path, default=None)
     args = p.parse_args()
 
-    rep = json.loads(args.report.read_text(encoding='utf-8'))
-    ref_soc = {r['name']: r for r in json.loads(SOC_REF_JSON.read_text(encoding='utf-8'))['runs']}
-    ref_e13 = json.loads(EXP13_REF_JSON.read_text(encoding='utf-8'))['configs']['v853_at_v2_q8_0']['flow_5tuple_soc_causal_v2']
+    rep_path = args.report.resolve()
+    rep = json.loads(rep_path.read_text(encoding='utf-8'))
+    soc_ref_path = _resolve_ref(args.soc_ref, SOC_REF_JSON, rep_path.parent / 'SOC_FLOW_CORRELATOR_REPORT.json', 'SOC_FLOW_CORRELATOR_REPORT.json')
+    exp13_ref_path = _resolve_ref(args.exp13_ref, EXP13_REF_JSON, rep_path.parent / 'EXP_1_3_REPORT.json', 'EXP_1_3_REPORT.json')
+    ref_soc = {r['name']: r for r in json.loads(soc_ref_path.read_text(encoding='utf-8'))['runs']}
+    ref_e13 = json.loads(exp13_ref_path.read_text(encoding='utf-8'))['configs']['v853_at_v2_q8_0']['flow_5tuple_soc_causal_v2']
 
     runs = {r['name']: r for r in rep['runs']}
     assert len(runs) == 7, f'Expected 7 runs, got {len(runs)}'

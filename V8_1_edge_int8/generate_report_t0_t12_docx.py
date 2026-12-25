@@ -741,7 +741,7 @@ def build_t0_t12_report(out_path: Path) -> Path:
                     f"(1) Trên Exp 1.2b (6,250 flow, 8 loại tấn công): Flow FPR giảm từ 5.48%–8.22% xuống 0.00% (0/73), Macro Flow Recall từ 88.65% lên 100.00% (bắt đủ 943/943 tcp_syn_flood), F1=100.00%, MCC=+1.000 (cả chế độ online latch). "
                     f"(2) Trên t4_blind_8h khóa gốc (tol=0.25s, kết quả chính theo nhãn khóa): pha nền 7.67h giảm một nửa từ 6–8/174 (0.78–1.04/h) xuống 3/174 (0.39/h, FPR=1.72%), Flow Recall tăng lên 100.00% (15,175/15,175, Macro=100.00%), tổng Flow FPR=35.10% (139/396). "
                     f"(3) Kiểm toán độ nhạy hậu nghiệm (không sửa LOCK.json): {aud['reclassified_flows']} flow ({aud['reclassified_packets']:,} gói, 9 gói/flow) từ chính IP tấn công 192.168.1.233→192.168.1.189:1883 khởi phát sớm tới {aud['max_start_gap_seconds']:.3f}s trước start_epoch của subscribe_wildcard (cùng độ lệch đồng hồ Pi4–Windows); ở tol=1.5s, v2 đạt TP=15,309, FP=5 (FPR=1.91%, F1=99.98%, MCC=+0.990; chỉ còn 3/174 pha nền + 2/88 AtkMix). "
-                    f"(4) Hạn chế trung thực & đính chính nguyên nhân 4DS: (a) chế độ online latch chốt sớm trên các flow TCP nền mới tạo trên t4_blind_8h gây 78–106/174 FP; (b) trên 4DS, quy tắc suppress_w1_w5_majority KHÔNG làm rớt flow (Edge: 99.997%, FN=4, FPR=0.64%, MCC=0.996; IDS2020: 100.00%, FN=0, F1=96.46%, MCC=0.911) — nguyên nhân thực sự khiến SOC v2 tụt Recall xuống 2.28% (Edge) và 41.12% (IDS2020) là ngưỡng tích lũy tối thiểu (≥5 cảnh báo TCP neural / ≥10 non-TCP) lọc bỏ các attack flow cực ngắn 1–4 gói (Bảng P.7). Do đó SOC Flow v2 được định vị là phần mở rộng vận hành cho môi trường MQTT LAN dài hạn, không phải bộ lọc phổ quát cho flow flood 1–4 gói."
+                    f"(4) Hạn chế trung thực & đính chính nguyên nhân 4DS: (a) chế độ online latch chốt sớm trên các flow TCP nền mới tạo trên t4_blind_8h gây 78–106/174 FP; (b) trên 4DS, quy tắc suppress_w1_w5_majority KHÔNG làm rớt flow (Edge: 99.997%, FN=4, FPR=0.64%, MCC=0.996; IDS2020: 100.00%, FN=0, F1=96.46%, MCC=0.911) — nguyên nhân thực sự khiến SOC v2 tụt Recall xuống 2.28% (Edge) và 41.12% (IDS2020) là 3 nhánh ngưỡng tích lũy cảnh báo (TCP vi phạm giao thức nghiêm trọng ≥2 cảnh báo; TCP bất thường neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo kèm burst) lọc bỏ các attack flow cực ngắn 1–4 gói (lưu ý: phân biệt số gói và số cảnh báo; xem Bảng P.7). Do đó SOC Flow v2 được định vị là phần mở rộng vận hành cho môi trường MQTT LAN dài hạn, không phải bộ lọc phổ quát cho flow flood 1–4 gói."
                 )
 
             soc_len_p = EDGE_ROOT / 'outputs' / 'soc_flow_length_ablation' / 'SOC_FLOW_LENGTH_ABLATION.json'
@@ -792,7 +792,7 @@ def build_t0_t12_report(out_path: Path) -> Path:
             t3c_p = EDGE_ROOT / 'outputs' / 't3_clean_ltt_ablation' / 'T3_CLEAN_LTT_ABLATION.json'
             if t3c_p.is_file():
                 t3c = base._jload(t3c_p)
-                base.add_h2(doc, 'Bảng P.8: Hiệu chuẩn thực nghiệm LTT 6 phân vùng rời nhau (`T3-Clean-6Split` vs `Original T3`, Q8_0 W8A32)')
+                base.add_h2(doc, 'Bảng P.8: Đối chứng độ bền hậu nghiệm LTT 6 phân vùng rời cấp gói (`T3-Clean-6Split` vs `Original T3`, Q8_0 W8A32)')
                 t3c_rows = []
                 for comp in t3c['comparisons']:
                     ro, rc = comp['orig_t3'], comp['clean_6split']
@@ -803,34 +803,38 @@ def build_t0_t12_report(out_path: Path) -> Path:
                         f"{mo['f1']*100:.3f}% → {mc['f1']*100:.3f}%",
                         f"{mo['fpr']*100:.3f}% → {mc['fpr']*100:.3f}%",
                         f"{comp['delta_fp']:+d} / {comp['delta_fn']:+d}",
+                        f"{ro['engine_exits']['ee_pct']:.2f}% → {rc['engine_exits']['ee_pct']:.2f}%",
                         f"{ro['scorer_exits']['ee_pct']:.2f}% → {rc['scorer_exits']['ee_pct']:.2f}%",
                     ])
                 po, pc = t3c['pooled_4ds']['orig_t3'], t3c['pooled_4ds']['clean_6split']
+                _eo_e = sum(c['orig_t3']['engine_exits']['exit1'] + c['orig_t3']['engine_exits']['exit2'] for c in t3c['comparisons'] if c['dataset'].startswith('4ds_')) / 1243801.0 * 100.0
+                _ec_e = sum(c['clean_6split']['engine_exits']['exit1'] + c['clean_6split']['engine_exits']['exit2'] for c in t3c['comparisons'] if c['dataset'].startswith('4ds_')) / 1243801.0 * 100.0
                 t3c_rows.append([
                     '4DS gộp (1,239,325 có nhãn)',
                     'V8.5.2+T3(1000/30s)',
                     f"{po['metrics']['f1']*100:.3f}% → {pc['metrics']['f1']*100:.3f}%",
                     f"{po['metrics']['fpr']*100:.3f}% → {pc['metrics']['fpr']*100:.3f}%",
                     f"{pc['metrics']['fp']-po['metrics']['fp']:+d} / {pc['metrics']['fn']-po['metrics']['fn']:+d}",
+                    f"{_eo_e:.2f}% → {_ec_e:.2f}%",
                     f"{po['ee_pct']:.2f}% → {pc['ee_pct']:.2f}%",
                 ])
                 base.add_styled_table(
                     doc,
-                    ['Tập dữ liệu', 'Cấu hình', 'F1 (Orig → Clean)', 'FPR (Orig → Clean)', 'ΔFP / ΔFN', 'EE% (Orig → Clean)'],
+                    ['Tập dữ liệu', 'Cấu hình', 'F1 (Orig → Clean)', 'FPR (Orig → Clean)', 'ΔFP / ΔFN', 'EE_engine\n(chính)', 'EE_scorer\n(sau ghi đè)'],
                     t3c_rows,
-                    [3.8, 3.0, 2.8, 2.8, 2.1, 2.5],
-                    font_size=6.9,
+                    [3.5, 2.7, 2.6, 2.6, 1.9, 1.9, 1.8],
+                    font_size=6.7,
                     bold_col0=True,
                 )
                 hc = t3c['clean_6split_calibration']['holdout_ltt_audit']['0.01']
                 h2 = t3c['clean_6split_calibration']['holdout_ltt_audit']['0.002']
                 base.add_table_comment(
                     doc,
-                    f"Nguồn: t3_clean_ltt_ablation/T3_CLEAN_LTT_ABLATION.json (15/15 cặp phân vùng overlap=0; delta_per_exit=0.025; exp_1_3 harness parity ΔTP=ΔFP=ΔTN=ΔFN=0; không sửa runtime/). "
-                    f"(1) Tách rời hoàn toàn early_stop_val, conformal_cal, ltt_exit1_cal, ltt_exit2_cal (đóng băng Exit 1 trước khi hiệu chuẩn Exit 2) và dev_audit_holdout giữ nguyên F1/FPR trên mọi tập mù và tăng nhẹ EE% trên 4DS gộp (51.92%→57.55%, F1 98.475%→98.511%, FPR 2.057%→2.003%). "
-                    f"(2) Giới hạn lý thuyết được kiểm chứng trực tiếp: trên dev_audit_holdout (11,200 gói chưa chạm), ở ε=0.002 (tau_low=-1.0, chỉ thoát sớm attack) R_joint={h2['cascade_total']['r_joint']*100:.3f}%; "
-                    f"nhưng ở ε=0.01 (tau_low=0.01, mở thoát sớm normal), R_joint của Exit 1 tăng từ 0.262% (slice 3) lên {hc['exit1']['r_joint']*100:.3f}% (R_cond={hc['exit1']['r_conditional']*100:.3f}%; Cascade R_joint={hc['cascade_total']['r_joint']*100:.3f}%, R_cond={hc['cascade_total']['r_conditional']*100:.3f}%). "
-                    f"Do đó nghiên cứu định vị T3 là hiệu chuẩn ngưỡng thực nghiệm dựa trên Learn-Then-Test (nhắm R_joint = P(E=1 ∧ Ŷ_EE≠Ŷ_3), báo kèm R_conditional), không khẳng định bảo đảm xác suất hữu hạn mẫu vô điều kiện trên lưu lượng mạng có tương quan thời gian."
+                    f"Nguồn: t3_clean_ltt_ablation/T3_CLEAN_LTT_ABLATION.json (đối chứng độ bền hậu nghiệm sau khi đã quan sát testbed, tách biệt với mô hình T3 gốc đang triển khai; 15/15 cặp phân vùng overlap=0 ở cấp gói, δ_exit=0.025; exp_1_3 harness parity ΔTP=ΔFP=ΔTN=ΔFN=0; không sửa runtime/). "
+                    f"(1) Định nghĩa EE%: EE_engine (chỉ số thoát sớm chính để đánh giá giảm tính toán) đếm trực tiếp v8_exit1_packets + v8_exit2_packets tại early_diverse.py (t4_blind_8h=73.91%, 4DS gộp={_eo_e:.2f}%→{_ec_e:.2f}%); EE_scorer chỉ đếm các gói còn giữ nhãn scorer nhóm eefp_exit*/diversity_* sau khi session_stream.py ghi đè bằng mqtt_behavior_context / mqtt_protocol_target_reference / benign_*_profile (t4_blind_8h=45.40%, 4DS gộp=51.92%→57.55%). "
+                    f"(2) Hiệu năng đầu cuối ONNX Q8_0 được duy trì (không kết luận vượt trội toàn diện vì GothX +34 FP/+11 FN, Edge +17 FN, tổng FN 4DS 121→149). "
+                    f"(3) Giới hạn phân vùng & mô hình kiểm toán: 6 phân vùng rời nhau cấp gói (packet-disjoint) nhưng cắt theo tỷ lệ dòng nên còn chia sẻ cửa sổ tại ranh giới (3,932/11,200 = 35.11% gói Audit Holdout nằm chung cửa sổ biên với LTT Exit 2; chưa giả định window-disjoint hay độc lập thống kê hoàn toàn). Phân vùng dev_audit_holdout kiểm toán đầu MLP PyTorch trước export (khác với bảng 7 tập đánh giá ONNX Q8_0 đầu cuối). "
+                    f"(4) Kết quả dev_audit_holdout: ở ε=0.002 (chỉ Exit 1 attack-only, tau_low=-1.0; Exit 2 valid=False, 0 thoát sớm, R_conditional=N/A) đạt R_joint={h2['cascade_total']['r_joint']*100:.3f}%; ở ε=0.01 (tau_low=0.01; Exit 2 hiệu chuẩn theo tập unresolved của Exit 1 mặc định), R_joint Exit 1 tăng từ 0.262% (slice 3) lên {hc['exit1']['r_joint']*100:.3f}% (R_cond={hc['exit1']['r_conditional']*100:.3f}%; Cascade R_joint={hc['cascade_total']['r_joint']*100:.3f}%, R_cond={hc['cascade_total']['r_conditional']*100:.3f}%). Hiện tượng này phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên lấy mẫu giữa các phân vùng; do đó T3 được định vị là hiệu chuẩn ngưỡng thực nghiệm dựa trên Learn-Then-Test (nhắm R_joint = P(E=1 ∧ Ŷ_EE≠Ŷ_3), báo kèm R_conditional)."
                 )
 
     # ===== MỤC T12 =====

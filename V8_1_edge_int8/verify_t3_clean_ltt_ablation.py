@@ -1,12 +1,39 @@
 # -*- coding: utf-8 -*-
 """Verifier for `T3-Clean-6Split` LTT Ablation."""
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = EDGE_ROOT.parent
 DEFAULT_JSON = EDGE_ROOT / 'outputs' / 't3_clean_ltt_ablation' / 'T3_CLEAN_LTT_ABLATION.json'
+
+
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for blk in iter(lambda: f.read(4 * 1024 * 1024), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def _resolve_artifact(explicit: Path, raw_path: str, rep_path: Path) -> Path:
+    if explicit is not None:
+        if not explicit.is_file():
+            raise FileNotFoundError(f'Missing clean artifact: {explicit}')
+        return explicit
+    p_raw = Path(raw_path)
+    candidates = [
+        p_raw,
+        REPO_ROOT / p_raw,
+        rep_path.parent / p_raw.name,
+    ]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    raise FileNotFoundError(f'Missing clean artifact; tried: {[str(c) for c in candidates]}')
 
 
 def _check_cm(m: dict, tag: str):
@@ -25,9 +52,11 @@ def _check_cm(m: dict, tag: str):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--report', type=Path, default=DEFAULT_JSON)
+    p.add_argument('--artifact', type=Path, default=None)
     args = p.parse_args()
 
-    rep = json.loads(args.report.read_text(encoding='utf-8'))
+    rep_path = args.report.resolve()
+    rep = json.loads(rep_path.read_text(encoding='utf-8'))
     cal = rep['clean_6split_calibration']
     assert cal['attack_labels_used'] is False, 'attack_labels_used must be False'
 
@@ -62,7 +91,7 @@ def main():
         assert comp['delta_fp'] == mc['fp'] - mo['fp']
         assert comp['delta_fn'] == mc['fn'] - mo['fn']
 
-    # 4. Verify pooled 4DS counts
+    # 4. Verify pooled 4DS counts & compute engine_exits pooled EE%
     for var in ('orig_t3', 'clean_6split'):
         pd = rep['pooled_4ds'][var]
         assert pd['total_processed_packets'] == 1243801
@@ -70,14 +99,25 @@ def main():
         assert pd['unknown_packets'] == 4476
         _check_cm(pd['metrics'], f'pooled_4ds/{var}')
 
-    # 5. Verify clean artifact exists inside ablation dir
-    assert Path(cal['artifact_path']).is_file()
+    eng_ee = {}
+    for var in ('orig_t3', 'clean_6split'):
+        e1 = sum(c[var]['engine_exits']['exit1'] for c in rep['comparisons'] if c['dataset'].startswith('4ds_'))
+        e2 = sum(c[var]['engine_exits']['exit2'] for c in rep['comparisons'] if c['dataset'].startswith('4ds_'))
+        e3 = sum(c[var]['engine_exits']['exit3'] for c in rep['comparisons'] if c['dataset'].startswith('4ds_'))
+        assert (e1 + e2 + e3) == 1243801, f'pooled_4ds/{var} engine_exits sum != 1243801'
+        eng_ee[var] = (e1 + e2) / float(e1 + e2 + e3) * 100.0
+
+    # 5. Verify clean artifact exists & exact SHA-256 matches
+    art_path = _resolve_artifact(args.artifact, cal['artifact_path'], rep_path)
+    got_sha = _sha256(art_path)
+    assert got_sha == cal['artifact_sha256'], f'Artifact SHA mismatch: {got_sha} != {cal["artifact_sha256"]}'
     e1 = cal['holdout_ltt_audit']['0.01']['exit1']
     e2 = cal['holdout_ltt_audit']['0.01']['exit2']
     cas = cal['holdout_ltt_audit']['0.01']['cascade_total']
     print(
         f'[VERIFY T3-CLEAN ALL PASS] 6-split pairwise overlap=0 (15/15) | '
-        f'exp_1_3 harness parity diff=0 | pooled_4ds=1,243,801 (1,239,325 labeled) | '
+        f'exp_1_3 harness parity diff=0 | artifact SHA=OK ({art_path.name}) | '
+        f'pooled_4ds=1,243,801 (1,239,325 labeled; EE_engine={eng_ee["orig_t3"]:.2f}%->{eng_ee["clean_6split"]:.2f}%) | '
         f'holdout eps=0.01: E1 R_joint={e1["r_joint"]*100:.3f}% (EE {e1["ee_rate"]*100:.2f}%), '
         f'E2 R_joint={e2["r_joint"]*100:.3f}% (EE {e2["ee_rate"]*100:.2f}%), '
         f'Cascade R_joint={cas["r_joint"]*100:.3f}% (R_cond={cas["r_conditional"]*100:.3f}%, EE {cas["ee_rate"]*100:.2f}%)',

@@ -154,6 +154,15 @@ def main():
         '6,875 segment',
         '0/92',
         '2/92',
+        'EE_engine',
+        'EE_scorer',
+        '73.91%',
+        '74.74%',
+        '35.11%',
+        'valid=False',
+        'R_conditional=N/A',
+        '2.266%',
+        '≥2 cảnh báo',
     ]
     for tok in required_tokens:
         if tok not in full_text:
@@ -168,6 +177,7 @@ def main():
         'Tuyệt đối',
         'FPR 88%+',
         'commit 84d3339',
+        'đạt bảo đảm α=1% trên dữ liệu khả hoán',
         'suppress_w1_w5 bỏ lọt flow tấn công trong W1–W5',
         'W8A8',  # only check it isn't wrongly claimed as W8A8 execution
         'TODO',

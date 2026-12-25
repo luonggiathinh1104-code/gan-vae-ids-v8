@@ -451,8 +451,8 @@ def build_docx(out_path: Path, root_copy: Path = None):
     _fmt_run(
         np1.add_run(
             '(1) Q8_0 là nén trọng số khối 8-bit W8A32 (182.33 KiB → 64.59 KiB, 186,709 B → 66,143 B), giải lượng tử hóa về FP32 khi tính toán — không phải thực thi số nguyên W8A8. '
-            '(2) Hiệu chuẩn T3-Clean-6Split (15/15 cặp phân vùng overlap=0, δ_exit=0.025) giữ nguyên F1/FPR đầu cuối trên mọi tập mù và tăng nhẹ trên 4DS gộp (F1 98.475%→98.511%, FPR 2.057%→2.003%, EE 51.92%→57.55%); tuy nhiên trên dev_audit_holdout (ε=0.01, τ_low=0.01), Exit 1 R_joint=2.446% do tương quan thời gian — nên T3 được định vị là hiệu chuẩn ngưỡng thực nghiệm dựa trên LTT (R_joint), không khẳng định bảo đảm hữu hạn mẫu vô điều kiện. '
-            '(3) Đính chính SOC Flow v2: trên 4DS, suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%, IDS2020 100.00%); Recall thấp của SOC v2 (Edge 2.28%, IDS2020 41.12%) do ngưỡng tối thiểu ≥5/≥10 gói lọc bỏ các flow tấn công <5 gói (Edge 97.72%, IDS2020 58.88%). SOC v2 chỉ định vị là tầng mở rộng vận hành cho giám sát MQTT LAN dài hạn (Exp 1.3: 0/92 hoàn tất, 2/92 online; trễ 25.3 ms là độ trễ timestamp trong flow, chưa gồm buffer/hàng đợi đầu cuối; biên nhận SOC 09:51Z trước Exp 1.3 LOCK 13:36Z, commit đầu b72ddf9). '
+            '(2) Đối chứng độ bền hậu nghiệm T3-Clean-6Split (15/15 cặp overlap=0 cấp gói; còn chia sẻ cửa sổ biên 3,932/11,200 = 35.11% gói Audit Holdout) giữ nguyên F1/FPR trên các tập mù và duy trì hiệu năng 4DS gộp (F1 98.475%→98.511%, FPR 2.057%→2.003%, FN 121→149; EE_engine 66.48%→74.74% vs EE_scorer sau ghi đè 51.92%→57.55%; t4_blind_8h EE_engine=73.91% vs EE_scorer=45.40%). Trên dev_audit_holdout (MLP PyTorch trước export), ε=0.002 (chỉ Exit 1, Exit 2 valid=False, R_conditional=N/A) đạt R_joint=0.000%; ε=0.01 (τ_low=0.01) có Exit 1 R_joint=2.446%, phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên mẫu. '
+            '(3) Đính chính SOC Flow v2: trên 4DS, suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%, IDS2020 100.00%); Recall thấp của SOC v2 (Edge 2.28%, IDS2020 41.12%) do 3 nhánh ngưỡng cảnh báo (TCP hard ≥2 cảnh báo; TCP neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo + burst) lọc bỏ các flow tấn công <5 gói (Edge 97.72%, IDS2020 58.88%). SOC v2 chỉ định vị là tầng mở rộng vận hành cho giám sát MQTT LAN dài hạn (Exp 1.3: 0/92 hoàn tất, 2/92 online; trễ 25.3 ms là độ trễ timestamp trong flow, chưa gồm buffer/hàng đợi đầu cuối; biên nhận SOC 09:51Z trước Exp 1.3 LOCK 13:36Z, commit đầu b72ddf9). '
             '(4) Nguồn đối chiếu đầy đủ: BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx, BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx & repo GitHub main.'
         ),
         size_pt=7.5, color=DARK_TEXT,
@@ -484,6 +484,7 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '0.39', '1.91%', '92.66%', 'NOT_MEASURED', 'W8A32',
         '97.93%', '97.89%', '22.55%', '99.77%',
         '1,239,325', '97.72%', '58.88%', '2.446%', 'T3-Clean-6Split',
+        'EE_engine', 'EE_scorer', '73.91%', '74.74%', '35.11%', 'valid=False', 'R_conditional=N/A', 'TCP hard ≥2',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'

@@ -19,21 +19,21 @@
   "overflow_packets": 0,
   "interleaved_timing_3x": {
     "default_runs_s": [
-      2.0546,
-      2.1713,
-      2.2181
+      2.0487,
+      2.0814,
+      2.0717
     ],
     "exp_runs_s": [
-      2.8835,
-      2.8927,
-      2.074
+      2.8809,
+      2.8789,
+      2.8843
     ],
-    "default_median_s": 2.1713,
-    "default_std_s": 0.0842,
-    "exp_median_s": 2.8835,
-    "exp_std_s": 0.47,
-    "overhead_seconds": 0.7122,
-    "overhead_pct": 32.8
+    "default_median_s": 2.0717,
+    "default_std_s": 0.0168,
+    "exp_median_s": 2.8809,
+    "exp_std_s": 0.0027,
+    "overhead_seconds": 0.8091,
+    "overhead_pct": 39.06
   },
   "quantitative_xai": {
     "attack_family_match_rate": 0.9885,

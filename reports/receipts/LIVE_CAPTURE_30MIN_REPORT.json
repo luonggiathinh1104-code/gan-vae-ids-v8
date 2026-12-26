@@ -1,0 +1,96 @@
+{
+  "started_at_utc": "2026-12-26T15:44:24.405198+00:00",
+  "finished_at_utc": "2026-12-26T16:15:25.157023+00:00",
+  "elapsed_seconds": 1860.232,
+  "stdin_pcap": false,
+  "iface": "wlan0",
+  "filter": "tcp port 1883 or udp",
+  "precision": "fp32",
+  "ort_threads": 1,
+  "conformal_eefp": true,
+  "adaptive_behavior": true,
+  "at_v2": true,
+  "max_packets": 512,
+  "max_buffer_seconds": 10.0,
+  "adaptive_flush_seconds": 2.0,
+  "queue_size": 32768,
+  "reader_packets": 324040,
+  "packets_ingested": 201622,
+  "packets_emitted": 201622,
+  "queue_dropped_packets": 122418,
+  "max_queue_depth": 32768,
+  "windows_flushed": 477,
+  "operational_alerts": 159940,
+  "early_exit_rate": 0.635015,
+  "reference_updates": 8,
+  "rollbacks": 0,
+  "peak_rss_mb": 254.49,
+  "arrival_rates": {
+    "active_seconds": 1778,
+    "mean_pkt_s": 108.39,
+    "mean_active_pkt_s": 113.4,
+    "p95_1s_pkt_s": 931.85,
+    "peak_1s_pkt_s": 1699
+  },
+  "real_wall_clock_latency_s": {
+    "definition": "emitted_wall_epoch (time.time() right after window scoring) minus packet epoch_time from live tcpdump.",
+    "all_packets": {
+      "count": 201622,
+      "p50_s": 7.09084,
+      "p95_s": 24.546728,
+      "p99_s": 25.426639,
+      "max_s": 25.609842
+    },
+    "alert_packets": {
+      "count": 159940,
+      "p50_s": 7.943199,
+      "p95_s": 24.731929,
+      "p99_s": 25.45505,
+      "max_s": 25.609842
+    }
+  },
+  "tcpdump_stats": {
+    "packets_captured": 324040,
+    "packets_received_by_filter": 324040,
+    "packets_dropped_by_kernel": 0,
+    "packets_dropped_by_interface": null,
+    "raw_stderr_tail": [
+      "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes",
+      "324040 packets captured",
+      "324040 packets received by filter",
+      "0 packets dropped by kernel"
+    ]
+  },
+  "mosquitto_before": {
+    "available": true,
+    "running": true,
+    "processes": [
+      {
+        "pid": 839,
+        "name": "mosquitto",
+        "status": "sleeping",
+        "rss_mb": 7.32
+      }
+    ]
+  },
+  "mosquitto_after": {
+    "available": true,
+    "running": true,
+    "processes": [
+      {
+        "pid": 839,
+        "name": "mosquitto",
+        "status": "sleeping",
+        "rss_mb": 7.37
+      }
+    ]
+  },
+  "telemetry_before": {
+    "temp_c": 39.4,
+    "throttled": "0x0"
+  },
+  "telemetry_after": {
+    "temp_c": 38.9,
+    "throttled": "0x0"
+  }
+}

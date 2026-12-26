@@ -176,6 +176,12 @@ def build_docx(out_path: Path, root_copy: Path = None):
     rf = _jload(OUT_DIR / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json')
     pys = _jload(OUT_DIR / 'rpi4_phase1_2' / 'pyspy_t3_blind' / 'PYSPY_BREAKDOWN_REPORT.json')
     liv = _jload(OUT_DIR / 'rpi4_phase1_2' / 'live_capture_wlan0' / 'LIVE_CAPTURE_REPORT.json')
+    pi_gc_b = _jload(OUT_DIR / 'rpi4_group_c' / 'v853_bench' / 'RPI4_V853_BENCHMARK.json')
+    pi_gc_l = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_CAPTURE_REPORT.json')
+    _gt4f = pi_gc_b['datasets']['t4_blind_8h']['configs']['fp32']
+    _gt4q = pi_gc_b['datasets']['t4_blind_8h']['configs']['int8_ptq_mixed']
+    _gt3f = pi_gc_b['datasets']['t3_blind']['configs']['fp32']
+    _gt3q = pi_gc_b['datasets']['t3_blind']['configs']['int8_ptq_mixed']
 
     # Derived metrics
     tp4 = fp4 = tn4 = fn4 = pk4 = ee4 = 0
@@ -278,7 +284,9 @@ def build_docx(out_path: Path, root_copy: Path = None):
         ['Phân rã CPU thật (py-spy --native, 100 Hz)',
          f'ONNX Neural & Early-Exit: {pys["buckets_pct"]["ONNX Neural & Early-Exit"]:.2f}%  |  Non-neural: {100.0 - pys["buckets_pct"]["ONNX Neural & Early-Exit"]:.2f}% (Protocol {pys["buckets_pct"]["Protocol & Session Inspection"]:.2f}%, AT {pys["buckets_pct"]["Online Drift Adaptation (AT)"]:.2f}%, I/O {pys["buckets_pct"]["I/O & Orchestration"]:.2f}%, Features {pys["buckets_pct"]["Window Feature Extraction"]:.2f}%, PCAP {pys["buckets_pct"]["PCAP Read & Parsing"]:.2f}%)  |  RSS: {pys["peak_rss_mb"]:.2f} MB'],
         ['Chạy trực tiếp trên Pi 4 (live capture wlan0)',
-         f'FP32 (AT v2, 512/10s, AF=2s), 180.26s song song Mosquitto: {liv["packets_ingested"]:,}/{liv["packets_emitted"]:,} gói  |  621 cảnh báo không nhãn (chưa xác nhận FP)  |  {liv["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel / {liv["queue_dropped_packets"]} queue drop  |  RSS: {liv["peak_rss_mb"]:.2f} MB  |  chưa thử live Q8_0'],
+         f'Phiên ngắn 180.26s ({liv["packets_ingested"]:,}/{liv["packets_emitted"]:,} gói, 0 drop, 621 cảnh báo không nhãn, {liv["peak_rss_mb"]:.2f} MB)  |  Phiên 31 phút (1,860.2s, 4 tấn công, V8.5.3 FP32): tcpdump={pi_gc_l["tcpdump_stats"]["packets_captured"]:,} ({pi_gc_l["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop), xử lý={pi_gc_l["packets_emitted"]:,}, queue_drop={pi_gc_l["queue_dropped_packets"]:,} (chỉ tại udp_flood đỉnh {pi_gc_l["arrival_rates"]["peak_1s_pkt_s"]:,} pkt/s), wall-clock p50={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p50_s"]:.2f}s / max={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s, {pi_gc_l["peak_rss_mb"]:.2f} MB RSS'],
+        ['Benchmark V8.5.3 thật trên Pi 4 (aarch64)',
+         f't4_blind_8h: FP32 {_gt4f["f1"]*100:.3f}%/{_gt4f["fpr"]*100:.3f}% ({_gt4f["throughput_pkt_s"]:.1f} pkt/s, khớp số nguyên PC) & Q8_0 {_gt4q["throughput_pkt_s"]:.1f} pkt/s  |  t3_blind: FP32 {_gt3f["f1"]*100:.3f}%/{_gt3f["fpr"]*100:.3f}% ({_gt3f["throughput_pkt_s"]:.1f} pkt/s, Exit-1=0.108%) & Q8_0 {_gt3q["f1"]*100:.3f}%/{_gt3q["fpr"]*100:.3f}% ({_gt3q["throughput_pkt_s"]:.1f} pkt/s)'],
         ['Hạng mục chưa đo (thiếu phần cứng)',
          'Công suất J/gói: NOT_MEASURED (chưa có đồng hồ INA219 / UM25C)  |  Pi 3 / Pi Zero 2 W: NOT_TESTED  |  Độ dài nền benign liên tục: 7.67h / 24h'],
     ]
@@ -500,6 +508,7 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '99.364%', '1.577%', t4_f1_tok, e13_f1_tok, '0-overlap', 'source_nominal 113', 'warming_up 501', 'adapted 937',
         '33.03%', '28.23%', '18.81%', 'LOCK_v2.json',
         '368.0 ms', '2,208.1 ms', '10,000.0 ms', 'chưa cô lập tuyệt đối riêng GAN-VAE',
+        '933.8', '99.640%', '5.585%', '122,418', '1,699', '25.61s',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'

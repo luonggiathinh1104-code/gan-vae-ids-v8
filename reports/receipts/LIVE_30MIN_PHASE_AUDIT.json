@@ -1,0 +1,79 @@
+{
+  "schema": "live_30min_phase_audit_v1",
+  "attacks_logged": [
+    {
+      "type": "connect_flood",
+      "start_epoch": 1798300181.221177,
+      "end_epoch": 1798300211.222979,
+      "duration_s": 30.0
+    },
+    {
+      "type": "mqtt_malformed_fuzz",
+      "start_epoch": 1798300541.226145,
+      "end_epoch": 1798300571.227446,
+      "duration_s": 30.0
+    },
+    {
+      "type": "udp_flood_portscan",
+      "start_epoch": 1798300901.239881,
+      "end_epoch": 1798300931.252272,
+      "duration_s": 30.01
+    },
+    {
+      "type": "publish_flood",
+      "start_epoch": 1798301261.257323,
+      "end_epoch": 1798301291.27118,
+      "duration_s": 30.01
+    }
+  ],
+  "phases": {
+    "warmup": {
+      "packets": 613,
+      "alerts": 482,
+      "alert_rate": 0.786297,
+      "lat_p50_s": 6.6779,
+      "lat_p95_s": 9.9905,
+      "lat_max_s": 11.0453
+    },
+    "quiet_adapted": {
+      "packets": 43415,
+      "alerts": 4178,
+      "alert_rate": 0.096234,
+      "lat_p50_s": 5.9964,
+      "lat_p95_s": 10.5948,
+      "lat_max_s": 18.7697
+    },
+    "connect_flood": {
+      "packets": 20291,
+      "alerts": 19562,
+      "alert_rate": 0.964073,
+      "lat_p50_s": 1.7207,
+      "lat_p95_s": 2.3775,
+      "lat_max_s": 8.5681
+    },
+    "mqtt_malformed_fuzz": {
+      "packets": 23191,
+      "alerts": 22500,
+      "alert_rate": 0.970204,
+      "lat_p50_s": 1.5543,
+      "lat_p95_s": 1.9759,
+      "lat_max_s": 11.8649
+    },
+    "udp_flood_portscan": {
+      "packets": 70042,
+      "alerts": 69833,
+      "alert_rate": 0.997016,
+      "lat_p50_s": 21.6434,
+      "lat_p95_s": 25.2441,
+      "lat_max_s": 25.6098
+    },
+    "publish_flood": {
+      "packets": 44070,
+      "alerts": 43385,
+      "alert_rate": 0.984457,
+      "lat_p50_s": 7.2472,
+      "lat_p95_s": 11.9963,
+      "lat_max_s": 14.2593
+    }
+  }
+}

@@ -31,6 +31,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `datasets/dev_unlabeled/` | 9 lát PCAP dev/calibration tách rời hoàn toàn (`140,000` gói, 0 gói GothX) cho **T3 Conformal+LTT**, **Export Q8_0** và **T4 Supervised Ceiling** |
 | `datasets/eval_4ds/` | Đầy đủ **4 dataset đánh giá (`1,243,801` gói, `182 MB`)**: `mqtt_ids2020_260k`, `gothx_v1`, `mqttset`, `edge` kèm `INPUT.json` & `PLAN.json` đường dẫn tương đối |
 | `datasets/t4_blind_8h/` | Trọn bộ **tập kiểm định mù độc lập `t4_blind_8h` (`1,237,447` gói, 8h benign + 8 tấn công thật, nén `28.6 MB`)** kèm `LOCK.json` & nhãn flow/packet giữ nguyên 100% SHA-256 |
+| `datasets/exp_1_3/` | Tập kiểm chứng mù cùng giao diện **`Exp 1.3`** (`exp_1_3_wlan0.pcap`, `194,883` gói, `77.73 MB`, `EN10MB`, `0` loopback, SHA-256 khớp 100% `T2_mqtt_testbed/exp_1_3_locked/LOCK.json`) |
 | `training/train_base_ganvae.py` | Huấn luyện **Stage-1 GAN-VAE** đúng chuẩn `edge-only-frozen-v1` (`VAE(71, 48)` + `Discriminator`, `seed=104`, `beta=0.001`, `adv=0.01`, `100` epoch / `patience=10`, LedoitWolf Mahalanobis + KD-Tree `prototypes`, xuất `model.joblib` tương thích trực tiếp `BenignIDS`; hỗ trợ `--data-dir` trỏ vào bộ full `DNN_EDGE_PCAP` ~1.2 GB) |
 | `checkpoints/source_v8_eefp/` | Teacher artifacts đóng băng (`model.joblib`, `runtime_bundle.joblib`, `eefp_model.joblib`, `dev_eefp_dataset.npz`, ...) phục vụ tái xuất ONNX/Q8_0 |
 | `V8_1_edge_int8/` | Runtime Torch-free ONNX (`fp32`, `int8_ptq_mixed` **Q8_0 W8A32**, `int8_w8a32_qat`), đã tối ưu T7, kèm script T3/T4/T5/T8/T9/T12 & `verify_*.py` |
@@ -123,7 +124,7 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 - **Thực nghiệm mù cùng giao diện `Exp 1.3` (`wlan0 EN10MB`, `0` loopback, cùng IP LAN `192.168.1.233`, `194,883` gói):**
   - `V8.5.3 (--at-v2, 512/10s)` Q8_0 = FP32 (`ΔFP=ΔFN=0`): `F1 = 99.254%`, `Recall = 99.952%`, `Macro-Recall(8) = 99.907%`, `MCC = 0.9341`, `PR-AUC = 0.9856`, `ROC-AUC = 0.9431`.
   - `Quiet-Gap FPR = 8.740%` (`< 10%`), `Burst FPR = 22.171%`, `Overall Packet FPR = 11.066%`, `Flow SOC v2 FPR = 0.00%` (`online = 2.17%`, max latency `25.3 ms`).
-  - Toàn bộ biên nhận JSON/MD gọn nhẹ nằm trong `reports/receipts/` và khóa `T2_mqtt_testbed/exp_1_3_locked/` (không đẩy tệp `.pcap` thô).
+  - PCAP gốc nằm tại `datasets/exp_1_3/exp_1_3_wlan0.pcap` (khớp 100% SHA-256 với `T2_mqtt_testbed/exp_1_3_locked/LOCK.json`), biên nhận nằm trong `reports/receipts/`. Tái lập độc lập: `python V8_1_edge_int8/eval_exp_1_3_same_iface.py --pcap datasets/exp_1_3/exp_1_3_wlan0.pcap --benign-5tuples T2_mqtt_testbed/exp_1_3_locked/benign_5tuples.json --attack-log T2_mqtt_testbed/exp_1_3_locked/attack_log.csv --lock-out outputs/exp_1_3_lock --out outputs/exp_1_3_eval`.
   - Cả 2 báo cáo Word mới nhất đã được đồng bộ tại `reports/`.
 
 ## 5. Giới hạn trung thực
@@ -133,5 +134,5 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 - **Testbed `t4_blind_8h`:** thu nền `7.67h` liên tục (chưa phải `24h`).
 - **`LIVE_CAPTURE` (`wlan0`, `180.26s`, `2,267` gói):** chạy **FP32 (`AT v2, 512/10s, AF=2s`)** với `621` `operational_alerts` không có nhãn (chưa xác nhận FP, chưa thử live `Q8_0` hoặc đỉnh tải flood).
 - **Cơ cấu `4DS`:** `943,801` bản ghi đọc một lần + `300,000` lượt phát lại nền (`100k × 3` trên `Edge`, `MQTTset`, `GothX`) = `1,243,801` lượt xử lý / `1,239,325` lượt tính chỉ số (loại `4,476` nhãn `255`); lượt phát lại không phải mẫu độc lập.
-- **Tái lập & dữ liệu ngoài Git:** Repo đóng gói đầy đủ `datasets/eval_4ds/`, `datasets/t4_blind_8h/` và biên nhận `reports/receipts/`. Các script xác minh có thể gọi trần trực tiếp từ bản clone sạch (`verify_t3_clean_ltt_ablation.py`, `verify_soc_flow_length_ablation.py`, `verify_t11_shap_confirmed_alerts.py`), nhưng PCAP thô `Exp 1.2b/1.3` và cache `dev_unlabeled_3exit.npz` không được đẩy vào Git (chỉ kèm `LOCK.json` và biên nhận).
+- **Tái lập & dữ liệu ngoài Git:** Repo đóng gói đầy đủ `datasets/eval_4ds/`, `datasets/t4_blind_8h/` và biên nhận `reports/receipts/`. Các script xác minh có thể gọi trần trực tiếp từ bản clone sạch (`verify_t3_clean_ltt_ablation.py`, `verify_soc_flow_length_ablation.py`, `verify_t11_shap_confirmed_alerts.py`), đã kèm PCAP gốc `datasets/exp_1_3/exp_1_3_wlan0.pcap` cho `Exp 1.3`; riêng PCAP thô `Exp 1.2b` và cache `dev_unlabeled_3exit.npz` không được đẩy vào Git (chỉ kèm `LOCK.json` và biên nhận).
 - **Phân tách dữ liệu:** 4 bộ dữ liệu công khai trong `datasets/eval_4ds/` là tập phát triển/đối chứng; đánh giá mù độc lập thuộc riêng về các bản thu đã khóa `LOCK.json` trong `T2_mqtt_testbed/`.

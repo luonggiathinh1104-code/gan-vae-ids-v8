@@ -1,0 +1,119 @@
+{
+  "precision": "int8_ptq_mixed",
+  "zero_attack_labels": true,
+  "statistical_curves": {
+    "n_exchangeable_cal_exit1": 9779,
+    "n_exchangeable_eval_exit1": 9779,
+    "n_exchangeable_cal_exit2": 15293,
+    "n_exchangeable_eval_exit2": 15293,
+    "conformal_benign_audit": [
+      {
+        "alpha": 0.005,
+        "fpr_exit1": 0.0,
+        "fpr_exit2": 0.00438108938730138
+      },
+      {
+        "alpha": 0.01,
+        "fpr_exit1": 0.0,
+        "fpr_exit2": 0.005950434839469038
+      },
+      {
+        "alpha": 0.02,
+        "fpr_exit1": 0.0,
+        "fpr_exit2": 0.019289871182894134
+      },
+      {
+        "alpha": 0.05,
+        "fpr_exit1": 0.047346354432968606,
+        "fpr_exit2": 0.05446936506898581
+      },
+      {
+        "alpha": 0.1,
+        "fpr_exit1": 0.09438592903159833,
+        "fpr_exit2": 0.10207284378473812
+      },
+      {
+        "alpha": 0.15,
+        "fpr_exit1": 0.10205542489007056,
+        "fpr_exit2": 0.15771921794284968
+      }
+    ],
+    "ltt_curves": [
+      {
+        "epsilon": 0.001,
+        "tau_low_1": -1.0,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.42132142857142857,
+        "exit1_disagreement": 0.0,
+        "tau_low_2": -1.0,
+        "tau_high_2": 2.0,
+        "total_ee_rate": 0.42132142857142857,
+        "total_disagreement": 0.0
+      },
+      {
+        "epsilon": 0.002,
+        "tau_low_1": -1.0,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.42132142857142857,
+        "exit1_disagreement": 0.0,
+        "tau_low_2": -1.0,
+        "tau_high_2": 0.97,
+        "total_ee_rate": 0.4347857142857143,
+        "total_disagreement": 0.0
+      },
+      {
+        "epsilon": 0.005,
+        "tau_low_1": -1.0,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.42132142857142857,
+        "exit1_disagreement": 0.0,
+        "tau_low_2": 0.005,
+        "tau_high_2": 0.97,
+        "total_ee_rate": 0.8160714285714286,
+        "total_disagreement": 0.006821428571428571
+      },
+      {
+        "epsilon": 0.01,
+        "tau_low_1": 0.005,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.7070714285714286,
+        "exit1_disagreement": 0.007071428571428571,
+        "tau_low_2": 0.005,
+        "tau_high_2": 0.97,
+        "total_ee_rate": 0.8166071428571429,
+        "total_disagreement": 0.007357142857142857
+      },
+      {
+        "epsilon": 0.02,
+        "tau_low_1": 0.02,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.7692142857142857,
+        "exit1_disagreement": 0.011857142857142858,
+        "tau_low_2": 0.08,
+        "tau_high_2": 0.97,
+        "total_ee_rate": 0.97775,
+        "total_disagreement": 0.011928571428571429
+      },
+      {
+        "epsilon": 0.05,
+        "tau_low_1": 0.02,
+        "tau_high_1": 0.7,
+        "exit1_rate": 0.7692142857142857,
+        "exit1_disagreement": 0.011857142857142858,
+        "tau_low_2": 0.35,
+        "tau_high_2": 0.97,
+        "total_ee_rate": 0.9784642857142857,
+        "total_disagreement": 0.012642857142857143
+      }
+    ],
+    "figure_png": "D:\\DATN(1)\\DATN\\\u0110ATN\\V8_1_edge_int8\\outputs\\verify_conformal_eefp\\T3_CONFORMAL_CURVES.png",
+    "figure_pdf": "D:\\DATN(1)\\DATN\\\u0110ATN\\V8_1_edge_int8\\outputs\\verify_conformal_eefp\\T3_CONFORMAL_CURVES.pdf"
+  },
+  "e2e_resume": {
+    "packets": 2500,
+    "early_exit_rate": 0.1516,
+    "resume_exact_match": true,
+    "mismatches": 0,
+    "reserved_window_1000": 157
+  }
+}

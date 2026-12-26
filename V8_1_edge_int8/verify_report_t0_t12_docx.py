@@ -5,11 +5,19 @@ from pathlib import Path
 from docx import Document
 
 EDGE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = EDGE_ROOT.parent
+
+
+def _default_docx() -> Path:
+    local = EDGE_ROOT / 'outputs' / 'BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx'
+    if local.is_file():
+        return local
+    return REPO_ROOT / 'reports' / 'BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx'
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--docx', type=Path, default=EDGE_ROOT / 'outputs' / 'BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx')
+    p.add_argument('--docx', type=Path, default=_default_docx())
     args = p.parse_args()
 
     path = args.docx.resolve()
@@ -35,6 +43,7 @@ def main():
         '182.33 KiB', '64.59 KiB', 'Bảng P.7', 'Bảng P.8', '97.72%', '58.88%', 'T3-Clean-6Split', '2.446%', '1,239,325',
         'EE_engine', 'EE_scorer', '73.91%', '74.74%', '35.11%', 'valid=False', 'R_conditional=N/A', '≥2 cảnh báo',
         'Bảng 11.2', '943,801', '300,000', '47.90%', '47.67%', '27.02×', '58.4×', '1,000/1,000', 'continuous_stream=False',
+        'Bảng P.9', '99.364%', '1.577%', '98.569%', '99.199%', 'LOCK_v2.json', '33.03%', '28.23%', '18.81%', '1,196',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'

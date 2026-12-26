@@ -6,7 +6,9 @@ import math
 from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = EDGE_ROOT.parent
 DEFAULT_JSON = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
+RECEIPT_JSON = REPO_ROOT / 'reports' / 'receipts' / 'REVIEW_FIXES_RESULTS.json'
 
 
 def _check_cm(m: dict, name: str):
@@ -31,6 +33,8 @@ def main():
     args = p.parse_args()
 
     jp = args.json.resolve()
+    if not jp.is_file() and args.json == DEFAULT_JSON and RECEIPT_JSON.is_file():
+        jp = RECEIPT_JSON.resolve()
     assert jp.is_file(), f'Missing {jp}'
     doc = json.loads(jp.read_text(encoding='utf-8'))
 

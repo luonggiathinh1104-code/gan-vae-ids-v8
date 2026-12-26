@@ -875,6 +875,43 @@ def build_t0_t12_report(out_path: Path) -> Path:
                     f"(4) Kết quả dev_audit_holdout: ở ε=0.002 (chỉ Exit 1 attack-only, tau_low=-1.0; Exit 2 valid=False, 0 thoát sớm, R_conditional=N/A) đạt R_joint={h2['cascade_total']['r_joint']*100:.3f}%; ở ε=0.01 (tau_low=0.01; Exit 2 hiệu chuẩn theo tập unresolved của Exit 1 mặc định), R_joint Exit 1 tăng từ 0.262% (slice 3) lên {hc['exit1']['r_joint']*100:.3f}% (R_cond={hc['exit1']['r_conditional']*100:.3f}%; Cascade R_joint={hc['cascade_total']['r_joint']*100:.3f}%, R_cond={hc['cascade_total']['r_conditional']*100:.3f}%). Hiện tượng này phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên lấy mẫu giữa các phân vùng; do đó T3 được định vị là hiệu chuẩn ngưỡng thực nghiệm dựa trên Learn-Then-Test (nhắm R_joint = P(E=1 ∧ Ŷ_EE≠Ŷ_3), báo kèm R_conditional)."
                 )
 
+    # ===== MỤC BỔ SUNG ĐỐI CHỨNG LẦN 2 (26/12/2026 — LỰA CHỌN 1: V8.5.3 FP32 CHÍNH) =====
+    _u_p = EDGE_ROOT / 'outputs' / 'v853_unified_suite' / 'V853_UNIFIED_SUITE.json'
+    _ef_p = EDGE_ROOT / 'outputs' / 'exp13_exit3_forensics' / 'EXP13_EXIT3_FORENSICS.json'
+    _cb_p = EDGE_ROOT / 'outputs' / 'clean_ee_and_serfling_bench' / 'CLEAN_EE_SERFLING_BENCH.json'
+    _ms_p = EDGE_ROOT / 'outputs' / 'multiseed_e2e_v853' / 'MULTISEED_E2E_V853.json'
+    if _u_p.is_file() and _ef_p.is_file() and _cb_p.is_file() and _ms_p.is_file():
+        _u = base._jload(_u_p)
+        _ef = base._jload(_ef_p)
+        _cb = base._jload(_cb_p)
+        _ms = base._jload(_ms_p)
+        base.add_h2(doc, 'Bảng P.9: Thống nhất phiên bản chính V8.5.3 FP32 (run_v8_edge.py, 26/12/2026)')
+        _p9_rows = [
+            ['4DS gộp (1,243,801 lượt)', 'V8.5.3 FP32 (chính)', f"{_u['four_ds']['v853_fp32']['pooled']['f1']*100:.3f}%", f"{_u['four_ds']['v853_fp32']['pooled']['fpr']*100:.3f}%", f"{_u['four_ds']['v853_fp32']['pooled']['mcc']:.4f}", 'Dev/so sánh'],
+            ['4DS gộp (1,243,801 lượt)', 'V8.5.3 Q8_0 (nén W8A32)', f"{_u['four_ds']['v853_q8_0']['pooled']['f1']*100:.3f}%", f"{_u['four_ds']['v853_q8_0']['pooled']['fpr']*100:.3f}%", f"{_u['four_ds']['v853_q8_0']['pooled']['mcc']:.4f}", 'Dev/so sánh'],
+            ['t4_blind_8h (1,237,447)', 'V8.5.3 FP32 (chính)', f"{_u['t4_blind_8h']['configs']['v853_fp32']['f1']*100:.3f}%", f"{_u['t4_blind_8h']['configs']['v853_fp32']['fpr']*100:.3f}%", f"{_u['t4_blind_8h']['configs']['v853_fp32']['mcc']:.4f}", 'Không mù (V8.5.3)'],
+            ['t4_blind_8h (1,237,447)', 'V8.5.3 Q8_0 (nén W8A32)', f"{_u['t4_blind_8h']['configs']['v853_q8_0']['f1']*100:.3f}%", f"{_u['t4_blind_8h']['configs']['v853_q8_0']['fpr']*100:.3f}%", f"{_u['t4_blind_8h']['configs']['v853_q8_0']['mcc']:.4f}", 'Không mù (V8.5.3)'],
+            ['Exp 1.1b (13,012)', 'V8.5.3 FP32 (chính)', 'N/A (benign)', f"{_u['lan_blind_suites']['exp_1_1b']['configs']['v853_fp32']['fpr']*100:.3f}%", '0.0000', 'Mù (LOCK trước)'],
+            ['Exp 1.2b (178,835)', 'V8.5.3 FP32 (chính)', f"{_u['lan_blind_suites']['exp_1_2b']['configs']['v853_fp32']['f1']*100:.3f}%", f"{_u['lan_blind_suites']['exp_1_2b']['configs']['v853_fp32']['fpr']*100:.3f}%", f"{_u['lan_blind_suites']['exp_1_2b']['configs']['v853_fp32']['mcc']:.4f}", 'Mù (LOCK trước)'],
+            ['Exp 1.3 (194,883)', 'V8.5.3 FP32 (chính)', f"{_u['lan_blind_suites']['exp_1_3']['configs']['v853_fp32']['f1']*100:.3f}%", f"{_u['lan_blind_suites']['exp_1_3']['configs']['v853_fp32']['fpr']*100:.3f}%", f"{_u['lan_blind_suites']['exp_1_3']['configs']['v853_fp32']['mcc']:.4f}", 'Mù (LOCK trước)'],
+            ['3-seed 100 ep (t4_blind_8h)', 'V8.5.3 FP32 (50k Edge)', f"{_ms['aggregate']['t4_blind_8h']['f1']['mean']*100:.3f}%±{_ms['aggregate']['t4_blind_8h']['f1']['sd']*100:.3f}%", f"{_ms['aggregate']['t4_blind_8h']['fpr']['mean']*100:.3f}%±{_ms['aggregate']['t4_blind_8h']['fpr']['sd']*100:.3f}%", f"{_ms['aggregate']['t4_blind_8h']['mcc']['mean']:.4f}", 'n=3 seed độc lập'],
+            ['3-seed 100 ep (Exp 1.3)', 'V8.5.3 FP32 (50k Edge)', f"{_ms['aggregate']['exp_1_3']['f1']['mean']*100:.3f}%±{_ms['aggregate']['exp_1_3']['f1']['sd']*100:.3f}%", f"{_ms['aggregate']['exp_1_3']['fpr']['mean']*100:.3f}%±{_ms['aggregate']['exp_1_3']['fpr']['sd']*100:.3f}%", f"{_ms['aggregate']['exp_1_3']['mcc']['mean']:.4f}", 'n=3 seed độc lập'],
+        ]
+        base.add_styled_table(doc, ['Tập dữ liệu', 'Phiên bản', 'F1', 'FPR', 'MCC', 'Vai trò / Mù?'], _p9_rows, [3.6, 3.3, 2.8, 2.7, 2.0, 2.6], font_size=7.0, bold_col0=True)
+        _efp = _ef['configs']['v853_fp32']
+        _caf = _cb['part_a_full_t4']['v853_fp32']
+        _cbq = _cb['part_b_full_t4']['v852_t3_q8_0']
+        _cbf = _cb['part_b_full_t4']['v853_fp32']
+        base.add_table_comment(
+            doc,
+            f"Nguồn: V853_UNIFIED_SUITE.json, EXP13_EXIT3_FORENSICS.json, CLEAN_EE_SERFLING_BENCH.json, MULTISEED_E2E_V853.json & LOCK_v2.json (PC Windows AMD64, 26/12/2026, run_v8_edge.py chuẩn, ort_threads=1). "
+            f"(1) Khớp IDS2020 chuẩn hóa: v852_t3_q8_0_canonical đạt FP=11,859 (8.337%), xóa hoàn toàn chênh lệch với Table2. "
+            f"(2) Pháp chứng Exit-3 trên Exp 1.3 ({_efp['fp_by_exit']['exit_3']:,}/{_efp['total_fp']:,} = 99.96% FP tại Exit-3): quiet_gap={_efp['fp_by_phase']['quiet_gap']['fp']:,} (66.33%) vs burst={_efp['fp_by_phase']['during_attack_burst']['fp']:,}; cửa sổ thuần benign={_efp['fp_by_window_type']['pure_benign_window']['fp']:,} (61.87%: 355 warm-up + 1,196 sau AT); toàn bộ 2,506 FP ở reference_generation=0. "
+            f"(3) Đo tuần tự sạch Early Exit trên full t4_blind_8h (V8.5.3 FP32): giảm {_caf['savings_with_ee_vs_no_ee']['decoder_rows_saved_pct']:.2f}% hàng decoder (180,561→148,930), riêng ONNX +0.334s (1.918s→2.252s), toàn pipeline giảm {_caf['savings_with_ee_vs_no_ee']['pipeline_saved_pct']:.2f}% (511.7s→342.7s). "
+            f"(4) Đo tuần tự sạch Serfling vs Fixed-128: V8.5.2+T3 Q8_0 {_cbq['serfling']['wall_seconds']['median']:.2f}s vs {_cbq['fixed_128']['wall_seconds']['median']:.2f}s ({_cbq['delta_pct_median']:+.2f}%); V8.5.3 FP32 {_cbf['serfling']['wall_seconds']['median']:.2f}s vs {_cbf['fixed_128']['wall_seconds']['median']:.2f}s ({_cbf['delta_pct_median']:+.2f}%). "
+            f"(5) LOCK_v2.json song song LOCK.json gốc (bất biến): FLOW FPR 35.10% (LOCK v1 chính) vs 1.91% (LOCK v2 kiểm toán độ nhạy lệch đồng hồ)."
+        )
+
     # ===== MỤC T12 =====
     doc.add_page_break()
     base.add_h1(doc, 'T12. TỔNG HỢP KẾT QUẢ TÁI LẬP (`results/`), KIẾN TRÚC & MÃ GIẢ')

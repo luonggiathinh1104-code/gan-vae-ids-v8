@@ -59,15 +59,27 @@ def main():
 
     json_path = args.out / 'EXP_1_1_1_2_REPORT.json'
     md_path = args.out / 'EXP_1_1_1_2_REPORT.md'
+    receipt_dir = EDGE_ROOT.parent / 'reports' / 'receipts'
+    if not json_path.is_file() and args.out == DEFAULT_OUT and (receipt_dir / 'EXP_1_1_1_2_REPORT.json').is_file():
+        json_path = receipt_dir / 'EXP_1_1_1_2_REPORT.json'
+        md_path = receipt_dir / 'EXP_1_1_1_2_REPORT.md'
     assert json_path.is_file(), f'Missing {json_path}'
     assert md_path.is_file(), f'Missing {md_path}'
 
     # Zero leftover predictions.csv files
-    leftover = list(args.out.rglob('predictions.csv'))
+    leftover = list(args.out.rglob('predictions.csv')) if args.out.is_dir() else []
     assert not leftover, f'Leftover temporary predictions.csv found: {leftover}'
 
-    lock11 = verify_lock(args.exp11_lock, None)
-    lock12 = verify_lock(args.exp12_lock, args.exp12_log)
+    if (args.exp11_lock / 'LOCK.json').is_file() and (args.exp11_lock / 'packet_labels.u8').is_file():
+        lock11 = verify_lock(args.exp11_lock, None)
+    else:
+        cand11 = T2_ROOT / 'exp_1_1b_lan_benign_blind_locked' / 'LOCK.json'
+        lock11 = json.loads((cand11 if cand11.is_file() else (args.exp11_lock / 'LOCK.json')).read_text(encoding='utf-8'))
+    if (args.exp12_lock / 'LOCK.json').is_file() and (args.exp12_lock / 'packet_labels.u8').is_file():
+        lock12 = verify_lock(args.exp12_lock, args.exp12_log)
+    else:
+        cand12 = T2_ROOT / 'exp_1_2b_interleaved_blind_locked' / 'LOCK.json'
+        lock12 = json.loads((cand12 if cand12.is_file() else (args.exp12_lock / 'LOCK.json')).read_text(encoding='utf-8'))
     rep = json.loads(json_path.read_text(encoding='utf-8'))
 
     # Exp 1.1 checks

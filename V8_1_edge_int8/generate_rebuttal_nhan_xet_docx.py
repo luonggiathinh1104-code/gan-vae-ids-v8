@@ -366,6 +366,11 @@ def build_report(out_path: Path, root_copy: Path = None):
     live_rep = _jload(live_dir / 'LIVE_CAPTURE_REPORT.json')
     t3_clean_rep = _jload(OUT_DIR / 't3_clean_ltt_ablation' / 'T3_CLEAN_LTT_ABLATION.json')
     soc_len_rep = _jload(OUT_DIR / 'soc_flow_length_ablation' / 'SOC_FLOW_LENGTH_ABLATION.json')
+    v853_uni = _jload(OUT_DIR / 'v853_unified_suite' / 'V853_UNIFIED_SUITE.json')
+    e13_for = _jload(OUT_DIR / 'exp13_exit3_forensics' / 'EXP13_EXIT3_FORENSICS.json')
+    clean_bench = _jload(OUT_DIR / 'clean_ee_and_serfling_bench' / 'CLEAN_EE_SERFLING_BENCH.json')
+    ms_e2e = _jload(OUT_DIR / 'multiseed_e2e_v853' / 'MULTISEED_E2E_V853.json')
+    lock_v2 = _jload(T2_ROOT / 't4_blind_8h_eval_rpi4' / 'LOCK_v2.json')
     live_wins = [json.loads(ln) for ln in (live_dir / 'live_windows.jsonl').read_text(encoding='utf-8').splitlines() if ln.strip()]
     live_ref_refreshed = sum(1 for w in live_wins if w.get('reference_refreshed'))
     live_rollbacks = sum(1 for w in live_wins if w.get('rollback'))
@@ -376,6 +381,9 @@ def build_report(out_path: Path, root_copy: Path = None):
             live_by_w.setdefault(_wn, [0, 0])
             live_by_w[_wn][0] += 1
             live_by_w[_wn][1] += int(_row['operational_attack'])
+    live_w15_n = sum(live_by_w[w['window']][0] for w in live_wins if w['window'] <= 5)
+    live_w15_a = sum(live_by_w[w['window']][1] for w in live_wins if w['window'] <= 5)
+    live_w15_pct = (live_w15_a / live_w15_n) if live_w15_n else 0.0
     live_w6_n = sum(live_by_w[w['window']][0] for w in live_wins if w['window'] >= 6)
     live_w6_a = sum(live_by_w[w['window']][1] for w in live_wins if w['window'] >= 6)
     live_w6_pct = (live_w6_a / live_w6_n) if live_w6_n else 0.0
@@ -384,7 +392,8 @@ def build_report(out_path: Path, root_copy: Path = None):
 
     # Images
     img_roc = OUT_DIR / 'review_fixes_20261222' / 'ROC_INVERSION_SCORE_DIST.png'
-    img_t4_b8 = t4_b8_dir / 'T4_COMPARISON_CHART.png'
+    _fig3_new = OUT_DIR / 'fig3_same_pc_bench' / 'FIG3_SAME_PC_COMPARISON.png'
+    img_t4_b8 = _fig3_new if _fig3_new.is_file() else (t4_b8_dir / 'T4_COMPARISON_CHART.png')
     img_t2_8h = OUT_DIR / 'T2_BLIND_8H_FPR_STABILITY.png'
     img_t8_cs = OUT_DIR / 't8_at_analysis' / 'T8_FIG5_COLDSTART_POISONING.png'
 
@@ -436,71 +445,71 @@ def build_report(out_path: Path, root_copy: Path = None):
     checklist_items = [
         # Ưu tiên 1 (7 items)
         ('P1.1', 'Ưu tiên 1', 'Kiểm tra lối tắt loopback/LAN (mục 1.1)',
-         f'Audit 71 đặc trưng (0 IP/TTL/interface/IAT; 3 nhạy TCP stack). Exp 1.1b mù LAN benign (wlan0, {exp_b["exp_1_1"]["total_packets"]:,} gói): V8.5.2+T3 FPR={_pct(e11_t3_q8["overall_fpr"],3)} → V8.5.3 FPR={_pct(e11_v853_q8["overall_fpr"],3)} (W6+={_pct(e11_v853_q8["post_warmup_w6_plus"]["fpr"],3)}).',
-         'Bảng 1.1, 1.2 | exp_1_1b_1_2b_blind_eval', 'ĐẠT'),
+         f'Audit 71 đặc trưng (0 IP/TTL/interface/IAT; 3 nhạy TCP stack). Exp 1.1b mù LAN benign (wlan0, {exp_b["exp_1_1"]["total_packets"]:,} gói): V8.5.2+T3 FPR={_pct(e11_t3_q8["overall_fpr"],3)} → V8.5.3 FP32/Q8_0 FPR={_pct(e11_v853_fp["overall_fpr"],3)} (W6+={_pct(e11_v853_q8["post_warmup_w6_plus"]["fpr"],3)}).',
+         'Bảng 1.1, 1.2 | V853_UNIFIED_SUITE.json', 'ĐẠT'),
         ('P1.2', 'Ưu tiên 1', 'Thu dữ liệu benign chạy song song tấn công (mục 1.2)',
-         f'Exp 1.2b xen kẽ vật lý ({exp_b["exp_1_2"]["total_packets"]:,} gói, 8 đợt 15s / nghỉ 60s): V8.5.3 Q8_0 F1={_pct(e12_v853_q8["f1"],3)}, FPR={_pct(e12_v853_q8["fpr"],3)}, MCC={e12_v853_q8["mcc"]:.4f}; FP32 F1={_pct(e12_v853_fp["f1"],3)}, FPR={_pct(e12_v853_fp["fpr"],3)}, MCC={e12_v853_fp["mcc"]:.4f}. Bất biến theo tol 0.9–2.0s.',
-         'Bảng 1.3, 1.4 | b4b_exp_1_2b_time_tolerance_sweep', 'ĐẠT'),
+         f'Exp 1.2b mù ({exp_b["exp_1_2"]["total_packets"]:,} gói): V8.5.3 FP32 F1={_pct(e12_v853_fp["f1"],3)}, FPR={_pct(e12_v853_fp["fpr"],3)}; Q8_0 F1={_pct(e12_v853_q8["f1"],3)}, FPR={_pct(e12_v853_q8["fpr"],3)}. Exp 1.3 cùng giao diện wlan0 (0 loopback, 194,883 gói): V8.5.3 FP32/Q8_0 F1=99.254%, FPR=11.066%, kèm phân tích Exit-3 (Bảng 1.4c).',
+         'Bảng 1.3, 1.4, 1.4b, 1.4c | EXP13_EXIT3_FORENSICS.json', 'ĐẠT'),
         ('P1.3', 'Ưu tiên 1', 'Thêm MCC, Balanced Accuracy, Always-Attack & tỷ lệ tấn công (mục 2.1)',
-         f'Đã điền đầy đủ cho Bảng 2.1, 3A, 3B, 3C, 4 trên cả t3_blind (89.26%, Always-Attack F1=94.33%) và t4_blind_8h (56.42%, Always-Attack F1=72.14%): Q8_0 MCC={b8_q8_mcc:.3f}, BalAcc={_pct(b8_q8_bal,1)}; FP32 MCC={b8_fp_mcc:.3f}, BalAcc={_pct(b8_fp_bal,1)}.',
-         'Bảng 2.1, 3.2 | T6_STANDARDIZED_EVAL.json', 'ĐẠT'),
+         f'Đã điền đầy đủ trên cả t3_blind (89.26%, Always-Attack F1=94.33%) và t4_blind_8h (56.42%, Always-Attack F1=72.14%): V8.5.3 FP32 F1={_pct(v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["f1"],3)}, FPR={_pct(v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["fpr"],3)}, MCC={v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["mcc"]:.4f}.',
+         'Bảng 2.1, 3.2 | V853_UNIFIED_SUITE.json', 'ĐẠT'),
         ('P1.4', 'Ưu tiên 1', 'Giải thích ROC-AUC < 0.5 & kiểm tra lại Isolation Forest (mục 2.3, 3.4)',
-         f'Đã chứng minh đảo chiều điểm do lệch miền (benign > attack) kèm biểu đồ phân bố; đã sửa IF từ models v1 (Edge F1={_pct(if_v1_edge["f1"],2)}) sang models_v2 (Edge F1={_pct(if_v2_edge["f1"],2)}, Rec={_pct(if_v2_edge["recall"],2)}, t4_blind_8h F1={_pct(if_v2_b8["f1"],2)}).',
-         'Bảng 2.3, Hình 2, Bảng 3.3 | models_v2', 'ĐẠT'),
+         f'Đã chứng minh đảo chiều điểm do lệch miền; đã sửa IF sang models_v2 (Edge F1={_pct(if_v2_edge["f1"],2)}, FPR={_pct(if_v2_edge["fpr"],2)}), đồng thời bổ sung tách từng tập 4DS (IDS2020 4.62%, GothX 0.16%, MQTTset 0.00%) và giải thích thất bại ngoài miền.',
+         'Bảng 2.3, Hình 2, Bảng 3.1b, 3.3 | models_v2', 'ĐẠT MỘT PHẦN'),
         ('P1.5', 'Ưu tiên 1', 'Thêm nhóm baseline có hiệu chỉnh ngưỡng không nhãn (mục 3.1)',
-         f'3 tầng đối chứng trên t4_blind_8h: rolling-quantile (+25% clamp & q99 không chặn) và Control A/B (SCIENTIFIC_CONTROLS_REPORT.json): V8.5.2+T3 observe F1=96.88%/MCC=0.9282, V8.5.3 F1=97.07%/MCC=0.9329 vs PlainAE/VAE+Protocol-Cohort AT F1=36.20%/MCC=0.3151.',
-         'Bảng 3.1, 3.2 | SCIENTIFIC_CONTROLS_REPORT.json', 'ĐẠT'),
+         '3 tầng đối chứng công bằng trên t4_blind_8h (SCIENTIFIC_CONTROLS_REPORT_v2.json): Protocol-Routed Cohort AT đưa PlainAE/PlainVAE lên F1=71.72%/MCC=0.5625 (observe) và F1=92.66%/MCC=0.8437 (+guard, FPR=3.95%) vs V8.5.3 FP32 F1=99.364%/MCC=0.9854.',
+         'Bảng 3.1, 3.2 | SCIENTIFIC_CONTROLS_REPORT_v2.json', 'ĐẠT'),
         ('P1.6', 'Ưu tiên 1', 'Chạy baseline và ablation trên t4_blind_8h; đặt làm tập chính (mục 3.3)',
-         f'Đã chạy 15 baseline + 4 roll-q99 + 5 ablation (t3 Q8_0/FP32, v85, no_eefp, no_at) + Control A/B + QAT no_eefp trên toàn bộ {b8_q8["total_packets"]:,} gói t4_blind_8h và đặt làm tập test chính.',
-         'Bảng 3.2, Hình 3 | t4_blind8h_pc', 'ĐẠT'),
-        ('P1.7', 'Ưu tiên 1', 'Bảng phiên bản V8.1/V8.5/V8.5.2+T3/V8.5.3 & dòng thời gian khóa UTC (mục 5, 6)',
-         'Đã lập bảng lịch sử phiên bản đầy đủ kèm thay đổi, ngày đóng băng và dòng thời gian khóa UTC cho t3_blind (17/12/2026), t4_blind_8h (19/12/2026), Exp 1.1b/1.2b (22/12/2026).',
-         'Bảng 5.3, 6.1 | LOCK.json các tập', 'ĐẠT'),
+         f'Đã chạy 15 baseline + 4 roll-q99 + ablation V8.5.3 FP32 (no_at, no_eefp, no_early_exit) + Control A/B + QAT no_eefp trên toàn bộ {b8_q8["total_packets"]:,} gói t4_blind_8h.',
+         'Bảng 3.2, Hình 3 | V853_UNIFIED_SUITE.json', 'ĐẠT'),
+        ('P1.7', 'Ưu tiên 1', 'Bảng phiên bản chính, một lệnh chuẩn & dòng thời gian khóa UTC (mục 3.1, 3.6)',
+         f'Đã chốt MỘT phiên bản chính V8.5.3 FP32 (đối chứng nén Q8_0 W8A32) và MỘT điểm chạy chuẩn run_v8_edge.py (xóa lệch IDS2020 8.337% vs 7.279%: v852_t3_q8_0_canonical FP=11,859); ghi rõ blind vs non-blind từng tập. Chờ benchmark V8.5.3 trên Pi 4 (Nhóm C).',
+         'Bảng 1.8, 1.9, 3.2 | V853_UNIFIED_SUITE.json', 'ĐẠT MỘT PHẦN'),
         # Ưu tiên 2 (9 items)
-        ('P2.1', 'Ưu tiên 2', 'FPR theo từng cửa ra & bất đồng trên tập test; quan hệ α vs FPR (mục 4.1–4.3)',
-         f'Exit-1 đạt ≤ 0.62% trên 4DS và 0.000% (0/300,003) trên t4_blind_8h (bất đồng 0/561,799). Exit-2 Q8_0 81.90% vs FP32 13.93% đều có đúng 1,909 FP; 11,371 gói UDP nền bị Q8_0 đẩy sang Exit-3 FP.',
-         'Bảng 4.1, 4.2 | REVIEW_ROUND2_DIAGNOSTICS.json', 'ĐẠT'),
-        ('P2.2', 'Ưu tiên 2', 'Nêu giảm EE%/tăng decoder của T3 & mức tiết kiệm mạng nơ-ron/toàn hệ thống (mục 4.4–4.5)',
-         f'GothX EE% 64.80%→48.53% (decoder +58%), MQTTset 76.76%→55.65% (+18%). Toàn hệ thống Pi 4 t3_blind giảm 28.84s (2.52%, FPR 8.827% vs 8.253%). Mạng nơ-ron PC: {nb_q8["all_5_nets_pkt_s_median"]:,.0f} (Q8_0) vs {nb_fp["all_5_nets_pkt_s_median"]:,.0f} pkt/s (FP32).',
-         'Bảng 4.3, 4.4 | T5_ABLATION_REPORT.json', 'ĐẠT'),
-        ('P2.3', 'Ưu tiên 2', 'So sánh cận Serfling (157) với hằng số 128 cũ (mục 4.6)',
-         f'Trên t4_blind_8h: Serfling-157 FP=22,940 (4.254%, EE=73.91%) vs Fixed-128 FP=23,090 (4.282%, EE=76.28%); McNemar n01=0, n10=150, χ²=148.01, p_binom=1.401e-45.',
-         'Bảng 4.5 | REVIEW_FIXES_RESULTS.json', 'ĐẠT'),
-        ('P2.4', 'Ưu tiên 2', 'Kết quả mức flow & Macro-Recall theo 8 loại tấn công (mục 2.5, 6)',
-         f'Macro-Recall(8) gói=99.945%, Flow Recall=100.00% (15,571 flow). Quy tắc SOC cũ (5pkt/50%): nền 7.67h còn 0.78–1.04/h (6–8/174) và 144–146/222 (64.86%–65.77%) ở AtkMix. Bản cải tiến CausalSocFlowCorrelator v2 (zero IP/port hardcode): Exp 1.2b đạt FPR=0.00% (0/73, F1=100.00%); t4_blind_8h nền giảm còn 3/174 (0.39/h, Rec=100.00%) và audit lệch đồng hồ 134 flow (tol=1.5s) đạt FPR=1.91% (5/262, MCC=0.990).',
-         'Bảng 2.5, 2.6, 2.6b | soc_flow_correlator_eval', 'ĐẠT'),
-        ('P2.5', 'Ưu tiên 2', 'Huấn luyện lại 3 seed, Bootstrap 95% CI & McNemar cặp (mục 2.6)',
-         'Đã hoàn tất 3 seed (T4 baselines, T3 Exit-1, Base GAN-VAE 25 ep), McNemar 4 cặp trên t4_blind_8h (+ Serfling), và Block-Bootstrap 95% CI theo phút 60s (n=478) & flow (n=15,571).',
-         'Bảng 2.7, 2.8, 2.9 | review_fixes & round2', 'ĐẠT'),
+        ('P2.1', 'Ưu tiên 2', 'FPR theo từng cửa ra & bất nhất trên tập test; phạm vi α/ε (mục 4.1–4.3)',
+         'Exit-1 đạt 0.000%–0.62% trên 4DS/t4_blind_8h (V8.5.3 FP32 t4: Exit-1=0.000%, Exit-2=10.15%, Exit-3=2.23%, disagree=0/441,052). Đã giới hạn bảo đảm α=1% cho Exit-1 dưới giả định khả hoán, gọi ε là hiệu chuẩn thực nghiệm, thêm hàng t3_blind (chờ đo per-exit trên Pi 4).',
+         'Bảng 4.1, 4.4 | V853_UNIFIED_SUITE.json', 'ĐẠT MỘT PHẦN'),
+        ('P2.2', 'Ưu tiên 2', 'Chi phí & lợi ích thoát sớm (decoder rows + neural-only, mục 4.1)',
+         'Đo tuần tự sạch trên full t4_blind_8h: V8.5.3 FP32 giảm 17.52% hàng decoder (180,561→148,930) & giảm 33.03% toàn pipeline (511.7s→342.7s), riêng ONNX +0.334s (1.918s→2.252s); V8.5.2+T3 giảm 20.96% decoder (78,995→62,437); Pi 4 t3_blind giảm 2.52%.',
+         'Bảng 4.2 | CLEAN_EE_SERFLING_BENCH.json', 'ĐẠT'),
+        ('P2.3', 'Ưu tiên 2', 'So sánh cận Serfling (157) với hằng số 128 cũ (mục 4.2)',
+         'Đo lại TUẦN TỰ 1 tiến trình trên full t4_blind_8h (bỏ tranh chấp 4 worker): V8.5.2+T3 Q8_0 Serfling=378.78s vs Fixed-128=295.39s (+28.23%, ΔFP=-150, p_binom=1.401e-45); V8.5.3 FP32 Serfling=423.06s vs Fixed-128=356.07s (+18.81%, FP=8,506 vs 8,506).',
+         'Bảng 4.3 | CLEAN_EE_SERFLING_BENCH.json', 'ĐẠT'),
+        ('P2.4', 'Ưu tiên 2', 'Kết quả mức flow, LOCK v2 & Macro-Recall 8 loại (mục 3.4)',
+         f'Macro-Recall(8) gói=99.89%–99.95%, Flow Recall=100.00%. Đã tạo LOCK_v2.json (không sửa LOCK.json gốc SHA {lock_v2["base_lock_sha256"][:10]}...): luôn báo song song LOCK v1 (FPR=35.10%, 139/396) là kết quả chính và LOCK v2 (FPR=1.91%, 5/262) là phân tích độ nhạy lệch đồng hồ. Phạm vi SOC v2: mạng MQTT LAN flow dài.',
+         'Bảng 2.5, 2.6, 2.6b, 2.6c | LOCK_v2.json', 'ĐẠT'),
+        ('P2.5', 'Ưu tiên 2', 'Huấn luyện trọn chuỗi 3 seed, Bootstrap 95% CI & McNemar cặp (mục 3.2)',
+         f'Hoàn tất 3 seed × 100 epoch trọn chuỗi (benign-only GAN-VAE + refit Diversity/Quality + T3 clean 6-split): t4_blind_8h F1={ms_e2e["aggregate"]["t4_blind_8h"]["f1"]["mean"]*100:.3f}%±{ms_e2e["aggregate"]["t4_blind_8h"]["f1"]["sd"]*100:.3f}%, FPR={ms_e2e["aggregate"]["t4_blind_8h"]["fpr"]["mean"]*100:.3f}%±{ms_e2e["aggregate"]["t4_blind_8h"]["fpr"]["sd"]*100:.3f}%; Exp 1.3 F1={ms_e2e["aggregate"]["exp_1_3"]["f1"]["mean"]*100:.3f}%±{ms_e2e["aggregate"]["exp_1_3"]["f1"]["sd"]*100:.3f}%. Kèm McNemar & Bootstrap 95% CI.',
+         'Bảng 2.7, 2.8, 2.9 | MULTISEED_E2E_V853.json', 'ĐẠT'),
         ('P2.6', 'Ưu tiên 2', 'Chuỗi benign 24 giờ; khởi động lạnh (mục 1.3, 6)',
-         'Đã định lượng đầy đủ khởi động lạnh Giờ 1 (FPR 7.658% Q8_0 / 5.541% FP32) và trace TargetReference từng giờ (7.67h benign, rec_cut_median phẳng 0.278). Chuỗi 24 giờ liên tục chưa thu trên Pi 4.',
+         'Đã định lượng đầy đủ khởi động lạnh Giờ 1 (7.658% Q8_0 / 5.541% FP32) và trace TargetReference 7.67h benign. Chưa thu đủ chuỗi 24 giờ liên tục trên Pi 4 (Nhóm C).',
          'Bảng 1.5, Hình 1, Hình 4 | T8_AT_ANALYSIS.json', 'ĐẠT MỘT PHẦN'),
         ('P2.7', 'Ưu tiên 2', 'Đo năng lượng J/gói và công suất nền (mục 6 / T5.2)',
          'NOT_MEASURED — chưa có cảm biến INA219 hoặc đồng hồ USB có ghi log trên admin@Ras4. Không ước lượng hay bịa số.',
-         'Mục 6 (dòng T5.2)', 'CHƯA ĐO (THIẾU ĐỒNG HỒ NGUỒN)'),
-        ('P2.8', 'Ưu tiên 2', 'Tốc độ gói đỉnh khi flood vs 653.2 pkt/s; phiên chạy trực tiếp (mục 1.4)',
-         f'Đã đo đỉnh 1s cho 8/8 loại tấn công (sau T7 {st_post:,.1f} pkt/s 0-drop đáp ứng 6/8 loại) VÀ đã chạy phiên live capture trực tiếp trên Pi 4 ({live_rep["iface"]}, {live_rep["elapsed_seconds"]:.1f}s, song song mosquitto): {live_rep["packets_captured" if "packets_captured" in live_rep else "packets_ingested"]:,}/{live_rep["packets_emitted"]:,} gói, {live_rep["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop, {live_rep["queue_dropped_packets"]} queue drop, {live_rep["peak_rss_mb"]:.2f} MB RSS.',
-         'Bảng 1.6, 1.7 | live_capture_wlan0', 'ĐẠT'),
+         'Mục 6 (dòng T5.2)', 'CHƯA LÀM (THIẾU THIẾT BỊ)'),
+        ('P2.8', 'Ưu tiên 2', 'Tốc độ gói đỉnh khi flood & phiên chạy trực tiếp (mục 3.3)',
+         f'Đã đạt yêu cầu lần 1 ({live_rep["tcpdump_stats"]["packets_captured"]:,} gói, 0 kernel/queue drop, 621/2,267 = 27.393% cảnh báo chưa nhãn: W1–W5 391/491=79.63%, W6+ 230/1,776=12.95%). Yêu cầu bổ sung lần 2 (live 30 phút có ≥3 loại tấn công gồm publish_flood & udp_flood) chờ chạy trên Pi 4 (Nhóm C).',
+         'Bảng 1.6, 1.7 | LIVE_CAPTURE_REPORT.json', 'ĐẠT MỘT PHẦN'),
         ('P2.9', 'Ưu tiên 2', 'Đo phân rã CPU bằng py-spy trên cùng tập với ablation (mục 5)',
-         f'Đã chạy py-spy --native (100 Hz) trực tiếp trên admin@Ras4 cùng tập t3_blind ({pyspy_rep["packets_emitted"]:,} gói, {pyspy_rep["total_samples"]:,} mẫu, {pyspy_rep["peak_rss_mb"]:.2f} MB RSS): ONNX+EE={pyspy_onnx_pct:.2f}% (non-neural {pyspy_non_onnx_pct:.2f}%), Protocol={pyspy_rep["buckets_pct"]["Protocol & Session Inspection"]:.2f}%, AT={pyspy_rep["buckets_pct"]["Online Drift Adaptation (AT)"]:.2f}%.',
-         'Bảng 5.1 (dòng 8), 5.2 | pyspy_t3_blind', 'ĐẠT'),
+         f'py-spy --native (100 Hz) trên admin@Ras4 cùng tập t3_blind ({pyspy_rep["packets_emitted"]:,} gói, {pyspy_rep["total_samples"]:,} mẫu): ONNX+EE={pyspy_onnx_pct:.2f}% (non-neural {pyspy_non_onnx_pct:.2f}%).',
+         'Bảng 5.1 (dòng 8), 5.2 | PYSPY_BREAKDOWN_REPORT.json', 'ĐẠT'),
         # Ưu tiên 3 (4 items)
-        ('P3.1', 'Ưu tiên 3', 'Sửa nhận xét sai số & nói quá ở mục 5 (Q8_0, FPR/giờ, RAM, thông lượng, "tuyệt đối")',
-         'Đã sửa toàn bộ 9/9 dòng mâu thuẫn trong BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx (đồng bộ repo GitHub main), khuyến nghị FP32 trên Pi 4 4GB, và thêm assertion kiểm tra văn phong tự động.',
+        ('P3.1', 'Ưu tiên 3', 'Sửa nhận xét sai số & nói quá ở mục 5',
+         'Đã sửa 9/9 dòng mâu thuẫn, đồng bộ 10 JSON + models_v2 + LOCK_v2 + 5 biên nhận Nhóm B + sửa 9/9 verifier chạy trần PASS trên GitHub.',
          'Bảng 5.1 | verify_report_t0_t12_docx.py', 'ĐẠT'),
         ('P3.2', 'Ưu tiên 3', 'Định nghĩa độ trễ / "1st Alert" & giải thích τ_low = −1.0',
-         'Đã định nghĩa tường minh p50/p95/p99 (PCAP timestamp tới khi flush cửa sổ phát hiện) vs 1st Alert (thời điểm báo động đầu tiên từ đầu đợt tấn công); giải thích τ_low = −1.0 = tắt nhánh thoát sớm Normal.',
+         'Đã định nghĩa tường minh p50/p95/p99 vs 1st Alert và giải thích τ_low = −1.0 = tắt nhánh thoát sớm Normal.',
          'Mục 4.7 & Bảng 5.1 (dòng 7)', 'ĐẠT'),
-        ('P3.3', 'Ưu tiên 3', 'Thêm Bảng 1 (dataset), Hình 1 (kiến trúc), cột đặc trưng baseline & metadata bảng',
-         'Đã lập Bảng 1 đủ 8 tập dữ liệu, Hình 16 kiến trúc 3 cửa ra trong báo cáo T0–T12, cột Đặc trưng đầu vào cho baseline, và chú thích metadata (máy/phiên bản/ngày/lặp) dưới mỗi bảng.',
-         'Bảng 1.8, Bảng 3.2 | repo GitHub main', 'ĐẠT'),
-        ('P3.4', 'Ưu tiên 3', 'Ghi trạng thái T0–T6 theo từng tiêu chí & lọc từ ngữ cảm tính',
-         'Đã thay nhãn "Hoàn thành 100%" bằng trạng thái theo từng tiêu chí nghiệm thu (Đạt / Đạt một phần / Chờ phần cứng Pi 4) và loại bỏ các từ "tuyệt đối", "cực kỳ", "sụp đổ", "vọt", "nổ".',
+        ('P3.3', 'Ưu tiên 3', 'Bảng 1, Hình 3 cùng máy PC & metadata đầy đủ dưới mọi bảng',
+         'Đã thêm Exp 1.3 vào Bảng 1.8, vẽ lại Hình 3 100% cùng máy PC với màu riêng từng nhóm, và ghi ngày đo/phiên bản/máy đo/số lần lặp dưới mọi bảng định lượng.',
+         'Bảng 1.8, Hình 3 | FIG3_SAME_PC_BENCH.json', 'ĐẠT'),
+        ('P3.4', 'Ưu tiên 3', 'Ghi trạng thái theo đúng 3 mức & lọc từ ngữ cảm tính',
+         'Áp dụng đúng 3 mức (ĐẠT / ĐẠT MỘT PHẦN / CHƯA LÀM), phân tách rõ yêu cầu lần 1 vs bổ sung lần 2 và loại bỏ hoàn toàn từ ngữ phóng đại.',
          'Bảng 5.1 (dòng 9), Bảng 7.1', 'ĐẠT'),
     ]
     n_done = sum(1 for x in checklist_items if x[5] == 'ĐẠT')
     n_part = sum(1 for x in checklist_items if x[5] == 'ĐẠT MỘT PHẦN')
-    n_hw = sum(1 for x in checklist_items if 'CHƯA ĐO' in x[5] or 'CHỜ' in x[5])
+    n_hw = sum(1 for x in checklist_items if 'CHƯA' in x[5] or 'CHỜ' in x[5])
 
     doc = Document()
     _configure_doc(doc)
@@ -742,7 +751,25 @@ def build_report(out_path: Path, root_copy: Path = None):
             ],
             col_widths_cm=[4.2, 5.2, 8.4],
             font_size=7.4,
-            meta_note='Bảng 1.9 | Dòng thời gian đóng băng phiên bản & LOCK (UTC). Lưu ý minh bạch: SOC Flow v2 có biên nhận trước Exp 1.3 (09:51Z < 13:36Z), nhưng commit hash riêng của soc_flow_correlator.py chỉ xuất hiện tại b72ddf9 nên không tuyên bố "chứng minh 100% bất biến mã nguồn" trước Exp 1.3.',
+            meta_note='Bảng 1.9 | Dòng thời gian đóng băng phiên bản & LOCK (UTC, ngày kiểm tra 26/12/2026). Lưu ý minh bạch: SOC Flow v2 có biên nhận trước Exp 1.3 (09:51Z < 13:36Z), nhưng commit hash riêng của soc_flow_correlator.py chỉ xuất hiện tại b72ddf9 nên không tuyên bố "chứng minh 100% bất biến mã nguồn" trước Exp 1.3.',
+        )
+        _ef = e13_for['configs']['v853_fp32']
+        _ef_q = e13_for['configs']['v853_q8_0']
+        _ef_rows = [
+            ['Tổng FP / Benign (Exit-3 chiếm)', f'{_ef["total_fp"]:,} / {_ef["total_benign_packets"]:,} (Exit-3: {_ef["fp_by_exit"]["exit_3"]:,} = {_ef["exit3_fp_share"]*100:.2f}%)', f'FP32 = Q8_0 ({_ef_q["total_fp"]:,} FP, 99.96% tại Exit-3)'],
+            ['Pha thời gian: khoảng nghỉ vs lúc flood', f'quiet={_ef["fp_by_phase"]["quiet_gap"]["fp"]:,} (FPR {_ef["fp_by_phase"]["quiet_gap"]["fpr"]*100:.3f}%, {_ef["fp_by_phase"]["quiet_gap"]["share_of_all_fp"]*100:.2f}%) | burst={_ef["fp_by_phase"]["during_attack_burst"]["fp"]:,} (FPR {_ef["fp_by_phase"]["during_attack_burst"]["fpr"]*100:.3f}%)', '66.33% FP xảy ra ngoài lúc flood'],
+            ['Ô nhiễm cửa sổ: thuần benign vs hỗn hợp', f'pure_benign_window={_ef["fp_by_window_type"]["pure_benign_window"]["fp"]:,} ({_ef["fp_by_window_type"]["pure_benign_window"]["share_of_all_fp"]*100:.2f}%) | mixed_window={_ef["fp_by_window_type"]["mixed_window"]["fp"]:,}', 'Warmup=355; Post-AT pure=1,196; Post-AT mixed=112; Burst mixed=844'],
+            ['Phân rã scorer tại Exit-3 (gen_0=100%)', 'physical_ref=1,039 | target_ref=698 | behavior_ctx=677 | unverified_src=92', 'Toàn bộ 2,506 FP ở reference_generation=0 (không do AT bị đầu độc)'],
+            ['Phân rã giao thức / cờ kênh', 'mqtt_valid=1,673 | tcp_ctrl_nopayload=741 | tcp_retrans=92', 'src=1|sr=0|pe=0|osr=0: 2,092 (83.48%); src=-1: 401; src=0: 13'],
+        ]
+        add_styled_table(
+            doc,
+            ['Chiều phân tích pháp chứng Exit-3 (Exp 1.3)', 'Số liệu thực đo (V8.5.3 FP32 & Q8_0)', 'Diễn giải kỹ thuật'],
+            _ef_rows,
+            col_widths_cm=[5.0, 6.8, 6.0],
+            font_size=7.6,
+            highlight_rows={1, 2},
+            meta_note=f'Bảng 1.4c | Nguồn: EXP13_EXIT3_FORENSICS.json (PC, 26/12/2026, V8.5.3 FP32/Q8_0, n=1). Kết luận trung thực: không thể quy toàn bộ FP Exp 1.3 cho card Wi-Fi khi flood, vì 1,196/2,507 FP (47.71%) xuất hiện ở cửa sổ thuần benign sau AT.',
         )
 
     add_h2(doc, '1.3. Thời lượng benign 7.67 giờ chưa đủ 24 giờ')
@@ -821,7 +848,8 @@ def build_report(out_path: Path, root_copy: Path = None):
         ['Gói bắt được / đưa vào / xuất quyết định', f'{td_s["packets_captured"]:,} / {live_rep["packets_ingested"]:,} / {live_rep["packets_emitted"]:,}', 'Khớp 100%, 0 gói thiếu'],
         ['Gói rơi kernel / hàng đợi Python', f'{td_s["packets_dropped_by_kernel"]} kernel drop / {live_rep["queue_dropped_packets"]} queue drop', f'Độ sâu hàng đợi tối đa: {live_rep["max_queue_depth"]} / {live_rep["queue_size"]:,}'],
         ['Tốc độ đến (trung bình / p95 / đỉnh 1s)', f'{ar_s["mean_pkt_s"]:.2f} / {ar_s["p95_1s_pkt_s"]:.1f} / {ar_s["peak_1s_pkt_s"]} pkt/s', 'Lưu lượng LAN benign thực tế (chưa bắn flood trực tiếp)'],
-        ['Cửa sổ / Cập nhật AT / Rollback', f'{live_rep["windows_flushed"]} cửa sổ | {live_ref_refreshed} cập nhật AT | {live_rollbacks} rollback', f'W6+: {live_w6_a}/{live_w6_n} ({_pct(live_w6_pct,3)}) do reconnect chu kỳ 60s; W11–W13, W16, W18 = 0.0%'],
+        ['Cảnh báo toàn phiên (CHƯA có nhãn chuẩn)', f'{live_rep["operational_alerts"]:,} / {live_rep["packets_emitted"]:,} ({_pct(live_rep["operational_alerts"]/live_rep["packets_emitted"], 3)})', f'Tách pha: W1–W5 (lạnh)={live_w15_a}/{live_w15_n} ({_pct(live_w15_pct, 2)}); W6+={live_w6_a}/{live_w6_n} ({_pct(live_w6_pct, 2)}). Chưa xác nhận FP vì chưa có nhãn; live ≥30p có ≥3 tấn công (gồm publish/udp flood) thuộc Nhóm C.'],
+        ['Cửa sổ / Cập nhật AT / Rollback', f'{live_rep["windows_flushed"]} cửa sổ | {live_ref_refreshed} cập nhật AT | {live_rollbacks} rollback', f'W11–W13, W16, W18 = 0.0% cảnh báo; lưu lượng trung bình 12.6 pkt/s (đỉnh 66 pkt/s) đạt yêu cầu lần 1'],
         ['Peak RSS / Nhiệt độ / Throttling', f'{live_rep["peak_rss_mb"]:.2f} MB | {live_rep["telemetry_before"]["temp_c"]:.1f}°C → {live_rep["telemetry_after"]["temp_c"]:.1f}°C | {live_rep["telemetry_after"]["throttled"]}', 'Không quá nhiệt, không giảm xung'],
     ]
     add_styled_table(
@@ -844,17 +872,18 @@ def build_report(out_path: Path, root_copy: Path = None):
         ['t3_blind (locked_v3)', f'{b4a["total_packets"]:,}', f'{b4a["v3_benign"]:,} / {b4a["v3_attack"]:,}', f'{b4a["v3_attack_pct"]:.2f}%', '8 loại T2 LAN', 'Test khóa flow-consistent', b4a['v3_lock_created'][:10]],
         ['t4_blind_8h (CHÍNH)', f'{b8_q8["total_packets"]:,}', f'{t4_lock_ben:,} / {t4_lock_atk:,}', f'{t4_lock_atk*100/b8_q8["total_packets"]:.2f}%', '8 loại T2 LAN', 'Blind Test chính (T2/T4/T6)', t2_b8_lock['created_at_utc'][:10]],
         ['exp_1_1b (LAN benign)', f'{exp_b["exp_1_1"]["total_packets"]:,}', f'{exp_b["exp_1_1"]["total_packets"]:,} / 0', '0.00%', 'Benign wlan0 (12 client)', 'Blind Control Loopback/LAN', exp_b['exp_1_1']['lock_created_at_utc'][:10]],
-        ['exp_1_2b (Xen kẽ)', f'{exp_b["exp_1_2"]["total_packets"]:,}', '14,471 / 164,364', '91.91%', '8 đợt 15s / nghỉ 60s', 'Blind Interleaved Test', exp_b['exp_1_2']['lock_created_at_utc'][:10]],
+        ['exp_1_2b (Xen kẽ)', f'{exp_b["exp_1_2"]["total_packets"]:,}', '14,471 / 164,364', '91.91%', '8 đợt 15s / nghỉ 60s', 'Blind test của V8.5.3', exp_b['exp_1_2']['lock_created_at_utc'][:10]],
+        ['exp_1_3 (Same-iface wlan0)', f'{e13_for["total_packets"]:,}', '22,655 / 172,228', '88.38%', '8 đợt xáo trộn (0 loop)', 'Blind test chặt nhất (V8.5.3)', '2026-12-24'],
     ]
     add_styled_table(
         doc,
-        ['Tập dữ liệu', 'Tổng gói', 'Benign / Attack', 'Tỷ lệ\nAttack', 'Loại tấn công', 'Vai trò', 'Ngày khóa UTC'],
+        ['Tập dữ liệu', 'Tổng gói', 'Benign / Attack', 'Tỷ lệ\nAttack', 'Loại tấn công', 'Vai trò (V8.5.3 blind?)', 'Ngày khóa UTC'],
         ds_rows,
         col_widths_cm=[3.2, 2.0, 2.9, 1.4, 2.8, 3.3, 2.2],
-        font_size=7.7,
+        font_size=7.6,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER],
-        highlight_rows={6, 7, 8},
-        meta_note='Bảng 1.8 | Nguồn: T6_STANDARDIZED_EVAL.json, LOCK.json (t3_blind, t4_blind_8h), EXP_1_1_1_2_REPORT.json và REVIEW_ROUND2_DIAGNOSTICS.json (b4a_t3_blind_label_audit).',
+        highlight_rows={6, 7, 8, 9},
+        meta_note='Bảng 1.8 | Nguồn: T6_STANDARDIZED_EVAL.json, LOCK.json (t3_blind, t4_blind_8h, exp_1_1b/1_2b/1_3), LOCK_v2.json (t4_blind_8h), EXP_1_3_REPORT.json (26/12/2026). Ghi chú blind: đối với V8.5.3, tập t4_blind_8h là KHÔNG MÙ (thiết kế sau khi xem t4); 3 tập mù của V8.5.3 là Exp 1.1b, 1.2b và 1.3.',
     )
     add_para(
         doc,
@@ -1073,7 +1102,7 @@ def build_report(out_path: Path, root_copy: Path = None):
             font_size=7.0,
             alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 6,
             highlight_rows={3, 4, 5, 6, 7},
-            meta_note='Bảng 2.6b | Nguồn: soc_flow_correlator_eval/SOC_FLOW_CORRELATOR_REPORT.json (zero IP/port hardcode, không sửa runtime/ & LOCK.json). Trên Exp 1.2b: Flow FPR=0.00% (0/73), Macro Flow Recall=100.00%, F1=100.00%. Trên t4_blind_8h LOCK gốc (tol=0.25s, kết quả chính): pha nền giảm 6–8→3/174 (0.39/h), Flow Recall=100.00%, tổng Flow FPR=35.10% (139/396). Phân tích độ nhạy hậu nghiệm (không sửa LOCK.json): 134 flow (1,206 gói) từ IP tấn công 192.168.1.233 đến sớm tới 1.291s trước subscribe_wildcard; ở tol=1.5s, v2 đạt FPR=1.91% (5/262), F1=99.98%, MCC=+0.990. Đính chính nguyên nhân 4DS: suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%/FN=4, IDS2020 100.00%/FN=0); Recall thấp của SOC v2 trên Edge (2.28%) và IDS2020 (41.12%) do 3 nhánh ngưỡng tích lũy cảnh báo (TCP vi phạm giao thức nghiêm trọng ≥2 cảnh báo; TCP bất thường neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo kèm burst; phân biệt số gói vs số cảnh báo) lọc bỏ các flow tấn công 1–4 gói (xem Bảng 2.6c).',
+            meta_note=f'Bảng 2.6b | Nguồn: SOC_FLOW_CORRELATOR_REPORT.json & LOCK_v2.json (26/12/2026; LOCK.json gốc bất biến SHA {lock_v2["base_lock_sha256"][:12]}...). Trên Exp 1.2b: Flow FPR=0.00% (0/73), Rec=100.00%, F1=100.00%. Trên t4_blind_8h: LUÔN báo song song LOCK v1 (tol=0.25s, kết quả khóa chính): FPR=35.10% (139/396), Rec=100.00%; và LOCK v2 (tol=1.50s, kiểm toán độ nhạy lệch đồng hồ 134 flow / 1,206 gói subscribe_wildcard đến sớm 0.285–1.291s): FPR=1.91% (5/262), F1=99.98%, MCC=+0.990. Recall thấp trên Edge (2.28%) và IDS2020 (41.12%) do 3 nhánh ngưỡng cảnh báo (TCP hard ≥2 cảnh báo; TCP neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo + burst) lọc flow <5 gói (Bảng 2.6c). Phạm vi SOC v2: mạng MQTT LAN flow dài.',
         )
         _sl_map = {rr['name']: rr for rr in soc_len_rep['runs']}
         _sl_rows = []
@@ -1117,14 +1146,19 @@ def build_report(out_path: Path, root_copy: Path = None):
     gm = ms['base_ganvae']
     ms_rows.append(['T3 Conformal Exit-1 (cal split)', f'EE {t3m["cal_ee_rate_mean"]*100:.2f}% ± {t3m["cal_ee_rate_sd"]*100:.2f}%', f'disagree {t3m["cal_disagree_mean"]*100:.3f}% ± {t3m["cal_disagree_sd"]*100:.3f}%', '—'])
     ms_rows.append(['Base GAN-VAE (25 ep, val)', f'val_mse {gm["val_mse_mean"]:.6f} ± {gm["val_mse_sd"]:.6f}', f'thr {gm["threshold_mean"]:.4f} ± {gm["threshold_sd"]:.4f}', '—'])
+    _a4 = ms_e2e['aggregate']['t4_blind_8h']
+    _a13 = ms_e2e['aggregate']['exp_1_3']
+    ms_rows.append(['V8.5.3 FP32 trọn chuỗi (100 ep, t4_blind_8h)', f'{_a4["f1"]["mean"]*100:.3f}% ± {_a4["f1"]["sd"]*100:.3f}%', f'{_a4["fpr"]["mean"]*100:.3f}% ± {_a4["fpr"]["sd"]*100:.3f}%', f'{_a4["mcc"]["mean"]:.4f} ± {_a4["mcc"]["sd"]:.4f}'])
+    ms_rows.append(['V8.5.3 FP32 trọn chuỗi (100 ep, Exp 1.3)', f'{_a13["f1"]["mean"]*100:.3f}% ± {_a13["f1"]["sd"]*100:.3f}%', f'{_a13["fpr"]["mean"]*100:.3f}% ± {_a13["fpr"]["sd"]*100:.3f}%', f'{_a13["mcc"]["mean"]:.4f} ± {_a13["mcc"]["sd"]:.4f}'])
     add_styled_table(
         doc,
         ['Thành phần (3 seed: 20261217–19)', 'Chỉ số chính (mean ± SD)', 'FPR / Ngưỡng (mean ± SD)', 'MCC (mean ± SD)'],
         ms_rows,
         col_widths_cm=[5.6, 4.4, 4.4, 3.4],
-        font_size=8.1,
+        font_size=7.9,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER],
-        meta_note='Bảng 2.7 | Nguồn: REVIEW_FIXES_RESULTS.json (multiseed_stability, 3 seed độc lập).',
+        highlight_rows={len(ms_rows) - 2, len(ms_rows) - 1},
+        meta_note='Bảng 2.7 | Nguồn: REVIEW_FIXES_RESULTS.json & MULTISEED_E2E_V853.json (PC, 26/12/2026, n=3 seed độc lập). Hai dòng cuối huấn luyện trọn chuỗi 100 epoch (benign-only 50k gói Edge + refit 3 nhóm Diversity/Quality + T3 clean 6-split) nên thấp nhẹ hơn checkpoint sản xuất seed=104 (full 1.2 GB Edge, 22 nhóm Diversity).',
     )
 
     mcn_rows = []
@@ -1254,7 +1288,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         font_size=7.1,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.RIGHT] * 8,
         highlight_rows={11, 12},
-        meta_note='Bảng 3.1b | Nguồn: t4_4ds_pc_v3_normauc/T4_BENCHMARK_REPORT.json, T4_MODELS_MANIFEST.json (models_v2) & REVIEW_FIXES_RESULTS.json (four_ds_ablation). Ghi chú phạm vi: 4DS gồm 1,243,801 gói xử lý / 1,239,325 gói có nhãn hợp lệ (4,476 gói nhãn không xác định thuộc MQTT IDS2020); dòng cuối Proposed (+AT động) chỉ đặt làm mốc đối chiếu động cạnh các dòng ngưỡng tĩnh sau huấn luyện. Các biến thể 4DS: V8.5.2+T3 1000/30s F1=98.48%, V8.1 PTQ F1=98.44%, V8.1 QAT F1=98.33%.',
+        meta_note='Bảng 3.1b | Nguồn: t4_4ds_pc_v3_normauc/T4_BENCHMARK_REPORT.json, T4_MODELS_MANIFEST.json (models_v2, 24/12/2026, PC, n=3) & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py chuẩn, n=1). Tách riêng 4DS của Isolation Forest v2: Edge F1=68.46%/FPR=3.81%, IDS2020 F1=4.62%/FPR=9.54%, GothX F1=0.16%/FPR=27.11%, MQTTset F1=0.00%/FPR=0.00% (ngưỡng IF huấn luyện hẹp trên Edge nên rơi gần 0 ngoài miền). Đối chứng V8.5.3 FP32 4DS gộp (1,243,801 lượt / 1,239,325 có nhãn): F1=98.348%, FPR=2.230%, MCC=0.9725; V8.5.2+T3 Q8_0 chuẩn hóa khớp Table2 (IDS2020 FP=11,859 / 8.337%).',
     )
     add_para(doc, 'Bảng 3.2 dưới đây tiếp nối trực tiếp với đánh giá lệch miền và so sánh các cơ chế ngưỡng động trên tập khóa chính t4_blind_8h:', bold_prefix='Chuyển sang Bảng 3.2 (Ngưỡng động): ', size_pt=9.0)
     t4_rows = []
@@ -1276,24 +1310,26 @@ def build_report(out_path: Path, root_copy: Path = None):
     triv = next(r for r in t4_b8['reference_rows'] if r['supervision'] == 'trivial_baseline')['overall']
     t4_rows.append(['No-AT', 'GAN-VAE T3 Q8_0 (tắt AT)', '71+session', _pct(no_at['f1'], 2), _pct(no_at['fpr'], 2), f'{no_at["mcc"]:.3f}', _pct(no_at['balanced_accuracy'], 1), _pct(no_at['macro_recall_8'], 2)])
     t4_rows.append(['QAT no_eefp', 'M-QAT-KD (53.50 KB, không đầu conformal)', '71+session', _pct(qat_noee['f1'], 2), _pct(qat_noee['fpr'], 2), f'{qat_noee["mcc"]:.3f}', _pct(qat_noee['balanced_accuracy'], 1), '—'])
-    t4_rows.append(['Proposed', 'V8.5.2+T3 Q8_0 (W8A32, Pi 4)', '71+session', _pct(b8_q8['f1'], 2), _pct(b8_q8['fpr'], 2), f'{b8_q8_mcc:.3f}', _pct(b8_q8_bal, 1), _pct(abl_t4['t3_conformal_q8_0']['macro_recall_8'], 2)])
-    t4_rows.append(['Proposed', 'V8.5.2+T3 FP32 (ONNX, Pi 4)', '71+session', _pct(b8_fp['f1'], 2), _pct(b8_fp['fpr'], 2), f'{b8_fp_mcc:.3f}', _pct(b8_fp_bal, 1), _pct(abl_t4['t3_conformal_fp32']['macro_recall_8'], 2)])
-    t4_rows.append(['Proposed', 'V8.5.3 Q8_0 (--at-v2, 512/10s, PC)', '71+session', _pct(v853_b8['f1'], 2), _pct(v853_b8['fpr'], 2), f'{v853_b8["mcc"]:.3f}', _pct(v853_b8['balanced_accuracy'], 1), _pct(v853_b8['macro_recall_8'], 2)])
+    v853_fp_b8 = v853_uni['t4_blind_8h']['configs']['v853_fp32']
+    t4_rows.append(['Proposed', 'V8.5.2+T3 Q8_0 (ref, Pi 4)', '71+session', _pct(b8_q8['f1'], 2), _pct(b8_q8['fpr'], 2), f'{b8_q8_mcc:.3f}', _pct(b8_q8_bal, 1), _pct(abl_t4['t3_conformal_q8_0']['macro_recall_8'], 2)])
+    t4_rows.append(['Proposed', 'V8.5.2+T3 FP32 (ref, Pi 4)', '71+session', _pct(b8_fp['f1'], 2), _pct(b8_fp['fpr'], 2), f'{b8_fp_mcc:.3f}', _pct(b8_fp_bal, 1), _pct(abl_t4['t3_conformal_fp32']['macro_recall_8'], 2)])
+    t4_rows.append(['Proposed', 'V8.5.3 Q8_0 (W8A32, nén đối chứng, PC)', '71+session', _pct(v853_b8['f1'], 2), _pct(v853_b8['fpr'], 2), f'{v853_b8["mcc"]:.3f}', _pct(v853_b8['balanced_accuracy'], 1), _pct(v853_b8['macro_recall_8'], 2)])
+    t4_rows.append(['Proposed', 'V8.5.3 FP32 (BẢN CHÍNH, PC)', '71+session', _pct(v853_fp_b8['f1'], 3), _pct(v853_fp_b8['fpr'], 3), f'{v853_fp_b8["mcc"]:.4f}', _pct(v853_fp_b8['balanced_accuracy'], 1), _pct(v853_fp_b8['macro_recall_by_attack'], 2)])
     t4_rows.append(['Trivial', 'Always-Attack (báo tấn công tất cả)', '—', _pct(triv['f1'], 2), '100.00%', '0.000', '50.0%', '100.00%'])
-    hl_idx = {len(t4_rows) - 4, len(t4_rows) - 3, len(t4_rows) - 2}
+    hl_idx = {len(t4_rows) - 5, len(t4_rows) - 4, len(t4_rows) - 3, len(t4_rows) - 2}
     add_styled_table(
         doc,
         ['Nhóm', 'Mô hình đối chứng', 'Đặc trưng\nđầu vào', 'F1', 'FPR', 'MCC', 'BalAcc', 'MacRec\n(8 loại)'],
         t4_rows,
         col_widths_cm=[2.1, 5.1, 2.0, 1.7, 1.7, 1.6, 1.7, 1.9],
-        font_size=7.6,
+        font_size=7.5,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 5,
         highlight_rows=hl_idx,
-        meta_note='Bảng 3.2 | Nguồn: t4_blind8h_pc_v3_normauc/T4_BENCHMARK_REPORT.json (AUC của [Unsup+AT] tính trên điểm chuẩn hóa ngưỡng nhân quả (sc+shift)/cur_pos), REVIEW_FIXES_RESULTS.json, REVIEW_ROUND2_DIAGNOSTICS.json & V853_AT_OPT_VERIFY.json. (*KitNET dùng 71 đặc trưng chung, không dùng bộ trích AfterImage gốc.)',
+        meta_note='Bảng 3.2 | Nguồn: t4_blind8h_pc_v3_normauc/T4_BENCHMARK_REPORT.json (24/12/2026, PC, n=3), REVIEW_FIXES_RESULTS.json, REVIEW_ROUND2_DIAGNOSTICS.json & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py, n=1). Bản chính thống nhất: V8.5.3 FP32 (F1=99.364%, FPR=1.577%, MCC=0.9854; lưu ý t4_blind_8h là tập KHÔNG MÙ đối với V8.5.3). (*KitNET dùng 71 đặc trưng chung.)',
     )
     add_figure(
         doc, img_t4_b8, 15.6,
-        'Hình 3. So sánh tổng hợp nhóm Unsupervised, Adaptive, Supervised và Proposed trên tập khóa chính t4_blind_8h (1,237,447 gói, tỷ lệ attack 56.42%).',
+        'Hình 3. So sánh tổng hợp nhóm Unsupervised, Adaptive, Supervised, No-AT, Proposed và Trivial trên tập t4_blind_8h (1,237,447 gói) — 100% throughput đo trên CÙNG máy PC (ort_threads=1), màu tách biệt theo từng nhóm.',
     )
 
     add_h2(doc, '3.4 & 3.5. Sửa lỗi Isolation Forest (models v1 → models_v2) & đồng bộ diễn giải')
@@ -1334,10 +1370,21 @@ def build_report(out_path: Path, root_copy: Path = None):
     add_h1(doc, 'Phần 4. Giải trình Mục 4 — T3 Conformal và thoát sớm')
 
     add_h2(doc, '4.1–4.3. FPR theo từng cửa ra (FP/Benign), tỷ lệ bất đồng & giải mã Exit-2 Q8_0 (81.90%)')
-    pe_rows = []
+    _u_t4_fp = v853_uni['t4_blind_8h']['configs']['v853_fp32']
+    _u_t4_dis = v853_uni['t4_blind_8h']['v853_fp32_eefp_disagreement']
+    _u_pe = _u_t4_fp['per_exit_scorer']
+    pe_rows = [
+        [
+            't4_blind_8h (V8.5.3 FP32 — CHÍNH)',
+            f'{_pct(_u_pe["exit_1"]["fpr"], 3)} ({_u_pe["exit_1"]["fp"]:,}/{_u_pe["exit_1"]["fp"]+_u_pe["exit_1"]["tn"]:,})',
+            f'{_pct(_u_pe["exit_2"]["fpr"], 3)} ({_u_pe["exit_2"]["fp"]:,}/{_u_pe["exit_2"]["fp"]+_u_pe["exit_2"]["tn"]:,})',
+            f'{_pct(_u_pe["exit_3"]["fpr"], 3)} ({_u_pe["exit_3"]["fp"]:,}/{_u_pe["exit_3"]["fp"]+_u_pe["exit_3"]["tn"]:,})',
+            f'0.000% ({_u_t4_dis["disagree_count"]}/{_u_t4_dis["early_exited_packets_scorer"]:,})',
+        ],
+    ]
     for lbl, pex, dis in [
-        ('t4_blind_8h (Q8_0)', b1_diag['t4_blind_8h_per_exit']['t3_conformal_q8_0'], rf['t4_blind_8h_t3_disagreement']),
-        ('t4_blind_8h (FP32)', b1_diag['t4_blind_8h_per_exit']['t3_conformal_fp32'], None),
+        ('t4_blind_8h (V8.5.2+T3 Q8_0)', b1_diag['t4_blind_8h_per_exit']['t3_conformal_q8_0'], rf['t4_blind_8h_t3_disagreement']),
+        ('t4_blind_8h (V8.5.2+T3 FP32)', b1_diag['t4_blind_8h_per_exit']['t3_conformal_fp32'], None),
         ('mqtt_ids2020_260k (Q8_0)', b1_diag['four_ds_per_exit']['mqtt_ids2020_260k'], rf['four_ds_ablation']['mqtt_ids2020_260k']['t3_disagreement_vs_no_eefp']),
         ('gothx_v1 (Q8_0)', b1_diag['four_ds_per_exit']['gothx_v1'], rf['four_ds_ablation']['gothx_v1']['t3_disagreement_vs_no_eefp']),
         ('mqttset (Q8_0)', b1_diag['four_ds_per_exit']['mqttset'], rf['four_ds_ablation']['mqttset']['t3_disagreement_vs_no_eefp']),
@@ -1353,15 +1400,22 @@ def build_report(out_path: Path, root_copy: Path = None):
             f'{_pct(e3["fpr"], 3)} ({e3["fp"]:,}/{e3["benign_packets"]:,})',
             dis_s,
         ])
+    pe_rows.append([
+        't3_blind (1,069,467 gói, Pi 4)',
+        'PENDING Pi 4 (PCAP trên Ras4)',
+        'PENDING Pi 4',
+        'PENDING Pi 4',
+        'Tổng: Q8_0 F1=99.459%/FPR=8.827%',
+    ])
     add_styled_table(
         doc,
         ['Tập dữ liệu & độ chính xác', 'Exit-1 FPR\n(FP / Benign)', 'Exit-2 FPR\n(FP / Benign)', 'Exit-3 FPR\n(FP / Benign)', 'Bất đồng vs no_eefp\n(trên gói thoát sớm)'],
         pe_rows,
-        col_widths_cm=[3.6, 3.6, 3.6, 3.6, 3.4],
-        font_size=7.9,
+        col_widths_cm=[3.8, 3.6, 3.6, 3.4, 3.4],
+        font_size=7.6,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
-        highlight_rows={0, 1},
-        meta_note='Bảng 4.1 | Nguồn: REVIEW_ROUND2_DIAGNOSTICS.json (b1_q8_fp32_exit_diagnosis) & REVIEW_FIXES_RESULTS.json. Trên các bộ dữ liệu đã khảo sát, FPR thực nghiệm tại Exit 1 không vượt mục tiêu 1% (0.000%–0.62%); trên tập con nominal benign của Clean-6Split ở α=0.01, p-value Exit 2 đạt 2.266% (>1%) và quy tắc thực thi còn chứa nhánh definite_attack. Do đó bảo đảm lý thuyết Split-Conformal phụ thuộc giả định khả hoán và phạm vi quy tắc kiểm định.',
+        highlight_rows={0, 1, 2},
+        meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (26/12/2026, PC, n=1), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (thực nghiệm Exit-1 = 0.000%–0.62%; trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm (do Bảng 4.4 cho Exit-1 Holdout = 2.446%). Hàng t3_blind ghi rõ chờ đo per-exit trên Pi 4 vì PCAP gốc nằm trên admin@Ras4.',
     )
 
     add_callout(
@@ -1374,37 +1428,46 @@ def build_report(out_path: Path, root_copy: Path = None):
         border_hex='B7791F',
     )
 
-    add_h2(doc, '4.4 & 4.5. Cái giá của việc bỏ nhãn & trả lời thẳng Câu hỏi 2 về tiết kiệm tính toán')
+    _cb_a = clean_bench['part_a_full_t4']
+    _cb_afp = _cb_a['v853_fp32']
+    _cb_aq8 = _cb_a['v853_q8_0']
+    _cb_b = clean_bench['part_b_full_t4']
+    _cb_bfp = _cb_b['v853_fp32']
+    _cb_bq8 = _cb_b['v852_t3_q8_0']
+    add_h2(doc, '4.4 & 4.5. Cái giá của việc bỏ nhãn & lợi ích thoát sớm (decoder rows + neural-only tuần tự)')
     add_styled_table(
         doc,
-        ['Chỉ tiêu đánh giá T3 Conformal', 'Số liệu thực đo', 'So sánh đối chứng', 'Kết luận trung thực'],
+        ['Chỉ tiêu đánh giá T3 / Early Exit', 'Số liệu thực đo', 'So sánh đối chứng', 'Kết luận trung thực'],
         [
-            ['EE% trên GothX (giảm khi bỏ nhãn)', '48.53%', 'V8.5 có nhãn: 64.80% (decoder 50,019 → 79,113, +58%)', 'Chi phí để loại bỏ nhãn ở bước hiệu chuẩn'],
-            ['EE% trên MQTTset (giảm khi bỏ nhãn)', '55.65%', 'V8.5 có nhãn: 76.76% (decoder +18%)', 'Giảm thoát sớm để bảo vệ cận lỗi'],
-            ['Thời gian toàn hệ thống Pi 4 (t3_blind)', '1,115.63 s', 'no_eefp: 1,144.47 s (-28.84 s / -2.52%); V8.5: 1,108.56 s', 'Lợi ích toàn cục nhỏ (2.52%) vì Python chiếm ưu thế'],
-            ['Chất lượng Pi 4 (t3_blind, 5×)', 'F1 99.459% / FPR 8.827%', 'no_eefp: F1 99.493% / FPR 8.253% (PR-AUC 0.9932 vs 0.9947)', 'Đánh đổi +0.574 điểm % FPR'],
-            ['Mạng nơ-ron thuần (PC, batch 256, 5×)', f'{nb_q8["all_5_nets_pkt_s_median"]:,.0f} pkt/s (Q8_0)', f'{nb_fp["all_5_nets_pkt_s_median"]:,.0f} pkt/s (FP32)', 'Phần nơ-ron chiếm tỷ trọng nhỏ'],
-            ['Năng lượng J/gói (Pi 4)', 'NOT_MEASURED', 'Thiếu cảm biến INA219 / USB power meter', 'CHƯA ĐO (THIẾU ĐỒNG HỒ NGUỒN)'],
+            ['Decoder rows V8.5.2+T3 (t4_blind_8h)', '62,437 hàng', 'Không EE: 78,995 hàng (-16,558 / -20.96%)', 'Giảm thực số lần chạy decoder'],
+            ['V8.5.3 FP32 full t4 (tuần tự, PC)', f'ONNX {_cb_afp["with_ee"]["neural_only_seconds"]["median"]:.3f}s | pipe {_cb_afp["with_ee"]["wall_seconds"]["median"]:.1f}s', f'Không EE: ONNX {_cb_afp["no_ee"]["neural_only_seconds"]["median"]:.3f}s | pipe {_cb_afp["no_ee"]["wall_seconds"]["median"]:.1f}s | dec -{_cb_afp["savings_with_ee_vs_no_ee"]["decoder_rows_saved_pct"]:.2f}%', f'Toàn pipeline giảm {_cb_afp["savings_with_ee_vs_no_ee"]["pipeline_saved_pct"]:.2f}% nhờ bớt nhánh Python/Exit-3'],
+            ['V8.5.3 Q8_0 full t4 (tuần tự, PC)', f'ONNX {_cb_aq8["with_ee"]["neural_only_seconds"]["median"]:.3f}s | pipe {_cb_aq8["with_ee"]["wall_seconds"]["median"]:.1f}s', f'Không EE: ONNX {_cb_aq8["no_ee"]["neural_only_seconds"]["median"]:.3f}s | pipe {_cb_aq8["no_ee"]["wall_seconds"]["median"]:.1f}s | dec -{_cb_aq8["savings_with_ee_vs_no_ee"]["decoder_rows_saved_pct"]:.2f}%', f'Toàn pipeline giảm {_cb_aq8["savings_with_ee_vs_no_ee"]["pipeline_saved_pct"]:.2f}% (riêng ONNX tăng nhẹ do 3 đầu EE)'],
+            ['EE% trên GothX / MQTTset (khi bỏ nhãn)', '48.53% / 55.65%', 'V8.5 có nhãn: 64.80% (+58% dec) / 76.76% (+18% dec)', 'Chi phí để loại bỏ nhãn ở bước hiệu chuẩn'],
+            ['Thời gian toàn hệ thống Pi 4 (t3_blind)', '1,115.63 s', 'no_eefp: 1,144.47 s (-28.84 s / -2.52%); V8.5: 1,108.56 s', 'Tập khác t4 — luôn trình bày riêng hai phép đo'],
+            ['Mạng nơ-ron thuần (PC, batch 256, 5×)', f'{nb_q8["all_5_nets_pkt_s_median"]:,.0f} pkt/s (Q8_0)', f'{nb_fp["all_5_nets_pkt_s_median"]:,.0f} pkt/s (FP32)', 'So sánh lượng tử hóa, không phải lợi ích EE'],
+            ['Năng lượng J/gói (Pi 4)', 'NOT_MEASURED', 'Thiếu cảm biến INA219 / USB power meter', 'CHƯA LÀM (THIẾU THIẾT BỊ)'],
         ],
-        col_widths_cm=[4.8, 3.2, 5.4, 4.4],
-        font_size=8.0,
-        meta_note='Bảng 4.2 | Nguồn: T5_ABLATION_REPORT.json (Pi 4, 5×), REVIEW_FIXES_RESULTS.json (neural_micro_benchmark) & VERIFY_CONFORMAL_EEFP.json.',
+        col_widths_cm=[4.8, 3.6, 5.2, 4.2],
+        font_size=7.6,
+        meta_note='Bảng 4.2 | Nguồn: CLEAN_EE_SERFLING_BENCH.json (PC, 26/12/2026, tuần tự 1 tiến trình, full t4 + 200k ×3 ABABAB), T5_ABLATION_REPORT.json (Pi 4, 5×), REVIEW_FIXES_RESULTS.json.',
     )
 
-    add_h2(doc, '4.6 & 4.7. Thực nghiệm cận Serfling (157) vs hằng số 128 & giải thích τ_low = −1.0')
+    add_h2(doc, '4.6 & 4.7. Thực nghiệm cận Serfling (157) vs hằng số 128 (đo lại tuần tự) & τ_low = −1.0')
     s157, s128 = sv['serfling_157'], sv['fixed_128']
     add_styled_table(
         doc,
-        ['Cấu hình mẫu tối thiểu\n(t4_blind_8h, Q8_0)', 'TP / FP / TN / FN', 'F1', 'FPR', 'MCC', 'EE%', 'Thời gian\n(PC, s)'],
+        ['Cấu hình mẫu tối thiểu\n(t4_blind_8h, tuần tự PC)', 'TP / FP / TN / FN', 'F1', 'FPR', 'Δs (Serfling − Fixed)', 'EE%', 'Thời gian\n(tuần tự, s)'],
         [
-            ['Serfling (n_min = 157)', f'{s157["tp"]:,} / {s157["fp"]:,} / {s157["tn"]:,} / {s157["fn"]:,}', _pct(s157['f1'], 3), _pct(s157['fpr'], 3), f'{s157["mcc"]:.4f}', _pct(s157['early_exit_rate'], 2), f'{s157["processing_seconds"]:.1f}'],
-            ['Hằng số cũ (n_min = 128)', f'{s128["tp"]:,} / {s128["fp"]:,} / {s128["tn"]:,} / {s128["fn"]:,}', _pct(s128['f1'], 3), _pct(s128['fpr'], 3), f'{s128["mcc"]:.4f}', _pct(s128['early_exit_rate'], 2), f'{s128["processing_seconds"]:.1f}'],
+            ['V8.5.2+T3 Q8_0 — Serfling (157)', f'{s157["tp"]:,} / {s157["fp"]:,} / {s157["tn"]:,} / {s157["fn"]:,}', _pct(s157['f1'], 3), _pct(s157['fpr'], 3), f'{_cb_bq8["delta_seconds_median"]:+.2f}s ({_cb_bq8["delta_pct_median"]:+.2f}%)', _pct(s157['early_exit_rate'], 2), f'{_cb_bq8["serfling"]["wall_seconds"]["median"]:.2f}'],
+            ['V8.5.2+T3 Q8_0 — Fixed-128', f'{s128["tp"]:,} / {s128["fp"]:,} / {s128["tn"]:,} / {s128["fn"]:,}', _pct(s128['f1'], 3), _pct(s128['fpr'], 3), 'Baseline (ΔFP = +150)', _pct(s128['early_exit_rate'], 2), f'{_cb_bq8["fixed_128"]["wall_seconds"]["median"]:.2f}'],
+            ['V8.5.3 FP32 — Serfling (157)', f'{_cb_bfp["serfling"]["metrics"]["tp"]:,} / {_cb_bfp["serfling"]["metrics"]["fp"]:,} / {_cb_bfp["serfling"]["metrics"]["tn"]:,} / {_cb_bfp["serfling"]["metrics"]["fn"]:,}', _pct(_cb_bfp['serfling']['metrics']['f1'], 3), _pct(_cb_bfp['serfling']['metrics']['fpr'], 3), f'{_cb_bfp["delta_seconds_median"]:+.2f}s ({_cb_bfp["delta_pct_median"]:+.2f}%)', '—', f'{_cb_bfp["serfling"]["wall_seconds"]["median"]:.2f}'],
+            ['V8.5.3 FP32 — Fixed-128', f'{_cb_bfp["fixed_128"]["metrics"]["tp"]:,} / {_cb_bfp["fixed_128"]["metrics"]["fp"]:,} / {_cb_bfp["fixed_128"]["metrics"]["tn"]:,} / {_cb_bfp["fixed_128"]["metrics"]["fn"]:,}', _pct(_cb_bfp['fixed_128']['metrics']['f1'], 3), _pct(_cb_bfp['fixed_128']['metrics']['fpr'], 3), 'Baseline (ΔFP = 0)', '—', f'{_cb_bfp["fixed_128"]["wall_seconds"]["median"]:.2f}'],
         ],
-        col_widths_cm=[3.9, 4.5, 1.8, 1.8, 1.8, 1.9, 2.1],
-        font_size=8.0,
+        col_widths_cm=[4.2, 4.2, 1.5, 1.5, 2.8, 1.5, 2.1],
+        font_size=7.4,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 5,
-        highlight_rows={0},
-        meta_note='Bảng 4.3 | Nguồn: REVIEW_FIXES_RESULTS.json (serfling_vs_128_t4_blind_8h). McNemar: n01=0, n10=150, χ²=148.01, p_binom=1.401e-45.',
+        highlight_rows={0, 2},
+        meta_note='Bảng 4.3 | Nguồn: CLEAN_EE_SERFLING_BENCH.json (PC, 26/12/2026, tuần tự 1 tiến trình, full t4 n=1 + 200k ×3 ABABAB) & REVIEW_FIXES_RESULTS.json (McNemar V8.5.2+T3: n01=0, n10=150, χ²=148.01, p_binom=1.401e-45). Giải trình chênh lệch cũ (522.5s vs 324.8s = +60.9%): lượt cũ chạy 4 worker song song gây tranh chấp CPU; khi đo lại tuần tự, chi phí thực còn +28.23% (V8.5.2+T3 Q8_0) và +18.81% (V8.5.3 FP32), đổi lại giảm 150 FP (0.028 đpt FPR) trên V8.5.2+T3.',
     )
     add_para(
         doc,

@@ -1,0 +1,158 @@
+{
+  "schema_version": "2.0",
+  "created_at_utc": "2026-12-26T07:29:14Z",
+  "dataset": "t4_blind_8h",
+  "base_lock_file": "LOCK.json",
+  "base_lock_sha256": "3374a26c141d54d4d8d12de4037f98d10951b28fe317199c1e97812a58c38b37",
+  "base_lock_created_at_utc": "2026-12-19T08:11:46.298588+00:00",
+  "original_lock_preserved_unmodified": true,
+  "policy": "Post-hoc audited label revision documenting Pi4-vs-Windows clock offset. ALWAYS report LOCK.json (tol=0.25s) as primary locked ground truth and LOCK_v2.json (tol=1.50s) alongside it as audited sensitivity analysis.",
+  "original_time_tolerance_seconds": 0.25,
+  "audited_time_tolerance_seconds": 1.5,
+  "audit_reason": "134 subscribe_wildcard TCP flows (1,206 packets, 9 pkts/flow) from attacker host 192.168.1.233 -> 192.168.1.189:1883 arrived 0.2849s-1.2910s prior to the Windows attack_log.csv start_epoch timestamp.",
+  "reclassified_flows": 134,
+  "reclassified_packets": 1206,
+  "reclassified_by_attack_type": {
+    "subscribe_wildcard": 134
+  },
+  "min_start_gap_seconds": 0.2849,
+  "max_start_gap_seconds": 1.291,
+  "total_packets": 1237447,
+  "total_flows": 15571,
+  "attack_packets_lock_v1": 698205,
+  "attack_packets_lock_v2": 699411,
+  "flow_metrics_comparison": {
+    "soc_run_key": null,
+    "lock_v1_primary_0_25s": {
+      "tp": 15175,
+      "fp": 139,
+      "tn": 257,
+      "fn": 0,
+      "fpr": 0.35101,
+      "recall": 1.0,
+      "f1": 0.995441,
+      "role": "primary_locked"
+    },
+    "lock_v2_audited_1_50s": {
+      "tp": 15309,
+      "fp": 5,
+      "tn": 257,
+      "fn": 0,
+      "fpr": 0.019084,
+      "recall": 1.0,
+      "f1": 0.999837,
+      "role": "post_hoc_audit_sensitivity"
+    },
+    "raw_soc_run_keys": []
+  },
+  "inputs_pcaps": [
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261218_231915.pcap",
+      "name": "benign_20261218_231915.pcap",
+      "role": "benign",
+      "packets": 67853,
+      "attack_packets": 0,
+      "benign_packets": 67853,
+      "bytes": 8549784,
+      "sha256": "b2e8919bed253da5928b70ca7582a066ea6ffec31204cf5989d326b8e293806e",
+      "verified_on_disk": true,
+      "verified_sha256": "b2e8919bed253da5928b70ca7582a066ea6ffec31204cf5989d326b8e293806e"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_001915.pcap",
+      "name": "benign_20261219_001915.pcap",
+      "role": "benign",
+      "packets": 67522,
+      "attack_packets": 0,
+      "benign_packets": 67522,
+      "bytes": 8521153,
+      "sha256": "a006119190f416aebef945769c90a969568379eb5f595183662280c71d5b3ce4",
+      "verified_on_disk": true,
+      "verified_sha256": "a006119190f416aebef945769c90a969568379eb5f595183662280c71d5b3ce4"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_011915.pcap",
+      "name": "benign_20261219_011915.pcap",
+      "role": "benign",
+      "packets": 67439,
+      "attack_packets": 0,
+      "benign_packets": 67439,
+      "bytes": 8516050,
+      "sha256": "7b6b2aafd0a44bc2043e5d1990836711a13f8bac0508436addbe7f437643ab37",
+      "verified_on_disk": true,
+      "verified_sha256": "7b6b2aafd0a44bc2043e5d1990836711a13f8bac0508436addbe7f437643ab37"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_021915.pcap",
+      "name": "benign_20261219_021915.pcap",
+      "role": "benign",
+      "packets": 67888,
+      "attack_packets": 0,
+      "benign_packets": 67888,
+      "bytes": 8553155,
+      "sha256": "478e214b57fe334d7bb0ac282a72ac5f411b391d687bb155f5a78610162f37f7",
+      "verified_on_disk": true,
+      "verified_sha256": "478e214b57fe334d7bb0ac282a72ac5f411b391d687bb155f5a78610162f37f7"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_031915.pcap",
+      "name": "benign_20261219_031915.pcap",
+      "role": "benign",
+      "packets": 68031,
+      "attack_packets": 0,
+      "benign_packets": 68031,
+      "bytes": 8571766,
+      "sha256": "3029c26fdae84380994894a661dfb219b28c7a9e646123758d6c1f2868842026",
+      "verified_on_disk": true,
+      "verified_sha256": "3029c26fdae84380994894a661dfb219b28c7a9e646123758d6c1f2868842026"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_041915.pcap",
+      "name": "benign_20261219_041915.pcap",
+      "role": "benign",
+      "packets": 67662,
+      "attack_packets": 0,
+      "benign_packets": 67662,
+      "bytes": 8547269,
+      "sha256": "2062801a62f5d0b573d283515954f771382f0262bff92a2bb7f81cf61267976a",
+      "verified_on_disk": true,
+      "verified_sha256": "2062801a62f5d0b573d283515954f771382f0262bff92a2bb7f81cf61267976a"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_051915.pcap",
+      "name": "benign_20261219_051915.pcap",
+      "role": "benign",
+      "packets": 67473,
+      "attack_packets": 0,
+      "benign_packets": 67473,
+      "bytes": 8525616,
+      "sha256": "3524feaecd7134202a961a29f118960e490be7df74b194c11a7acb04da4dab7a",
+      "verified_on_disk": true,
+      "verified_sha256": "3524feaecd7134202a961a29f118960e490be7df74b194c11a7acb04da4dab7a"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/benign/benign_20261219_061915.pcap",
+      "name": "benign_20261219_061915.pcap",
+      "role": "benign",
+      "packets": 45830,
+      "attack_packets": 0,
+      "benign_packets": 45830,
+      "bytes": 5785023,
+      "sha256": "da678c5f9d18a463df3caa6eaa901d4c9bd05c90ff6822a4c3b3b78b5a1129cc",
+      "verified_on_disk": true,
+      "verified_sha256": "da678c5f9d18a463df3caa6eaa901d4c9bd05c90ff6822a4c3b3b78b5a1129cc"
+    },
+    {
+      "file": "/home/admin/sdcard/t4_blind_8h/pcaps/attack_session.pcap",
+      "name": "attack_session.pcap",
+      "role": "attack_mix",
+      "packets": 717749,
+      "attack_packets": 698205,
+      "benign_packets": 19544,
+      "bytes": 294105428,
+      "sha256": "d0e1e96c0878a95744663e55faa15c0e7690b7f45e1589591b029391f2763830",
+      "verified_on_disk": true,
+      "verified_sha256": "d0e1e96c0878a95744663e55faa15c0e7690b7f45e1589591b029391f2763830"
+    }
+  ]
+}

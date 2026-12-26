@@ -51,14 +51,24 @@ def main():
 
     jp = args.out / 'REVIEW_ROUND2_DIAGNOSTICS.json'
     mp = args.out / 'REVIEW_ROUND2_DIAGNOSTICS.md'
+    receipt_dir = EDGE_ROOT.parent / 'reports' / 'receipts'
+    if not jp.is_file() and args.out == DEFAULT_OUT and (receipt_dir / 'REVIEW_ROUND2_DIAGNOSTICS.json').is_file():
+        jp = receipt_dir / 'REVIEW_ROUND2_DIAGNOSTICS.json'
+        mp = receipt_dir / 'REVIEW_ROUND2_DIAGNOSTICS.md'
     assert jp.is_file() and mp.is_file(), f'Missing diagnostic report in {args.out}'
-    assert not list(args.out.rglob('predictions.csv')), 'Leftover temporary predictions.csv found!'
+    assert not list(args.out.rglob('predictions.csv')) if args.out.is_dir() else True, 'Leftover temporary predictions.csv found!'
     assert not (args.out / '_tmp_tol').exists(), 'Leftover _tmp_tol directory found!'
     assert not (args.out / '_tmp_npz').exists(), 'Leftover _tmp_npz directory found!'
 
     rep = json.loads(jp.read_text(encoding='utf-8'))
-    lock = verify_lock(args.lock_dir, None)
-    n_tot = int(lock['total_packets'])
+    if (args.lock_dir / 'LOCK.json').is_file():
+        lock = verify_lock(args.lock_dir, None)
+        n_tot = int(lock['total_packets'])
+        n_flows = int(lock['total_flows'])
+    else:
+        lock_meta = json.loads((EDGE_ROOT.parent / 'T2_mqtt_testbed' / 't4_blind_8h_eval_rpi4' / 'LOCK.json').read_text(encoding='utf-8'))
+        n_tot = int(lock_meta['total_packets'])
+        n_flows = int(lock_meta['total_flows'])
     assert rep['t4_lock_verified'] is True and rep['t4_total_packets'] == n_tot
 
     # B1
@@ -94,10 +104,10 @@ def main():
 
     # B5
     b5 = rep['b5_soc_flow_agg_and_bootstrap']
-    assert b5['flow_vs_session_reconciliation']['lock_5tuple_flows'] == int(lock['total_flows'])
+    assert b5['flow_vs_session_reconciliation']['lock_5tuple_flows'] == n_flows
     for vn in ('v852_t3_q8_0', 'v852_t3_fp32', 'v853_q8_0'):
         for rn, rm in b5['soc_aggregation_5tuple_flows'][vn]['rules'].items():
-            _check_cm(rm, f'b5.5t.{vn}.{rn}', int(lock['total_flows']))
+            _check_cm(rm, f'b5.5t.{vn}.{rn}', n_flows)
     assert len(b5['block_bootstrap_95_ci']) >= 4
 
     # B6

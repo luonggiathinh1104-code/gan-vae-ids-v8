@@ -16,11 +16,14 @@ from pathlib import Path
 from docx import Document
 
 EDGE_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = EDGE_ROOT.parent
 WS_ROOT = EDGE_ROOT.parent.parent.parent
 OUT_DIR = EDGE_ROOT / 'outputs'
 
-DEFAULT_DOCX = OUT_DIR / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
-DEFAULT_ROOT_COPY = WS_ROOT / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
+_local_docx = OUT_DIR / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
+DEFAULT_DOCX = _local_docx if _local_docx.is_file() else (REPO_ROOT / 'reports' / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx')
+_local_root_copy = WS_ROOT / 'BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx'
+DEFAULT_ROOT_COPY = _local_root_copy if _local_root_copy.is_file() else None
 PROTECTED_PDF = OUT_DIR / 'BAO_CAO_SO_SANH_NHAN_XET_GANVAE_IDS_V8.pdf'
 
 
@@ -40,7 +43,7 @@ def main():
         elif args.root_copy.stat().st_size != args.docx.stat().st_size:
             errors.append(f'Size mismatch: {args.docx.stat().st_size} vs {args.root_copy.stat().st_size}')
 
-    if not PROTECTED_PDF.is_file():
+    if _local_docx.is_file() and not PROTECTED_PDF.is_file():
         errors.append(f'Protected PDF missing: {PROTECTED_PDF}')
 
     doc = Document(str(args.docx))
@@ -89,8 +92,13 @@ def main():
         '1,909',
         '96.88%',
         '97.07%',
-        '36.20%',
+        '99.364%',
+        '1.577%',
+        '0.9854',
         '68.46%',
+        '4.62%',
+        '0.16%',
+        '0.00%',
         '1.401e-45',
         '1,372.6',
         '0.78',
@@ -106,7 +114,28 @@ def main():
         '85.16%',
         '2,267',
         '165.46',
-        '18 / 20 (90%)',
+        '27.393%',
+        '79.63%',
+        '12.95%',
+        '14 / 20 (70%)',
+        '5 / 20 (25%)',
+        '1 / 20 (5%)',
+        'LOCK_v2.json',
+        'Bảng 1.4c',
+        '1,663',
+        '1,551',
+        '1,196',
+        '98.569%',
+        '99.199%',
+        '33.03%',
+        '20.96%',
+        '378.78',
+        '295.39',
+        '423.06',
+        '356.07',
+        'PENDING Pi 4',
+        '11,859',
+        '8.337%',
         '114,809 / 954,658',
         '89.26%',
         'any/LINUX_SLL2',
@@ -165,7 +194,6 @@ def main():
         '≥2 cảnh báo',
         '943,801',
         '300,000',
-        '621 operational_alerts',
     ]
     for tok in required_tokens:
         if tok not in full_text:

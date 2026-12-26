@@ -1,0 +1,238 @@
+{
+  "evaluated_at_utc": "2026-12-17T14:07:46.623610+00:00",
+  "precision": "int8_ptq_mixed",
+  "ort_threads": 1,
+  "conformal_eefp": true,
+  "adaptive_behavior": true,
+  "continuous_stream": true,
+  "limit_per_file": 50000,
+  "packets_emitted": 50000,
+  "processing_seconds": 114.41384007699526,
+  "total_profiled_seconds": 121.578971068,
+  "throughput_pkt_s": 437.0100677186632,
+  "peak_rss_mb": 214.4,
+  "telemetry": {
+    "temp_c": 41.8,
+    "throttled": "0x0"
+  },
+  "buckets_seconds": {
+    "PCAP Read & Parsing": 5.155153424000001,
+    "Protocol & Session Inspection": 75.55264357499999,
+    "Window Feature Extraction": 10.814174813000005,
+    "ONNX Neural & Early-Exit": 6.366332120999999,
+    "Online Drift Adaptation (AT)": 7.893791297999999,
+    "I/O & Orchestration": 15.796875837000002
+  },
+  "buckets_pct": {
+    "PCAP Read & Parsing": 4.240168656400856,
+    "Protocol & Session Inspection": 62.14285489613401,
+    "Window Feature Extraction": 8.894774086343894,
+    "ONNX Neural & Early-Exit": 5.236376048485608,
+    "Online Drift Adaptation (AT)": 6.492727507608979,
+    "I/O & Orchestration": 12.993098805026648
+  },
+  "top_functions": [
+    {
+      "tottime_s": 26.782741355000002,
+      "pct": 22.029090326829813,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_behavior.py",
+      "line": 60,
+      "func": "score_pending",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 7.193816068,
+      "pct": 5.916990417673832,
+      "file": "~",
+      "line": 0,
+      "func": "<method 'read' of '_io.BufferedReader' objects>",
+      "bucket": "I/O & Orchestration"
+    },
+    {
+      "tottime_s": 5.318350265,
+      "pct": 4.374399798157041,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/core/features.py",
+      "line": 28,
+      "func": "mqtt_structure",
+      "bucket": "Window Feature Extraction"
+    },
+    {
+      "tottime_s": 5.028449556,
+      "pct": 4.1359533740317245,
+      "file": "~",
+      "line": 0,
+      "func": "<method 'get' of 'dict' objects>",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 4.519622248,
+      "pct": 3.7174374879946486,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/core/onnx_backend.py",
+      "line": 92,
+      "func": "__call__",
+      "bucket": "ONNX Neural & Early-Exit"
+    },
+    {
+      "tottime_s": 4.336310719,
+      "pct": 3.566661800892088,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/reassembled_view.py",
+      "line": 31,
+      "func": "on_message",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 3.9522961970000003,
+      "pct": 3.250805762116092,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_session.py",
+      "line": 195,
+      "func": "_parse",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 3.137009867,
+      "pct": 2.5802240629635262,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_behavior.py",
+      "line": 36,
+      "func": "observe",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 2.595125403,
+      "pct": 2.134518313655186,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/core/fast_packet.py",
+      "line": 121,
+      "func": "parse_packet_fast",
+      "bucket": "PCAP Read & Parsing"
+    },
+    {
+      "tottime_s": 2.5644347610000002,
+      "pct": 2.1092749333811134,
+      "file": "~",
+      "line": 0,
+      "func": "<method 'update' of '_hashlib.HASH' objects>",
+      "bucket": "I/O & Orchestration"
+    },
+    {
+      "tottime_s": 2.346162372,
+      "pct": 1.929743566169658,
+      "file": "~",
+      "line": 0,
+      "func": "<built-in method builtins.len>",
+      "bucket": "Window Feature Extraction"
+    },
+    {
+      "tottime_s": 2.3248005050000002,
+      "pct": 1.9121732027981404,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/drift/calibrate_windows.py",
+      "line": 10,
+      "func": "distance",
+      "bucket": "Online Drift Adaptation (AT)"
+    },
+    {
+      "tottime_s": 2.142762965,
+      "pct": 1.7624453852315771,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/session_quality.py",
+      "line": 28,
+      "func": "observe",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 1.687799099,
+      "pct": 1.3882327545410806,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_session.py",
+      "line": 355,
+      "func": "_inspect",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 1.5019191920000001,
+      "pct": 1.2353445491490185,
+      "file": "~",
+      "line": 0,
+      "func": "<method 'writerows' of '_csv.writer' objects>",
+      "bucket": "I/O & Orchestration"
+    },
+    {
+      "tottime_s": 1.4109703770000002,
+      "pct": 1.1605381790991094,
+      "file": "~",
+      "line": 0,
+      "func": "<built-in method builtins.max>",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 1.3810365070000001,
+      "pct": 1.135917251863874,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/behavior.py",
+      "line": 91,
+      "func": "on_message",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 1.261063445,
+      "pct": 1.0372381291947916,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_behavior.py",
+      "line": 23,
+      "func": "on_message",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 1.017864936,
+      "pct": 0.8372047625166203,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/io/session_stream.py",
+      "line": 40,
+      "func": "push_packet",
+      "bucket": "I/O & Orchestration"
+    },
+    {
+      "tottime_s": 1.0038588480000001,
+      "pct": 0.825684605801224,
+      "file": "~",
+      "line": 0,
+      "func": "<built-in method posix.stat>",
+      "bucket": "I/O & Orchestration"
+    },
+    {
+      "tottime_s": 0.960894515,
+      "pct": 0.7903459838153792,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/reassembled_view.py",
+      "line": 189,
+      "func": "feature_view",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 0.952996566,
+      "pct": 0.7838498365535452,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/behavior.py",
+      "line": 155,
+      "func": "risk",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 0.87854631,
+      "pct": 0.7226137071917007,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/behavior.py",
+      "line": 54,
+      "func": "_row",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 0.8688938690000001,
+      "pct": 0.7146744715531614,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/reassembled_view.py",
+      "line": 239,
+      "func": "stable_cohort",
+      "bucket": "Protocol & Session Inspection"
+    },
+    {
+      "tottime_s": 0.846481742,
+      "pct": 0.6962402581335851,
+      "file": "/home/admin/datn_ids/V8_1_RPi4/runtime/protocol/mqtt_session.py",
+      "line": 339,
+      "func": "inspect",
+      "bucket": "Protocol & Session Inspection"
+    }
+  ],
+  "figure_png": "/home/admin/sdcard/t5_rpi4/profile_breakdown/T5_PROFILE_BREAKDOWN.png",
+  "figure_pdf": "/home/admin/sdcard/t5_rpi4/profile_breakdown/T5_PROFILE_BREAKDOWN.pdf"
+}

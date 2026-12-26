@@ -53,3 +53,20 @@ drift_adaptation:
     min_actors: 1
     min_sessions: 1
     max_actor_share: 1.0
+
+# Unified primary model profile (Round 2 review Option 1: V8.5.3 FP32 primary, Q8_0 W8A32 compression counterpart).
+# Existing `runtime:` defaults above remain unchanged to preserve frozen T1 SHA-256 / resume parity checks.
+canonical_v853_profile:
+  entry_point: run_v8_edge.py
+  precision: fp32
+  compression_counterpart: int8_ptq_mixed
+  ort_threads: 1
+  conformal_eefp: true
+  adaptive_behavior: true
+  at_v2: true
+  max_packets: 512
+  max_buffer_seconds: 10.0
+  early_session_alerts: true
+  preserve_unverified_source_alerts: true
+  early_probe_policy: event
+

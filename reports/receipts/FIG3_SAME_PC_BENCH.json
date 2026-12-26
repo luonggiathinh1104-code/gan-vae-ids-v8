@@ -1,0 +1,214 @@
+{
+  "schema": "fig3_same_pc_bench_v1",
+  "created_at_utc": "2026-12-26T10:39:38Z",
+  "hardware_host": "ThinhLuong (AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD)",
+  "ort_threads": 1,
+  "same_host_guaranteed": true,
+  "extra_sequential_runs": {
+    "v852_t3_fp32": {
+      "wall_seconds": 299.897,
+      "throughput_pkt_s": 4126.23
+    },
+    "v853_fp32_no_at": {
+      "wall_seconds": 365.737,
+      "throughput_pkt_s": 3383.43
+    },
+    "v853_q8_0": {
+      "wall_seconds": 358.4014,
+      "throughput_pkt_s": 3452.68
+    }
+  },
+  "rows": [
+    {
+      "label": "KitNET (ONNX FP32)",
+      "group": "Unsup",
+      "f1": 0.6024995624736197,
+      "fpr": 0.9708739304431034,
+      "mcc": -0.29957535455042633,
+      "throughput_pkt_s": 47971.474315552165,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "QAE (Q8_0 W8A32)",
+      "group": "Unsup",
+      "f1": 0.7215861098561174,
+      "fpr": 0.9983217182637851,
+      "mcc": 0.021340267068716886,
+      "throughput_pkt_s": 48569.21542489802,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "AE thu\u1ea7n (ONNX FP32)",
+      "group": "Unsup",
+      "f1": 0.7211019973883526,
+      "fpr": 1.0,
+      "mcc": -0.01722135218567176,
+      "throughput_pkt_s": 47258.32390876067,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "AE thu\u1ea7n (Q8_0 W8A32)",
+      "group": "Unsup",
+      "f1": 0.7211019973883526,
+      "fpr": 1.0,
+      "mcc": -0.01722135218567176,
+      "throughput_pkt_s": 47717.49796852609,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "VAE thu\u1ea7n (ONNX FP32)",
+      "group": "Unsup",
+      "f1": 0.7211026582567599,
+      "fpr": 1.0,
+      "mcc": -0.01720320794180069,
+      "throughput_pkt_s": 47293.24106000697,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "VAE thu\u1ea7n (Q8_0 W8A32)",
+      "group": "Unsup",
+      "f1": 0.7211026582567599,
+      "fpr": 1.0,
+      "mcc": -0.01720320794180069,
+      "throughput_pkt_s": 47272.10724448739,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "Isolation Forest",
+      "group": "Unsup",
+      "f1": 0.6814005925527149,
+      "fpr": 0.03152944318135457,
+      "mcc": 0.5325947418749885,
+      "throughput_pkt_s": 44773.1143658304,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "OC-SVM (RBF)",
+      "group": "Unsup",
+      "f1": 0.7161128769277937,
+      "fpr": 1.0,
+      "mcc": -0.07086859507976359,
+      "throughput_pkt_s": 42094.57077744781,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "BranchyNet EE (Sup. ONNX FP32)",
+      "group": "Sup (Dev)",
+      "f1": 0.2110365278339399,
+      "fpr": 0.24351775269730475,
+      "mcc": -0.1319441535614051,
+      "throughput_pkt_s": 49449.50513151401,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "Random Forest (Sup. Dev)",
+      "group": "Sup (Dev)",
+      "f1": 0.4951005454209882,
+      "fpr": 0.02071982523616484,
+      "mcc": 0.39042229853643845,
+      "throughput_pkt_s": 43101.851292132684,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "HistGBT (Sup. Dev GBDT)",
+      "group": "Sup (Dev)",
+      "f1": 0.3826613000069226,
+      "fpr": 0.8281828937656933,
+      "mcc": -0.44226695065723537,
+      "throughput_pkt_s": 34238.723077277915,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "AE thu\u1ea7n (Q8_0 W8A32) + AT (rolling)",
+      "group": "Unsup+AT(+25%)",
+      "f1": 0.6171581136612232,
+      "fpr": 0.9758216162687624,
+      "mcc": -0.28192130639453916,
+      "throughput_pkt_s": 47717.49796852609,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "VAE thu\u1ea7n (Q8_0 W8A32) + AT (rolling)",
+      "group": "Unsup+AT(+25%)",
+      "f1": 0.6174825569580238,
+      "fpr": 0.9760849488726768,
+      "mcc": -0.281754370175966,
+      "throughput_pkt_s": 47272.10724448739,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "Isolation Forest + AT (rolling)",
+      "group": "Unsup+AT(+25%)",
+      "f1": 0.2079757372394657,
+      "fpr": 0.1472121978629261,
+      "mcc": -0.025894738658536677,
+      "throughput_pkt_s": 44773.1143658304,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "OC-SVM (RBF) + AT (rolling)",
+      "group": "Unsup+AT(+25%)",
+      "f1": 0.695352129913318,
+      "fpr": 0.9984051687368566,
+      "mcc": -0.15267019977469087,
+      "throughput_pkt_s": 42094.57077744781,
+      "source": "t4_blind8h_pc_v3_normauc"
+    },
+    {
+      "label": "V8.5.3 FP32 (t\u1eaft AT)",
+      "group": "No-AT",
+      "f1": 0.7437009025850799,
+      "fpr": 0.8910971326417453,
+      "mcc": 0.2516841879181737,
+      "throughput_pkt_s": 3383.43,
+      "source": "fig3_same_pc_bench"
+    },
+    {
+      "label": "V8.5.2+T3 Q8_0 (ref, PC)",
+      "group": "Proposed",
+      "f1": 0.983673696605152,
+      "fpr": 0.042541196716872946,
+      "mcc": 0.9624188168030805,
+      "throughput_pkt_s": 3266.96,
+      "source": "clean_ee_and_serfling_bench"
+    },
+    {
+      "label": "V8.5.2+T3 FP32 (ref, PC)",
+      "group": "Proposed",
+      "f1": 0.991609,
+      "fpr": 0.021482,
+      "mcc": 0.9807120460948244,
+      "throughput_pkt_s": 4126.23,
+      "source": "fig3_same_pc_bench"
+    },
+    {
+      "label": "V8.5.3 Q8_0 (W8A32, PC)",
+      "group": "Proposed",
+      "f1": 0.9856665404760963,
+      "fpr": 0.036840602178613686,
+      "mcc": 0.9670100116224518,
+      "throughput_pkt_s": 3452.68,
+      "source": "clean_ee_and_serfling_bench"
+    },
+    {
+      "label": "V8.5.3 FP32 (Ch\u00ednh, PC)",
+      "group": "Proposed",
+      "f1": 0.9936389630954483,
+      "fpr": 0.015773993865463003,
+      "mcc": 0.9853803607499003,
+      "throughput_pkt_s": 2925.0,
+      "source": "clean_ee_and_serfling_bench"
+    },
+    {
+      "label": "Always-Attack (b\u00e1o t\u1ea5t c\u1ea3)",
+      "group": "Trivial",
+      "f1": 0.7214158330113057,
+      "fpr": 1.0,
+      "mcc": 0.0,
+      "throughput_pkt_s": null,
+      "source": "analytical_baseline"
+    }
+  ],
+  "png": "FIG3_SAME_PC_COMPARISON.png",
+  "pdf": "FIG3_SAME_PC_COMPARISON.pdf"
+}

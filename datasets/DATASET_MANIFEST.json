@@ -327,5 +327,15 @@
       }
     ]
   },
-  "total_pcap_bytes": 246368346
+  "total_pcap_bytes": 246368346,
+  "external_testbed_pcaps_note": {
+    "policy": "Raw large PCAP captures from physical RPi4 LAN suites are stored externally / on admin@Ras4 to keep repository clone lightweight, while their immutable SHA-256 LOCK.json / LOCK_v2.json manifests and sample_50_flows_audit.csv files are bundled under T2_mqtt_testbed/.",
+    "suites": {
+      "exp_1_1b": {"packets": 13012, "pcap": "lan_benign_blind_v2.pcap", "lock": "T2_mqtt_testbed/exp_1_1b_lan_benign_blind_locked/LOCK.json"},
+      "exp_1_2b": {"packets": 178835, "pcap": "interleaved_blind_v2.pcap", "lock": "T2_mqtt_testbed/exp_1_2b_interleaved_blind_locked/LOCK.json"},
+      "exp_1_3": {"packets": 194883, "pcap": "exp_1_3_wlan0.pcap", "lock": "T2_mqtt_testbed/exp_1_3_locked/LOCK.json"},
+      "t3_blind": {"packets": 1069467, "pcap_location": "admin@Ras4:/home/admin/sdcard/t3_blind/pcaps/", "lock": "T2_mqtt_testbed/t3_locked_receipt_20261217/LOCK.json"},
+      "t4_blind_8h": {"packets": 1237447, "bundled_archive": "datasets/t4_blind_8h/t4_blind_8h_locked_dataset.tar.gz", "lock_v1": "T2_mqtt_testbed/t4_blind_8h_eval_rpi4/LOCK.json", "lock_v2": "T2_mqtt_testbed/t4_blind_8h_eval_rpi4/LOCK_v2.json"}
+    }
+  }
 }

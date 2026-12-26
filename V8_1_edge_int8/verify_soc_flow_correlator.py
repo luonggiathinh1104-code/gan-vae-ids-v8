@@ -22,6 +22,7 @@ if str(EDGE_ROOT) not in sys.path:
 from soc_flow_correlator import CausalSocFlowCorrelator, evaluate_all_soc_rules
 
 DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'soc_flow_correlator_eval'
+RECEIPT_DIR = EDGE_ROOT.parent / 'reports' / 'receipts'
 FORBIDDEN_PORTS = {1947, 6667, 5353, 1883, 123, 138, 67, 68, 7000}
 IP_RE = re.compile(r'\b(?:\d{1,3}\.){3}\d{1,3}\b|::1|fe80::')
 
@@ -120,6 +121,9 @@ def _check_cm(m: dict, expected_n: int, label: str):
 def check_report(out_dir: Path):
     jp = out_dir / 'SOC_FLOW_CORRELATOR_REPORT.json'
     mp = out_dir / 'SOC_FLOW_CORRELATOR_REPORT.md'
+    if not jp.is_file() and out_dir == DEFAULT_OUT and (RECEIPT_DIR / 'SOC_FLOW_CORRELATOR_REPORT.json').is_file():
+        jp = RECEIPT_DIR / 'SOC_FLOW_CORRELATOR_REPORT.json'
+        mp = RECEIPT_DIR / 'SOC_FLOW_CORRELATOR_REPORT.md'
     assert jp.is_file() and mp.is_file(), f'Missing report files in {out_dir}'
     assert not list(out_dir.rglob('predictions.csv')), 'Leftover temporary predictions.csv found!'
     rep = json.loads(jp.read_text(encoding='utf-8'))

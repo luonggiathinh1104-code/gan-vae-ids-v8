@@ -1,0 +1,31 @@
+{
+  "created_at_utc": "2026-12-22T13:17:48.564753+00:00",
+  "locked_before_first_model_run": true,
+  "policy": "Submit LOCK.json SHA-256 digests to advisor/NCS before running any IDS model. Do not modify code/thresholds from this test set.",
+  "total_packets": 13012,
+  "total_flows": 60,
+  "attack_packets_by_type": {},
+  "attack_type_table": [],
+  "flows_by_type": {
+    "benign": 60
+  },
+  "inputs_pcaps": [
+    {
+      "file": "d:\\DATN(1)\\DATN\\\u0110ATN\\T2_mqtt_testbed\\exp_1_1b_1_2b_pcaps\\lan_benign_blind_v2.pcap",
+      "name": "lan_benign_blind_v2.pcap",
+      "role": "benign",
+      "packets": 13012,
+      "attack_packets": 0,
+      "benign_packets": 13012,
+      "bytes": 1370023,
+      "sha256": "6a54afbde29c1b889e28b763d67b9973ea16318e5f955e687bdb4a820e219f96"
+    }
+  ],
+  "artifacts": {
+    "attack_log.csv": null,
+    "flow_labels.csv": "0ae868dc4d50529068599655197fe0fcd3347f9d585f0776db38c5bfe323f200",
+    "packet_labels.u8": "8838ed5d8abab9fd02017b6c102c25aad23e826e0a05e4eed24fe0ac27f33ed3",
+    "packet_type_ids.u8": "8838ed5d8abab9fd02017b6c102c25aad23e826e0a05e4eed24fe0ac27f33ed3",
+    "sample_50_flows_audit.csv": "91458ca7afd37a7022480a96b32352957fb4ed0e062cdfdd96cbaec6f7ecfef6"
+  }
+}

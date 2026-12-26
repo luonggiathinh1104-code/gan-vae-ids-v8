@@ -1,0 +1,525 @@
+{
+  "schema": "exp13_exit3_forensics_v1",
+  "created_at_utc": "2026-12-26T08:06:24Z",
+  "total_packets": 194883,
+  "configs": {
+    "v853_fp32": {
+      "label": "v853_fp32",
+      "total_benign_packets": 22655,
+      "total_fp": 2507,
+      "total_tn": 20148,
+      "overall_fpr": 0.11065989847715736,
+      "fp_by_exit": {
+        "exit_3": 2506,
+        "exit_1": 1
+      },
+      "tn_by_exit": {
+        "exit_2": 139,
+        "exit_3": 18042,
+        "exit_1": 1967
+      },
+      "exit3_fp_share": 0.9996011168727563,
+      "fp_by_phase": {
+        "quiet_gap": {
+          "fp": 1663,
+          "tn": 17679,
+          "total_benign": 19342,
+          "fpr": 0.08597869920380519,
+          "share_of_all_fp": 0.6633426406063023
+        },
+        "during_attack_burst": {
+          "fp": 844,
+          "tn": 2469,
+          "total_benign": 3313,
+          "fpr": 0.25475399939631754,
+          "share_of_all_fp": 0.3366573593936976
+        }
+      },
+      "fp_by_window_type": {
+        "pure_benign_window": {
+          "fp": 1551,
+          "tn": 13978,
+          "total_benign": 15529,
+          "fpr": 0.09987764827097688,
+          "share_of_all_fp": 0.618667730355006
+        },
+        "mixed_window": {
+          "fp": 956,
+          "tn": 6170,
+          "total_benign": 7126,
+          "fpr": 0.13415660959865283,
+          "share_of_all_fp": 0.381332269644994
+        }
+      },
+      "fp_by_phase_x_window_type": {
+        "during_attack_burst|mixed_window": 844,
+        "post_at_quiet|mixed_window": 112,
+        "post_at_quiet|pure_benign_window": 1196,
+        "warmup_pre_at|pure_benign_window": 355
+      },
+      "exit3_fp_by_scorer": {
+        "physical_reference": 1039,
+        "mqtt_protocol_target_reference": 698,
+        "mqtt_behavior_context": 677,
+        "unverified_source_union": 92
+      },
+      "exit3_fp_by_reason": {
+        "mqtt_valid": 1673,
+        "tcp_control_no_payload": 741,
+        "tcp_retransmission": 92
+      },
+      "exit3_fp_by_protocol_status": {
+        "mqtt_valid": 1673,
+        "tcp_control_no_payload": 741,
+        "tcp_retransmission": 92
+      },
+      "exit3_fp_by_reference_generation": {
+        "gen_0": 2506
+      },
+      "exit3_fp_by_cohort_and_risk": {
+        "cohort=1|own_risk=0": 1715,
+        "cohort=0|own_risk=0": 791
+      },
+      "exit3_fp_by_channel_flags": {
+        "src=1|sr=0|pe=0|osr=0": 2092,
+        "src=-1|sr=0|pe=0|osr=0": 401,
+        "src=0|sr=0|pe=0|osr=0": 13
+      },
+      "exit3_fp_by_traffic_class": {
+        "mqtt_valid_or_mqtt": 1673,
+        "non_mqtt_or_other": 833
+      },
+      "exit3_fp_by_attack_window": {
+        "subscribe_wildcard": 178,
+        "udp_flood_portscan": 162,
+        "mqtt_malformed_fuzz": 92,
+        "connect_flood": 90,
+        "mqtt_bruteforce": 89,
+        "publish_flood": 88,
+        "tcp_syn_flood": 73,
+        "slowite_dos": 71
+      },
+      "exit3_quiet_fp_score_quantiles": {
+        "n": 1663,
+        "min": 1.11,
+        "p50": 64.9913,
+        "p90": 139.6759,
+        "p99": 5524896510.093,
+        "max": 5853375186.8874
+      },
+      "exit3_burst_fp_score_quantiles": {
+        "n": 843,
+        "min": 1.0594,
+        "p50": 1.4312,
+        "p90": 13.787,
+        "p99": 4365861899.1462,
+        "max": 5864481890.862
+      },
+      "at_state_summary": {
+        "total_windows": 412,
+        "first_at_update_window": null,
+        "reference_updates": 6,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 501,
+        "effective_threshold_min": null,
+        "effective_threshold_max": null
+      },
+      "top_10_exit3_fp_windows": [
+        {
+          "window": 4,
+          "exit3_fp": 270,
+          "benign_pkts": 270,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 3,
+          "exit3_fp": 259,
+          "benign_pkts": 259,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": true
+        },
+        {
+          "window": 2,
+          "exit3_fp": 242,
+          "benign_pkts": 371,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": true
+        },
+        {
+          "window": 412,
+          "exit3_fp": 165,
+          "benign_pkts": 165,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 335,
+          "exit3_fp": 159,
+          "benign_pkts": 300,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 1,
+          "exit3_fp": 113,
+          "benign_pkts": 113,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 401,
+          "exit3_fp": 106,
+          "benign_pkts": 372,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 297,
+          "exit3_fp": 93,
+          "benign_pkts": 265,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 298,
+          "exit3_fp": 84,
+          "benign_pkts": 369,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 5,
+          "exit3_fp": 60,
+          "benign_pkts": 257,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        }
+      ],
+      "available_prediction_columns": [
+        "global_packet_index",
+        "input_file_index",
+        "packet_index_in_file",
+        "epoch_time",
+        "window",
+        "source_attack",
+        "operational_attack",
+        "score",
+        "scalar_threshold",
+        "reference_generation",
+        "session_id",
+        "protocol_status",
+        "protocol_error",
+        "session_risk",
+        "core_allowed",
+        "payload_bytes",
+        "emitted_at",
+        "scorer",
+        "scorer_reference_generation",
+        "stable_cohort",
+        "own_session_risk",
+        "reassembled_feature"
+      ]
+    },
+    "v853_q8_0": {
+      "label": "v853_q8_0",
+      "total_benign_packets": 22655,
+      "total_fp": 2507,
+      "total_tn": 20148,
+      "overall_fpr": 0.11065989847715736,
+      "fp_by_exit": {
+        "exit_3": 2506,
+        "exit_1": 1
+      },
+      "tn_by_exit": {
+        "exit_2": 149,
+        "exit_3": 18069,
+        "exit_1": 1930
+      },
+      "exit3_fp_share": 0.9996011168727563,
+      "fp_by_phase": {
+        "quiet_gap": {
+          "fp": 1663,
+          "tn": 17679,
+          "total_benign": 19342,
+          "fpr": 0.08597869920380519,
+          "share_of_all_fp": 0.6633426406063023
+        },
+        "during_attack_burst": {
+          "fp": 844,
+          "tn": 2469,
+          "total_benign": 3313,
+          "fpr": 0.25475399939631754,
+          "share_of_all_fp": 0.3366573593936976
+        }
+      },
+      "fp_by_window_type": {
+        "pure_benign_window": {
+          "fp": 1551,
+          "tn": 13978,
+          "total_benign": 15529,
+          "fpr": 0.09987764827097688,
+          "share_of_all_fp": 0.618667730355006
+        },
+        "mixed_window": {
+          "fp": 956,
+          "tn": 6170,
+          "total_benign": 7126,
+          "fpr": 0.13415660959865283,
+          "share_of_all_fp": 0.381332269644994
+        }
+      },
+      "fp_by_phase_x_window_type": {
+        "during_attack_burst|mixed_window": 844,
+        "post_at_quiet|mixed_window": 112,
+        "post_at_quiet|pure_benign_window": 1196,
+        "warmup_pre_at|pure_benign_window": 355
+      },
+      "exit3_fp_by_scorer": {
+        "physical_reference": 1039,
+        "mqtt_protocol_target_reference": 698,
+        "mqtt_behavior_context": 677,
+        "unverified_source_union": 92
+      },
+      "exit3_fp_by_reason": {
+        "mqtt_valid": 1673,
+        "tcp_control_no_payload": 741,
+        "tcp_retransmission": 92
+      },
+      "exit3_fp_by_protocol_status": {
+        "mqtt_valid": 1673,
+        "tcp_control_no_payload": 741,
+        "tcp_retransmission": 92
+      },
+      "exit3_fp_by_reference_generation": {
+        "gen_0": 2506
+      },
+      "exit3_fp_by_cohort_and_risk": {
+        "cohort=1|own_risk=0": 1715,
+        "cohort=0|own_risk=0": 791
+      },
+      "exit3_fp_by_channel_flags": {
+        "src=1|sr=0|pe=0|osr=0": 2092,
+        "src=-1|sr=0|pe=0|osr=0": 401,
+        "src=0|sr=0|pe=0|osr=0": 13
+      },
+      "exit3_fp_by_traffic_class": {
+        "mqtt_valid_or_mqtt": 1673,
+        "non_mqtt_or_other": 833
+      },
+      "exit3_fp_by_attack_window": {
+        "subscribe_wildcard": 178,
+        "udp_flood_portscan": 162,
+        "mqtt_malformed_fuzz": 92,
+        "connect_flood": 90,
+        "mqtt_bruteforce": 89,
+        "publish_flood": 88,
+        "tcp_syn_flood": 73,
+        "slowite_dos": 71
+      },
+      "exit3_quiet_fp_score_quantiles": {
+        "n": 1663,
+        "min": 1.1099,
+        "p50": 64.8733,
+        "p90": 140.5856,
+        "p99": 5524896510.093,
+        "max": 5853375186.8874
+      },
+      "exit3_burst_fp_score_quantiles": {
+        "n": 843,
+        "min": 1.0584,
+        "p50": 1.4311,
+        "p90": 12.7595,
+        "p99": 4365861899.1462,
+        "max": 5864481890.862
+      },
+      "at_state_summary": {
+        "total_windows": 412,
+        "first_at_update_window": null,
+        "reference_updates": 6,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 501,
+        "effective_threshold_min": null,
+        "effective_threshold_max": null
+      },
+      "top_10_exit3_fp_windows": [
+        {
+          "window": 4,
+          "exit3_fp": 270,
+          "benign_pkts": 270,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 3,
+          "exit3_fp": 259,
+          "benign_pkts": 259,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": true
+        },
+        {
+          "window": 2,
+          "exit3_fp": 242,
+          "benign_pkts": 371,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": true
+        },
+        {
+          "window": 412,
+          "exit3_fp": 165,
+          "benign_pkts": 165,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 335,
+          "exit3_fp": 159,
+          "benign_pkts": 300,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 1,
+          "exit3_fp": 113,
+          "benign_pkts": 113,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 401,
+          "exit3_fp": 106,
+          "benign_pkts": 372,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 297,
+          "exit3_fp": 93,
+          "benign_pkts": 265,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 298,
+          "exit3_fp": 84,
+          "benign_pkts": 369,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        },
+        {
+          "window": 5,
+          "exit3_fp": 60,
+          "benign_pkts": 257,
+          "attack_pkts": 0,
+          "win_type": "pure_benign_window",
+          "reference_updates": null,
+          "effective_threshold": null,
+          "online_ref_active": null,
+          "warming_up": false
+        }
+      ],
+      "available_prediction_columns": [
+        "global_packet_index",
+        "input_file_index",
+        "packet_index_in_file",
+        "epoch_time",
+        "window",
+        "source_attack",
+        "operational_attack",
+        "score",
+        "scalar_threshold",
+        "reference_generation",
+        "session_id",
+        "protocol_status",
+        "protocol_error",
+        "session_risk",
+        "core_allowed",
+        "payload_bytes",
+        "emitted_at",
+        "scorer",
+        "scorer_reference_generation",
+        "stable_cohort",
+        "own_session_risk",
+        "reassembled_feature"
+      ]
+    }
+  }
+}

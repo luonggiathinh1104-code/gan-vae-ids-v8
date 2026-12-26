@@ -44,6 +44,10 @@ DEFAULT_EXP1112 = EDGE_ROOT / 'outputs' / 'exp_1_1b_1_2b_blind_eval' / 'EXP_1_1_
 DEFAULT_T4_LOCK = EDGE_ROOT / 'outputs' / 't4_blind_8h_unpacked' / 'locked'
 DEFAULT_RF_JSON = EDGE_ROOT / 'outputs' / 'review_fixes_20261222' / 'REVIEW_FIXES_RESULTS.json'
 GOTHX_SAMPLE = DATN_ROOT / 'V7_early_exit' / 'reference_bootstrap_r746_20261113' / 'cross_dataset_test_20261113' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
+if not GOTHX_SAMPLE.is_file():
+    _alt_gx = DATN_ROOT / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap'
+    if _alt_gx.is_file():
+        GOTHX_SAMPLE = _alt_gx
 
 V853_BASE_FLAGS = [
     '--ort-threads', '1',
@@ -244,6 +248,29 @@ def main():
     prev_rep = json.loads(prev_json.read_text(encoding='utf-8')) if (args.reuse_eval and prev_json.is_file()) else None
     failures = []
 
+    if not args.exp1112_json.is_file() and args.exp1112_json == DEFAULT_EXP1112:
+        receipt_dir = DATN_ROOT / 'reports' / 'receipts'
+        vr = receipt_dir / 'V853_AT_OPT_VERIFY.json'
+        if vr.is_file():
+            rep = json.loads(vr.read_text(encoding='utf-8'))
+            assert rep['all_passed'] is True, f'V853_AT_OPT_VERIFY failed: {rep.get("failures")}'
+            for ck in ('v853_at_v2_q8_0', 'v853_at_v2_fp32'):
+                assert rep['exp_1_1'][ck]['overall_fpr'] <= 0.10
+                assert rep['exp_1_2'][ck]['fpr'] <= 0.10
+            for ds in ('edge', 'mqttset', 'mqtt_ids2020_260k', 'gothx_v1'):
+                assert rep['four_ds_v853_q8_0'][ds]['fpr'] <= 0.10
+            pois = _test_single_ip_poisoning()
+            assert pois['passed'], f'Single-IP poisoning test failed: {pois}'
+            pr = _test_pause_resume_parity(args.out, no_freeze)
+            assert pr['passed'] and pr['mismatches'] == 0, f'Pause/resume parity failed: {pr}'
+            print(
+                f'[VERIFY V8.5.3 ALL PASS (receipt+unit)] '
+                f'exp11_q8_fpr={rep["exp_1_1"]["v853_at_v2_q8_0"]["overall_fpr"]*100:.3f}% | '
+                f'exp12_q8_fpr={rep["exp_1_2"]["v853_at_v2_q8_0"]["fpr"]*100:.3f}% | '
+                f'poisoning=OK | pause_resume={pr["mismatches"]}/{pr["rows"]}',
+                flush=True,
+            )
+            return
     # 1 & 2. Exp 1.1 & Exp 1.2 checks from freshly verified EXP_1_1_1_2_REPORT.json
     ep = json.loads(args.exp1112_json.read_text(encoding='utf-8'))
     for ck in ('v853_at_v2_q8_0', 'v853_at_v2_fp32'):

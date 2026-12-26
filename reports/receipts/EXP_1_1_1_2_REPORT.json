@@ -1,0 +1,3774 @@
+{
+  "created_at_utc": "2026-12-22T13:22:19.501095+00:00",
+  "protocol": {
+    "locked_before_model_run": true,
+    "ort_threads": 1,
+    "quantization_contract": "Q8_0 block-wise W8A32 (dequantized to FP32 at runtime)",
+    "time_tolerance_s_exp12": 2.0,
+    "clock_offset_note": "Pi 4 clock ~1.31-1.47s behind Windows PC clock across all 8 bursts"
+  },
+  "exp_1_1": {
+    "lock_created_at_utc": "2026-12-22T13:17:48.564753+00:00",
+    "pcap_sha256": "6a54afbde29c1b889e28b763d67b9973ea16318e5f955e687bdb4a820e219f96",
+    "total_packets": 13012,
+    "total_flows": 60,
+    "feature_distributions": {
+      "n_packets": 13012,
+      "n_features": 71,
+      "extract_seconds": 0.1755,
+      "features": {
+        "canonical.frame.len": {
+          "lan_benign_p10_p50_p90": [
+            54.0,
+            58.0,
+            135.0
+          ],
+          "min": 54.0,
+          "max": 136.0,
+          "mean": 82.9340608668921,
+          "t4_loopback_benign_p10_p50_p90": [
+            66.0,
+            70.0,
+            139.0
+          ],
+          "t4_lan_attack_p10_p50_p90": [
+            54.0,
+            554.0,
+            554.0
+          ]
+        },
+        "canonical.ip.len": {
+          "lan_benign_p10_p50_p90": [
+            40.0,
+            44.0,
+            121.0
+          ],
+          "min": 40.0,
+          "max": 122.0,
+          "mean": 68.9340608668921,
+          "t4_loopback_benign_p10_p50_p90": [
+            52.0,
+            56.0,
+            125.0
+          ],
+          "t4_lan_attack_p10_p50_p90": [
+            40.0,
+            540.0,
+            540.0
+          ]
+        },
+        "tcp.window": {
+          "lan_benign_p10_p50_p90": [
+            126.0,
+            254.0,
+            255.0
+          ],
+          "min": 0.0,
+          "max": 65535.0,
+          "mean": 795.2866584691054,
+          "t4_loopback_benign_p10_p50_p90": [
+            128.0,
+            128.0,
+            128.0
+          ],
+          "t4_lan_attack_p10_p50_p90": [
+            0.0,
+            0.0,
+            957.1000000000022
+          ]
+        },
+        "flow.unique_windows": {
+          "lan_benign_p10_p50_p90": [
+            2.0,
+            2.0,
+            4.0
+          ],
+          "min": 2.0,
+          "max": 4.0,
+          "mean": 2.7451583154011683,
+          "t4_loopback_benign_p10_p50_p90": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "t4_lan_attack_p10_p50_p90": [
+            1.0,
+            1.0,
+            13.0
+          ]
+        }
+      }
+    },
+    "configs": {
+      "t3_conformal_q8_0": {
+        "total_packets": 13012,
+        "tp": 0,
+        "fp": 11794,
+        "tn": 1218,
+        "fn": 0,
+        "overall_fpr": 0.9063940977559176,
+        "ee_pct": 9.283738087918843,
+        "warmup_w1_w5": {
+          "packets": 2664,
+          "fp": 2259,
+          "tn": 405,
+          "fpr": 0.847972972972973
+        },
+        "post_warmup_w6_plus": {
+          "packets": 10348,
+          "fp": 9535,
+          "tn": 813,
+          "fpr": 0.9214340935446463
+        },
+        "per_window": [
+          {
+            "window": 1,
+            "packets": 596,
+            "fp": 383,
+            "tn": 213,
+            "fpr": 0.6426174496644296,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 2,
+            "packets": 514,
+            "fp": 514,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 3,
+            "packets": 527,
+            "fp": 527,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 4,
+            "packets": 504,
+            "fp": 504,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 5,
+            "packets": 523,
+            "fp": 331,
+            "tn": 192,
+            "fpr": 0.6328871892925431,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 6,
+            "packets": 650,
+            "fp": 638,
+            "tn": 12,
+            "fpr": 0.9815384615384616,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 7,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 8,
+            "packets": 541,
+            "fp": 541,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 9,
+            "packets": 489,
+            "fp": 315,
+            "tn": 174,
+            "fpr": 0.6441717791411042,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 10,
+            "packets": 545,
+            "fp": 545,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 11,
+            "packets": 626,
+            "fp": 615,
+            "tn": 11,
+            "fpr": 0.9824281150159745,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 12,
+            "packets": 512,
+            "fp": 512,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 13,
+            "packets": 527,
+            "fp": 338,
+            "tn": 189,
+            "fpr": 0.6413662239089184,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 14,
+            "packets": 508,
+            "fp": 508,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 15,
+            "packets": 523,
+            "fp": 523,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 16,
+            "packets": 654,
+            "fp": 642,
+            "tn": 12,
+            "fpr": 0.981651376146789,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 17,
+            "packets": 499,
+            "fp": 320,
+            "tn": 179,
+            "fpr": 0.6412825651302605,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 18,
+            "packets": 555,
+            "fp": 555,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 19,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 20,
+            "packets": 528,
+            "fp": 528,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 21,
+            "packets": 648,
+            "fp": 414,
+            "tn": 234,
+            "fpr": 0.6388888888888888,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 22,
+            "packets": 505,
+            "fp": 505,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 23,
+            "packets": 536,
+            "fp": 536,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 24,
+            "packets": 509,
+            "fp": 509,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 25,
+            "packets": 9,
+            "fp": 7,
+            "tn": 2,
+            "fpr": 0.7777777777777778,
+            "ref_generations": [
+              0
+            ]
+          }
+        ],
+        "per_exit": {
+          "exit1": {
+            "total_packets": 0,
+            "share_pct": 0.0,
+            "fp": 0,
+            "tn": 0,
+            "fpr": null
+          },
+          "exit2": {
+            "total_packets": 1208,
+            "share_pct": 9.283738087918843,
+            "fp": 0,
+            "tn": 1208,
+            "fpr": 0.0
+          },
+          "exit3": {
+            "total_packets": 11804,
+            "share_pct": 90.71626191208115,
+            "fp": 11794,
+            "tn": 10,
+            "fpr": 0.9991528295493053
+          }
+        },
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "warmup_windows": 24,
+        "warmup_alerts": 11787,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 4.3645,
+        "wall_seconds": 7.2048,
+        "throughput_pkt_s": 2981.34,
+        "peak_rss_mb": 180.95
+      },
+      "t3_conformal_fp32": {
+        "total_packets": 13012,
+        "tp": 0,
+        "fp": 11792,
+        "tn": 1220,
+        "fn": 0,
+        "overall_fpr": 0.9062403934829388,
+        "ee_pct": 9.299108515216723,
+        "warmup_w1_w5": {
+          "packets": 2664,
+          "fp": 2259,
+          "tn": 405,
+          "fpr": 0.847972972972973
+        },
+        "post_warmup_w6_plus": {
+          "packets": 10348,
+          "fp": 9533,
+          "tn": 815,
+          "fpr": 0.9212408194820255
+        },
+        "per_window": [
+          {
+            "window": 1,
+            "packets": 596,
+            "fp": 383,
+            "tn": 213,
+            "fpr": 0.6426174496644296,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 2,
+            "packets": 514,
+            "fp": 514,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 3,
+            "packets": 527,
+            "fp": 527,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 4,
+            "packets": 504,
+            "fp": 504,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 5,
+            "packets": 523,
+            "fp": 331,
+            "tn": 192,
+            "fpr": 0.6328871892925431,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 6,
+            "packets": 650,
+            "fp": 638,
+            "tn": 12,
+            "fpr": 0.9815384615384616,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 7,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 8,
+            "packets": 541,
+            "fp": 541,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 9,
+            "packets": 489,
+            "fp": 315,
+            "tn": 174,
+            "fpr": 0.6441717791411042,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 10,
+            "packets": 545,
+            "fp": 545,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 11,
+            "packets": 626,
+            "fp": 615,
+            "tn": 11,
+            "fpr": 0.9824281150159745,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 12,
+            "packets": 512,
+            "fp": 512,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 13,
+            "packets": 527,
+            "fp": 338,
+            "tn": 189,
+            "fpr": 0.6413662239089184,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 14,
+            "packets": 508,
+            "fp": 508,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 15,
+            "packets": 523,
+            "fp": 523,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 16,
+            "packets": 654,
+            "fp": 642,
+            "tn": 12,
+            "fpr": 0.981651376146789,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 17,
+            "packets": 499,
+            "fp": 320,
+            "tn": 179,
+            "fpr": 0.6412825651302605,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 18,
+            "packets": 555,
+            "fp": 555,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 19,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 20,
+            "packets": 528,
+            "fp": 528,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 21,
+            "packets": 648,
+            "fp": 412,
+            "tn": 236,
+            "fpr": 0.6358024691358025,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 22,
+            "packets": 505,
+            "fp": 505,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 23,
+            "packets": 536,
+            "fp": 536,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 24,
+            "packets": 509,
+            "fp": 509,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 25,
+            "packets": 9,
+            "fp": 7,
+            "tn": 2,
+            "fpr": 0.7777777777777778,
+            "ref_generations": [
+              0
+            ]
+          }
+        ],
+        "per_exit": {
+          "exit1": {
+            "total_packets": 0,
+            "share_pct": 0.0,
+            "fp": 0,
+            "tn": 0,
+            "fpr": null
+          },
+          "exit2": {
+            "total_packets": 1210,
+            "share_pct": 9.299108515216723,
+            "fp": 0,
+            "tn": 1210,
+            "fpr": 0.0
+          },
+          "exit3": {
+            "total_packets": 11802,
+            "share_pct": 90.70089148478327,
+            "fp": 11792,
+            "tn": 10,
+            "fpr": 0.9991526859854262
+          }
+        },
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "warmup_windows": 24,
+        "warmup_alerts": 11785,
+        "onnx_model_bytes": 186709,
+        "processing_seconds": 4.5028,
+        "wall_seconds": 7.3904,
+        "throughput_pkt_s": 2889.78,
+        "peak_rss_mb": 181.35
+      },
+      "no_at_q8_0": {
+        "total_packets": 13012,
+        "tp": 0,
+        "fp": 11794,
+        "tn": 1218,
+        "fn": 0,
+        "overall_fpr": 0.9063940977559176,
+        "ee_pct": 9.283738087918843,
+        "warmup_w1_w5": {
+          "packets": 2664,
+          "fp": 2259,
+          "tn": 405,
+          "fpr": 0.847972972972973
+        },
+        "post_warmup_w6_plus": {
+          "packets": 10348,
+          "fp": 9535,
+          "tn": 813,
+          "fpr": 0.9214340935446463
+        },
+        "per_window": [
+          {
+            "window": 1,
+            "packets": 596,
+            "fp": 383,
+            "tn": 213,
+            "fpr": 0.6426174496644296,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 2,
+            "packets": 514,
+            "fp": 514,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 3,
+            "packets": 527,
+            "fp": 527,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 4,
+            "packets": 504,
+            "fp": 504,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 5,
+            "packets": 523,
+            "fp": 331,
+            "tn": 192,
+            "fpr": 0.6328871892925431,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 6,
+            "packets": 650,
+            "fp": 638,
+            "tn": 12,
+            "fpr": 0.9815384615384616,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 7,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 8,
+            "packets": 541,
+            "fp": 541,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 9,
+            "packets": 489,
+            "fp": 315,
+            "tn": 174,
+            "fpr": 0.6441717791411042,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 10,
+            "packets": 545,
+            "fp": 545,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 11,
+            "packets": 626,
+            "fp": 615,
+            "tn": 11,
+            "fpr": 0.9824281150159745,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 12,
+            "packets": 512,
+            "fp": 512,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 13,
+            "packets": 527,
+            "fp": 338,
+            "tn": 189,
+            "fpr": 0.6413662239089184,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 14,
+            "packets": 508,
+            "fp": 508,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 15,
+            "packets": 523,
+            "fp": 523,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 16,
+            "packets": 654,
+            "fp": 642,
+            "tn": 12,
+            "fpr": 0.981651376146789,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 17,
+            "packets": 499,
+            "fp": 320,
+            "tn": 179,
+            "fpr": 0.6412825651302605,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 18,
+            "packets": 555,
+            "fp": 555,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 19,
+            "packets": 492,
+            "fp": 492,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 20,
+            "packets": 528,
+            "fp": 528,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 21,
+            "packets": 648,
+            "fp": 414,
+            "tn": 234,
+            "fpr": 0.6388888888888888,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 22,
+            "packets": 505,
+            "fp": 505,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 23,
+            "packets": 536,
+            "fp": 536,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 24,
+            "packets": 509,
+            "fp": 509,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 25,
+            "packets": 9,
+            "fp": 7,
+            "tn": 2,
+            "fpr": 0.7777777777777778,
+            "ref_generations": [
+              0
+            ]
+          }
+        ],
+        "per_exit": {
+          "exit1": {
+            "total_packets": 0,
+            "share_pct": 0.0,
+            "fp": 0,
+            "tn": 0,
+            "fpr": null
+          },
+          "exit2": {
+            "total_packets": 1208,
+            "share_pct": 9.283738087918843,
+            "fp": 0,
+            "tn": 1208,
+            "fpr": 0.0
+          },
+          "exit3": {
+            "total_packets": 11804,
+            "share_pct": 90.71626191208115,
+            "fp": 11794,
+            "tn": 10,
+            "fpr": 0.9991528295493053
+          }
+        },
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "warmup_windows": 0,
+        "warmup_alerts": 0,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 4.111,
+        "wall_seconds": 6.7502,
+        "throughput_pkt_s": 3165.15,
+        "peak_rss_mb": 180.02
+      },
+      "v853_at_v2_q8_0": {
+        "total_packets": 13012,
+        "tp": 0,
+        "fp": 924,
+        "tn": 12088,
+        "fn": 0,
+        "overall_fpr": 0.07101137411620043,
+        "ee_pct": 20.780817706732247,
+        "warmup_w1_w5": {
+          "packets": 944,
+          "fp": 524,
+          "tn": 420,
+          "fpr": 0.5550847457627118
+        },
+        "post_warmup_w6_plus": {
+          "packets": 12068,
+          "fp": 400,
+          "tn": 11668,
+          "fpr": 0.033145508783559825
+        },
+        "per_window": [
+          {
+            "window": 1,
+            "packets": 249,
+            "fp": 167,
+            "tn": 82,
+            "fpr": 0.6706827309236948,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 2,
+            "packets": 178,
+            "fp": 178,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 3,
+            "packets": 179,
+            "fp": 179,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 4,
+            "packets": 163,
+            "fp": 0,
+            "tn": 163,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 5,
+            "packets": 175,
+            "fp": 0,
+            "tn": 175,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 6,
+            "packets": 219,
+            "fp": 24,
+            "tn": 195,
+            "fpr": 0.1095890410958904,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 7,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 8,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 9,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 10,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 11,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 12,
+            "packets": 215,
+            "fp": 23,
+            "tn": 192,
+            "fpr": 0.10697674418604651,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 13,
+            "packets": 167,
+            "fp": 2,
+            "tn": 165,
+            "fpr": 0.011976047904191617,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 14,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 15,
+            "packets": 253,
+            "fp": 55,
+            "tn": 198,
+            "fpr": 0.21739130434782608,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 16,
+            "packets": 212,
+            "fp": 35,
+            "tn": 177,
+            "fpr": 0.1650943396226415,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 17,
+            "packets": 167,
+            "fp": 0,
+            "tn": 167,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 18,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 19,
+            "packets": 176,
+            "fp": 0,
+            "tn": 176,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 20,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 21,
+            "packets": 205,
+            "fp": 18,
+            "tn": 187,
+            "fpr": 0.08780487804878048,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 22,
+            "packets": 177,
+            "fp": 0,
+            "tn": 177,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 23,
+            "packets": 168,
+            "fp": 0,
+            "tn": 168,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 24,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 25,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 26,
+            "packets": 149,
+            "fp": 0,
+            "tn": 149,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 27,
+            "packets": 213,
+            "fp": 0,
+            "tn": 213,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 28,
+            "packets": 180,
+            "fp": 0,
+            "tn": 180,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 29,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 30,
+            "packets": 239,
+            "fp": 48,
+            "tn": 191,
+            "fpr": 0.200836820083682,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 31,
+            "packets": 229,
+            "fp": 44,
+            "tn": 185,
+            "fpr": 0.19213973799126638,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 32,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 33,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 34,
+            "packets": 168,
+            "fp": 7,
+            "tn": 161,
+            "fpr": 0.041666666666666664,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 35,
+            "packets": 163,
+            "fp": 0,
+            "tn": 163,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 36,
+            "packets": 195,
+            "fp": 0,
+            "tn": 195,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 37,
+            "packets": 181,
+            "fp": 0,
+            "tn": 181,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 38,
+            "packets": 171,
+            "fp": 0,
+            "tn": 171,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 39,
+            "packets": 157,
+            "fp": 0,
+            "tn": 157,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 40,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 41,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 42,
+            "packets": 203,
+            "fp": 0,
+            "tn": 203,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 43,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 44,
+            "packets": 167,
+            "fp": 0,
+            "tn": 167,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 45,
+            "packets": 257,
+            "fp": 36,
+            "tn": 221,
+            "fpr": 0.14007782101167315,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 46,
+            "packets": 219,
+            "fp": 25,
+            "tn": 194,
+            "fpr": 0.1141552511415525,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 47,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 48,
+            "packets": 171,
+            "fp": 0,
+            "tn": 171,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 49,
+            "packets": 153,
+            "fp": 0,
+            "tn": 153,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 50,
+            "packets": 179,
+            "fp": 0,
+            "tn": 179,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 51,
+            "packets": 190,
+            "fp": 0,
+            "tn": 190,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 52,
+            "packets": 192,
+            "fp": 0,
+            "tn": 192,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 53,
+            "packets": 178,
+            "fp": 0,
+            "tn": 178,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 54,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 55,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 56,
+            "packets": 159,
+            "fp": 0,
+            "tn": 159,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 57,
+            "packets": 189,
+            "fp": 0,
+            "tn": 189,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 58,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 59,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 60,
+            "packets": 249,
+            "fp": 30,
+            "tn": 219,
+            "fpr": 0.12048192771084337,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 61,
+            "packets": 231,
+            "fp": 33,
+            "tn": 198,
+            "fpr": 0.14285714285714285,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 62,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 63,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 64,
+            "packets": 176,
+            "fp": 0,
+            "tn": 176,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 65,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 66,
+            "packets": 196,
+            "fp": 0,
+            "tn": 196,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 67,
+            "packets": 184,
+            "fp": 0,
+            "tn": 184,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 68,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 69,
+            "packets": 159,
+            "fp": 0,
+            "tn": 159,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 70,
+            "packets": 170,
+            "fp": 0,
+            "tn": 170,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 71,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 72,
+            "packets": 104,
+            "fp": 20,
+            "tn": 84,
+            "fpr": 0.19230769230769232,
+            "ref_generations": [
+              0
+            ]
+          }
+        ],
+        "per_exit": {
+          "exit1": {
+            "total_packets": 2609,
+            "share_pct": 20.050722410083,
+            "fp": 0,
+            "tn": 2609,
+            "fpr": 0.0
+          },
+          "exit2": {
+            "total_packets": 95,
+            "share_pct": 0.7300952966492469,
+            "fp": 0,
+            "tn": 95,
+            "fpr": 0.0
+          },
+          "exit3": {
+            "total_packets": 10308,
+            "share_pct": 79.21918229326775,
+            "fp": 924,
+            "tn": 9384,
+            "fpr": 0.08963911525029103
+          }
+        },
+        "reference_updates": 8,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 345,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 5.1267,
+        "wall_seconds": 7.8156,
+        "throughput_pkt_s": 2538.08,
+        "peak_rss_mb": 180.21
+      },
+      "v853_at_v2_fp32": {
+        "total_packets": 13012,
+        "tp": 0,
+        "fp": 924,
+        "tn": 12088,
+        "fn": 0,
+        "overall_fpr": 0.07101137411620043,
+        "ee_pct": 20.788502920381184,
+        "warmup_w1_w5": {
+          "packets": 944,
+          "fp": 524,
+          "tn": 420,
+          "fpr": 0.5550847457627118
+        },
+        "post_warmup_w6_plus": {
+          "packets": 12068,
+          "fp": 400,
+          "tn": 11668,
+          "fpr": 0.033145508783559825
+        },
+        "per_window": [
+          {
+            "window": 1,
+            "packets": 249,
+            "fp": 167,
+            "tn": 82,
+            "fpr": 0.6706827309236948,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 2,
+            "packets": 178,
+            "fp": 178,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 3,
+            "packets": 179,
+            "fp": 179,
+            "tn": 0,
+            "fpr": 1.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 4,
+            "packets": 163,
+            "fp": 0,
+            "tn": 163,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 5,
+            "packets": 175,
+            "fp": 0,
+            "tn": 175,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 6,
+            "packets": 219,
+            "fp": 24,
+            "tn": 195,
+            "fpr": 0.1095890410958904,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 7,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 8,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 9,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 10,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 11,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 12,
+            "packets": 215,
+            "fp": 23,
+            "tn": 192,
+            "fpr": 0.10697674418604651,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 13,
+            "packets": 167,
+            "fp": 2,
+            "tn": 165,
+            "fpr": 0.011976047904191617,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 14,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 15,
+            "packets": 253,
+            "fp": 55,
+            "tn": 198,
+            "fpr": 0.21739130434782608,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 16,
+            "packets": 212,
+            "fp": 35,
+            "tn": 177,
+            "fpr": 0.1650943396226415,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 17,
+            "packets": 167,
+            "fp": 0,
+            "tn": 167,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 18,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 19,
+            "packets": 176,
+            "fp": 0,
+            "tn": 176,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 20,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 21,
+            "packets": 205,
+            "fp": 18,
+            "tn": 187,
+            "fpr": 0.08780487804878048,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 22,
+            "packets": 177,
+            "fp": 0,
+            "tn": 177,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 23,
+            "packets": 168,
+            "fp": 0,
+            "tn": 168,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 24,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 25,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 26,
+            "packets": 149,
+            "fp": 0,
+            "tn": 149,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 27,
+            "packets": 213,
+            "fp": 0,
+            "tn": 213,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 28,
+            "packets": 180,
+            "fp": 0,
+            "tn": 180,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 29,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 30,
+            "packets": 239,
+            "fp": 48,
+            "tn": 191,
+            "fpr": 0.200836820083682,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 31,
+            "packets": 229,
+            "fp": 44,
+            "tn": 185,
+            "fpr": 0.19213973799126638,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 32,
+            "packets": 161,
+            "fp": 0,
+            "tn": 161,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 33,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 34,
+            "packets": 168,
+            "fp": 7,
+            "tn": 161,
+            "fpr": 0.041666666666666664,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 35,
+            "packets": 163,
+            "fp": 0,
+            "tn": 163,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 36,
+            "packets": 195,
+            "fp": 0,
+            "tn": 195,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 37,
+            "packets": 181,
+            "fp": 0,
+            "tn": 181,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 38,
+            "packets": 171,
+            "fp": 0,
+            "tn": 171,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 39,
+            "packets": 157,
+            "fp": 0,
+            "tn": 157,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 40,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 41,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 42,
+            "packets": 203,
+            "fp": 0,
+            "tn": 203,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 43,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 44,
+            "packets": 167,
+            "fp": 0,
+            "tn": 167,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 45,
+            "packets": 257,
+            "fp": 36,
+            "tn": 221,
+            "fpr": 0.14007782101167315,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 46,
+            "packets": 219,
+            "fp": 25,
+            "tn": 194,
+            "fpr": 0.1141552511415525,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 47,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 48,
+            "packets": 171,
+            "fp": 0,
+            "tn": 171,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 49,
+            "packets": 153,
+            "fp": 0,
+            "tn": 153,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 50,
+            "packets": 179,
+            "fp": 0,
+            "tn": 179,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 51,
+            "packets": 190,
+            "fp": 0,
+            "tn": 190,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 52,
+            "packets": 192,
+            "fp": 0,
+            "tn": 192,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 53,
+            "packets": 178,
+            "fp": 0,
+            "tn": 178,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 54,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 55,
+            "packets": 164,
+            "fp": 0,
+            "tn": 164,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 56,
+            "packets": 159,
+            "fp": 0,
+            "tn": 159,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 57,
+            "packets": 189,
+            "fp": 0,
+            "tn": 189,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 58,
+            "packets": 174,
+            "fp": 0,
+            "tn": 174,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 59,
+            "packets": 162,
+            "fp": 0,
+            "tn": 162,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 60,
+            "packets": 249,
+            "fp": 30,
+            "tn": 219,
+            "fpr": 0.12048192771084337,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 61,
+            "packets": 231,
+            "fp": 33,
+            "tn": 198,
+            "fpr": 0.14285714285714285,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 62,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 63,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 64,
+            "packets": 176,
+            "fp": 0,
+            "tn": 176,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 65,
+            "packets": 166,
+            "fp": 0,
+            "tn": 166,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 66,
+            "packets": 196,
+            "fp": 0,
+            "tn": 196,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 67,
+            "packets": 184,
+            "fp": 0,
+            "tn": 184,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 68,
+            "packets": 173,
+            "fp": 0,
+            "tn": 173,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 69,
+            "packets": 159,
+            "fp": 0,
+            "tn": 159,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 70,
+            "packets": 170,
+            "fp": 0,
+            "tn": 170,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 71,
+            "packets": 169,
+            "fp": 0,
+            "tn": 169,
+            "fpr": 0.0,
+            "ref_generations": [
+              0
+            ]
+          },
+          {
+            "window": 72,
+            "packets": 104,
+            "fp": 20,
+            "tn": 84,
+            "fpr": 0.19230769230769232,
+            "ref_generations": [
+              0
+            ]
+          }
+        ],
+        "per_exit": {
+          "exit1": {
+            "total_packets": 2610,
+            "share_pct": 20.058407623731938,
+            "fp": 0,
+            "tn": 2610,
+            "fpr": 0.0
+          },
+          "exit2": {
+            "total_packets": 95,
+            "share_pct": 0.7300952966492469,
+            "fp": 0,
+            "tn": 95,
+            "fpr": 0.0
+          },
+          "exit3": {
+            "total_packets": 10307,
+            "share_pct": 79.21149707961881,
+            "fp": 924,
+            "tn": 9383,
+            "fpr": 0.08964781216648879
+          }
+        },
+        "reference_updates": 8,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 345,
+        "onnx_model_bytes": 186709,
+        "processing_seconds": 5.2432,
+        "wall_seconds": 7.8797,
+        "throughput_pkt_s": 2481.67,
+        "peak_rss_mb": 179.97
+      }
+    }
+  },
+  "exp_1_2": {
+    "lock_created_at_utc": "2026-12-22T13:17:54.296817+00:00",
+    "pcap_sha256": "0af5a938da94c48514ec0d5d612de651280c9df09d158024d2b182626a63fda9",
+    "total_packets": 178835,
+    "total_flows": 6250,
+    "attack_type_table": [
+      "connect_flood",
+      "mqtt_bruteforce",
+      "mqtt_malformed_fuzz",
+      "publish_flood",
+      "slowite_dos",
+      "subscribe_wildcard",
+      "tcp_syn_flood",
+      "udp_flood_portscan"
+    ],
+    "attack_packets_by_type": {
+      "connect_flood": 12516,
+      "mqtt_bruteforce": 7776,
+      "mqtt_malformed_fuzz": 11517,
+      "publish_flood": 22691,
+      "slowite_dos": 2102,
+      "subscribe_wildcard": 11663,
+      "tcp_syn_flood": 2379,
+      "udp_flood_portscan": 93720
+    },
+    "time_tolerance_s": 2.0,
+    "configs": {
+      "t3_conformal_q8_0": {
+        "total_packets": 178835,
+        "tp": 164322,
+        "fp": 3738,
+        "tn": 10733,
+        "fn": 42,
+        "attack_rate": 0.9190818352112282,
+        "precision": 0.9777579435915744,
+        "recall": 0.9997444695918815,
+        "f1": 0.98862897985705,
+        "fpr": 0.258309722894064,
+        "mcc": 0.8497374100074014,
+        "balanced_accuracy": 0.8707173733489088,
+        "pr_auc": 0.9689827527553357,
+        "pr_auc_random_baseline": 0.9190818352112282,
+        "pr_auc_benign": 0.8032779778191764,
+        "roc_auc": 0.8259746481169339,
+        "macro_recall_8": 0.9992766436009648,
+        "ee_pct": 39.82609668129841,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 12505,
+            "fn": 11,
+            "total": 12516,
+            "recall": 0.9991211249600511
+          },
+          "mqtt_bruteforce": {
+            "tp": 7769,
+            "fn": 7,
+            "total": 7776,
+            "recall": 0.9990997942386831
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 11517,
+            "fn": 0,
+            "total": 11517,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 22691,
+            "fn": 0,
+            "total": 22691,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 2097,
+            "fn": 5,
+            "total": 2102,
+            "recall": 0.9976213130352045
+          },
+          "subscribe_wildcard": {
+            "tp": 11644,
+            "fn": 19,
+            "total": 11663,
+            "recall": 0.9983709165737803
+          },
+          "tcp_syn_flood": {
+            "tp": 2379,
+            "fn": 0,
+            "total": 2379,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 93720,
+            "fn": 0,
+            "total": 93720,
+            "recall": 1.0
+          }
+        },
+        "per_exit": {
+          "exit1": {
+            "total_packets": 31190,
+            "share_pct": 17.440657589398047,
+            "tp": 26312,
+            "fp": 0,
+            "tn": 4878,
+            "fn": 0,
+            "benign_packets": 4878,
+            "fpr": 0.0,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 40033,
+            "share_pct": 22.385439091900356,
+            "tp": 39518,
+            "fp": 89,
+            "tn": 426,
+            "fn": 0,
+            "benign_packets": 515,
+            "fpr": 0.17281553398058253,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 107612,
+            "share_pct": 60.17390331870159,
+            "tp": 98492,
+            "fp": 3649,
+            "tn": 5429,
+            "fn": 42,
+            "benign_packets": 9078,
+            "fpr": 0.4019607843137255,
+            "recall": 0.9995737511924818
+          }
+        },
+        "benign_phase_split": {
+          "time_tolerance_s": 2.0,
+          "quiet_gap_all": {
+            "fp": 3247,
+            "tn": 8330,
+            "benign_packets": 11577,
+            "fpr": 0.28046989720998533
+          },
+          "during_burst": {
+            "fp": 491,
+            "tn": 2403,
+            "benign_packets": 2894,
+            "fpr": 0.16966136834830683
+          },
+          "pre_first_burst": {
+            "fp": 2976,
+            "tn": 439,
+            "benign_packets": 3415,
+            "fpr": 0.8714494875549048
+          },
+          "inter_burst_gaps": {
+            "fp": 251,
+            "tn": 7104,
+            "benign_packets": 7355,
+            "fpr": 0.034126444595513256
+          },
+          "post_last_burst": {
+            "fp": 20,
+            "tn": 787,
+            "benign_packets": 807,
+            "fpr": 0.024783147459727387
+          }
+        },
+        "flow_level": {
+          "majority": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 56,
+            "tn": 16,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9910155623295364,
+            "recall": 1.0,
+            "f1": 0.9954875100725221,
+            "fpr": 0.7777777777777778,
+            "mcc": 0.4692820905571347,
+            "balanced_accuracy": 0.6111111111111112
+          },
+          "any": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "by_attack": {
+            "connect_flood": {
+              "total_flows": 1390,
+              "detected_any": 1390,
+              "detected_maj": 1390,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total_flows": 864,
+              "detected_any": 864,
+              "detected_maj": 864,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total_flows": 1460,
+              "detected_any": 1460,
+              "detected_maj": 1460,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "publish_flood": {
+              "total_flows": 1,
+              "detected_any": 1,
+              "detected_maj": 1,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "slowite_dos": {
+              "total_flows": 216,
+              "detected_any": 216,
+              "detected_maj": 216,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "subscribe_wildcard": {
+              "total_flows": 1296,
+              "detected_any": 1296,
+              "detected_maj": 1296,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "tcp_syn_flood": {
+              "total_flows": 943,
+              "detected_any": 943,
+              "detected_maj": 943,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "udp_flood_portscan": {
+              "total_flows": 7,
+              "detected_any": 7,
+              "detected_maj": 7,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            }
+          }
+        },
+        "reference_updates": 4,
+        "rollbacks": 0,
+        "warmup_windows": 5,
+        "warmup_alerts": 2408,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 38.0542,
+        "wall_seconds": 40.7432,
+        "throughput_pkt_s": 4699.49,
+        "peak_rss_mb": 231.05
+      },
+      "t3_conformal_fp32": {
+        "total_packets": 178835,
+        "tp": 164322,
+        "fp": 3463,
+        "tn": 11008,
+        "fn": 42,
+        "attack_rate": 0.9190818352112282,
+        "precision": 0.9793604911046876,
+        "recall": 0.9997444695918815,
+        "f1": 0.9894475069923439,
+        "fpr": 0.23930619860410476,
+        "mcc": 0.8613087976563366,
+        "balanced_accuracy": 0.8802191354938884,
+        "pr_auc": 0.9690408517784829,
+        "pr_auc_random_baseline": 0.9190818352112282,
+        "pr_auc_benign": 0.8039974356214095,
+        "roc_auc": 0.8260961774880575,
+        "macro_recall_8": 0.9992766436009648,
+        "ee_pct": 40.018452763720745,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 12505,
+            "fn": 11,
+            "total": 12516,
+            "recall": 0.9991211249600511
+          },
+          "mqtt_bruteforce": {
+            "tp": 7769,
+            "fn": 7,
+            "total": 7776,
+            "recall": 0.9990997942386831
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 11517,
+            "fn": 0,
+            "total": 11517,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 22691,
+            "fn": 0,
+            "total": 22691,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 2097,
+            "fn": 5,
+            "total": 2102,
+            "recall": 0.9976213130352045
+          },
+          "subscribe_wildcard": {
+            "tp": 11644,
+            "fn": 19,
+            "total": 11663,
+            "recall": 0.9983709165737803
+          },
+          "tcp_syn_flood": {
+            "tp": 2379,
+            "fn": 0,
+            "total": 2379,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 93720,
+            "fn": 0,
+            "total": 93720,
+            "recall": 1.0
+          }
+        },
+        "per_exit": {
+          "exit1": {
+            "total_packets": 31259,
+            "share_pct": 17.479240640814158,
+            "tp": 26312,
+            "fp": 0,
+            "tn": 4947,
+            "fn": 0,
+            "benign_packets": 4947,
+            "fpr": 0.0,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 40308,
+            "share_pct": 22.53921212290659,
+            "tp": 39518,
+            "fp": 89,
+            "tn": 701,
+            "fn": 0,
+            "benign_packets": 790,
+            "fpr": 0.11265822784810127,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 107268,
+            "share_pct": 59.981547236279255,
+            "tp": 98492,
+            "fp": 3374,
+            "tn": 5360,
+            "fn": 42,
+            "benign_packets": 8734,
+            "fpr": 0.3863063888252805,
+            "recall": 0.9995737511924818
+          }
+        },
+        "benign_phase_split": {
+          "time_tolerance_s": 2.0,
+          "quiet_gap_all": {
+            "fp": 3028,
+            "tn": 8549,
+            "benign_packets": 11577,
+            "fpr": 0.2615530793815323
+          },
+          "during_burst": {
+            "fp": 435,
+            "tn": 2459,
+            "benign_packets": 2894,
+            "fpr": 0.15031098825155495
+          },
+          "pre_first_burst": {
+            "fp": 2904,
+            "tn": 511,
+            "benign_packets": 3415,
+            "fpr": 0.8503660322108345
+          },
+          "inter_burst_gaps": {
+            "fp": 110,
+            "tn": 7245,
+            "benign_packets": 7355,
+            "fpr": 0.01495581237253569
+          },
+          "post_last_burst": {
+            "fp": 14,
+            "tn": 793,
+            "benign_packets": 807,
+            "fpr": 0.01734820322180917
+          }
+        },
+        "flow_level": {
+          "majority": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 54,
+            "tn": 18,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9913336543090997,
+            "recall": 1.0,
+            "f1": 0.9956479690522244,
+            "fpr": 0.75,
+            "mcc": 0.4978286990293698,
+            "balanced_accuracy": 0.625
+          },
+          "any": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "by_attack": {
+            "connect_flood": {
+              "total_flows": 1390,
+              "detected_any": 1390,
+              "detected_maj": 1390,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total_flows": 864,
+              "detected_any": 864,
+              "detected_maj": 864,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total_flows": 1460,
+              "detected_any": 1460,
+              "detected_maj": 1460,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "publish_flood": {
+              "total_flows": 1,
+              "detected_any": 1,
+              "detected_maj": 1,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "slowite_dos": {
+              "total_flows": 216,
+              "detected_any": 216,
+              "detected_maj": 216,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "subscribe_wildcard": {
+              "total_flows": 1296,
+              "detected_any": 1296,
+              "detected_maj": 1296,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "tcp_syn_flood": {
+              "total_flows": 943,
+              "detected_any": 943,
+              "detected_maj": 943,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "udp_flood_portscan": {
+              "total_flows": 7,
+              "detected_any": 7,
+              "detected_maj": 7,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            }
+          }
+        },
+        "reference_updates": 4,
+        "rollbacks": 0,
+        "warmup_windows": 5,
+        "warmup_alerts": 2348,
+        "onnx_model_bytes": 186709,
+        "processing_seconds": 37.6593,
+        "wall_seconds": 40.3237,
+        "throughput_pkt_s": 4748.76,
+        "peak_rss_mb": 231.22
+      },
+      "no_at_q8_0": {
+        "total_packets": 178835,
+        "tp": 164322,
+        "fp": 12677,
+        "tn": 1794,
+        "fn": 42,
+        "attack_rate": 0.9190818352112282,
+        "precision": 0.9283781264300929,
+        "recall": 0.9997444695918815,
+        "f1": 0.9627405430582694,
+        "fpr": 0.8760279179047751,
+        "mcc": 0.3347022905033828,
+        "balanced_accuracy": 0.5618582758435532,
+        "pr_auc": 0.8911655595798473,
+        "pr_auc_random_baseline": 0.9190818352112282,
+        "pr_auc_benign": 0.191324557913172,
+        "roc_auc": 0.3019394112278234,
+        "macro_recall_8": 0.9992766436009648,
+        "ee_pct": 37.858920233735006,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 12505,
+            "fn": 11,
+            "total": 12516,
+            "recall": 0.9991211249600511
+          },
+          "mqtt_bruteforce": {
+            "tp": 7769,
+            "fn": 7,
+            "total": 7776,
+            "recall": 0.9990997942386831
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 11517,
+            "fn": 0,
+            "total": 11517,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 22691,
+            "fn": 0,
+            "total": 22691,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 2097,
+            "fn": 5,
+            "total": 2102,
+            "recall": 0.9976213130352045
+          },
+          "subscribe_wildcard": {
+            "tp": 11644,
+            "fn": 19,
+            "total": 11663,
+            "recall": 0.9983709165737803
+          },
+          "tcp_syn_flood": {
+            "tp": 2379,
+            "fn": 0,
+            "total": 2379,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 93720,
+            "fn": 0,
+            "total": 93720,
+            "recall": 1.0
+          }
+        },
+        "per_exit": {
+          "exit1": {
+            "total_packets": 26312,
+            "share_pct": 14.713003606676544,
+            "tp": 26312,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "benign_packets": 0,
+            "fpr": null,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 41393,
+            "share_pct": 23.14591662705846,
+            "tp": 39518,
+            "fp": 89,
+            "tn": 1786,
+            "fn": 0,
+            "benign_packets": 1875,
+            "fpr": 0.047466666666666664,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 111130,
+            "share_pct": 62.141079766264994,
+            "tp": 98492,
+            "fp": 12588,
+            "tn": 8,
+            "fn": 42,
+            "benign_packets": 12596,
+            "fpr": 0.9993648777389648,
+            "recall": 0.9995737511924818
+          }
+        },
+        "benign_phase_split": {
+          "time_tolerance_s": 2.0,
+          "quiet_gap_all": {
+            "fp": 10412,
+            "tn": 1165,
+            "benign_packets": 11577,
+            "fpr": 0.8993694394057182
+          },
+          "during_burst": {
+            "fp": 2265,
+            "tn": 629,
+            "benign_packets": 2894,
+            "fpr": 0.7826537664132688
+          },
+          "pre_first_burst": {
+            "fp": 2989,
+            "tn": 426,
+            "benign_packets": 3415,
+            "fpr": 0.8752562225475842
+          },
+          "inter_burst_gaps": {
+            "fp": 6760,
+            "tn": 595,
+            "benign_packets": 7355,
+            "fpr": 0.9191026512576479
+          },
+          "post_last_burst": {
+            "fp": 663,
+            "tn": 144,
+            "benign_packets": 807,
+            "fpr": 0.8215613382899628
+          }
+        },
+        "flow_level": {
+          "majority": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "any": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "by_attack": {
+            "connect_flood": {
+              "total_flows": 1390,
+              "detected_any": 1390,
+              "detected_maj": 1390,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total_flows": 864,
+              "detected_any": 864,
+              "detected_maj": 864,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total_flows": 1460,
+              "detected_any": 1460,
+              "detected_maj": 1460,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "publish_flood": {
+              "total_flows": 1,
+              "detected_any": 1,
+              "detected_maj": 1,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "slowite_dos": {
+              "total_flows": 216,
+              "detected_any": 216,
+              "detected_maj": 216,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "subscribe_wildcard": {
+              "total_flows": 1296,
+              "detected_any": 1296,
+              "detected_maj": 1296,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "tcp_syn_flood": {
+              "total_flows": 943,
+              "detected_any": 943,
+              "detected_maj": 943,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "udp_flood_portscan": {
+              "total_flows": 7,
+              "detected_any": 7,
+              "detected_maj": 7,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            }
+          }
+        },
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "warmup_windows": 0,
+        "warmup_alerts": 0,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 35.1291,
+        "wall_seconds": 37.2082,
+        "throughput_pkt_s": 5090.79,
+        "peak_rss_mb": 227.45
+      },
+      "v853_at_v2_q8_0": {
+        "total_packets": 178835,
+        "tp": 164288,
+        "fp": 962,
+        "tn": 13509,
+        "fn": 76,
+        "attack_rate": 0.9190818352112282,
+        "precision": 0.994178517397882,
+        "recall": 0.9995376116424521,
+        "f1": 0.9968508619172729,
+        "fpr": 0.06647778315251192,
+        "mcc": 0.9604208045472732,
+        "balanced_accuracy": 0.9665299142449701,
+        "pr_auc": 0.9949540350338724,
+        "pr_auc_random_baseline": 0.9190818352112282,
+        "pr_auc_benign": 0.9547686868764409,
+        "roc_auc": 0.9694874173579968,
+        "macro_recall_8": 0.998975115582732,
+        "ee_pct": 34.791288058825174,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 12493,
+            "fn": 23,
+            "total": 12516,
+            "recall": 0.9981623521891978
+          },
+          "mqtt_bruteforce": {
+            "tp": 7770,
+            "fn": 6,
+            "total": 7776,
+            "recall": 0.9992283950617284
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 11517,
+            "fn": 0,
+            "total": 11517,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 22691,
+            "fn": 0,
+            "total": 22691,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 2098,
+            "fn": 4,
+            "total": 2102,
+            "recall": 0.9980970504281637
+          },
+          "subscribe_wildcard": {
+            "tp": 11620,
+            "fn": 43,
+            "total": 11663,
+            "recall": 0.996313126982766
+          },
+          "tcp_syn_flood": {
+            "tp": 2379,
+            "fn": 0,
+            "total": 2379,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 93720,
+            "fn": 0,
+            "total": 93720,
+            "recall": 1.0
+          }
+        },
+        "per_exit": {
+          "exit1": {
+            "total_packets": 27815,
+            "share_pct": 15.553443117957894,
+            "tp": 22876,
+            "fp": 0,
+            "tn": 4939,
+            "fn": 0,
+            "benign_packets": 4939,
+            "fpr": 0.0,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 34404,
+            "share_pct": 19.23784494086728,
+            "tp": 34294,
+            "fp": 60,
+            "tn": 50,
+            "fn": 0,
+            "benign_packets": 110,
+            "fpr": 0.5454545454545454,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 116616,
+            "share_pct": 65.20871194117483,
+            "tp": 107118,
+            "fp": 902,
+            "tn": 8520,
+            "fn": 76,
+            "benign_packets": 9422,
+            "fpr": 0.09573338993844195,
+            "recall": 0.9992910050935687
+          }
+        },
+        "benign_phase_split": {
+          "time_tolerance_s": 2.0,
+          "quiet_gap_all": {
+            "fp": 864,
+            "tn": 10713,
+            "benign_packets": 11577,
+            "fpr": 0.07463073335060896
+          },
+          "during_burst": {
+            "fp": 98,
+            "tn": 2796,
+            "benign_packets": 2894,
+            "fpr": 0.033863165169315826
+          },
+          "pre_first_burst": {
+            "fp": 602,
+            "tn": 2813,
+            "benign_packets": 3415,
+            "fpr": 0.17628111273792094
+          },
+          "inter_burst_gaps": {
+            "fp": 242,
+            "tn": 7113,
+            "benign_packets": 7355,
+            "fpr": 0.03290278721957852
+          },
+          "post_last_burst": {
+            "fp": 20,
+            "tn": 787,
+            "benign_packets": 807,
+            "fpr": 0.024783147459727387
+          }
+        },
+        "flow_level": {
+          "majority": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 56,
+            "tn": 16,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9910155623295364,
+            "recall": 1.0,
+            "f1": 0.9954875100725221,
+            "fpr": 0.7777777777777778,
+            "mcc": 0.4692820905571347,
+            "balanced_accuracy": 0.6111111111111112
+          },
+          "any": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "by_attack": {
+            "connect_flood": {
+              "total_flows": 1390,
+              "detected_any": 1390,
+              "detected_maj": 1390,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total_flows": 864,
+              "detected_any": 864,
+              "detected_maj": 864,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total_flows": 1460,
+              "detected_any": 1460,
+              "detected_maj": 1460,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "publish_flood": {
+              "total_flows": 1,
+              "detected_any": 1,
+              "detected_maj": 1,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "slowite_dos": {
+              "total_flows": 216,
+              "detected_any": 216,
+              "detected_maj": 216,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "subscribe_wildcard": {
+              "total_flows": 1296,
+              "detected_any": 1296,
+              "detected_maj": 1296,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "tcp_syn_flood": {
+              "total_flows": 943,
+              "detected_any": 943,
+              "detected_maj": 943,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "udp_flood_portscan": {
+              "total_flows": 7,
+              "detected_any": 7,
+              "detected_maj": 7,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            }
+          }
+        },
+        "reference_updates": 14,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 319,
+        "onnx_model_bytes": 66143,
+        "processing_seconds": 40.6867,
+        "wall_seconds": 42.7778,
+        "throughput_pkt_s": 4395.42,
+        "peak_rss_mb": 227.6
+      },
+      "v853_at_v2_fp32": {
+        "total_packets": 178835,
+        "tp": 164288,
+        "fp": 679,
+        "tn": 13792,
+        "fn": 76,
+        "attack_rate": 0.9190818352112282,
+        "precision": 0.9958840252899065,
+        "recall": 0.9995376116424521,
+        "f1": 0.9977074736359468,
+        "fpr": 0.0469214290650266,
+        "mcc": 0.9713262433276219,
+        "balanced_accuracy": 0.9763080912887128,
+        "pr_auc": 0.9949789905786062,
+        "pr_auc_random_baseline": 0.9190818352112282,
+        "pr_auc_benign": 0.9557568264089287,
+        "roc_auc": 0.9695900689557498,
+        "macro_recall_8": 0.998975115582732,
+        "ee_pct": 34.96239550423575,
+        "per_attack": {
+          "connect_flood": {
+            "tp": 12493,
+            "fn": 23,
+            "total": 12516,
+            "recall": 0.9981623521891978
+          },
+          "mqtt_bruteforce": {
+            "tp": 7770,
+            "fn": 6,
+            "total": 7776,
+            "recall": 0.9992283950617284
+          },
+          "mqtt_malformed_fuzz": {
+            "tp": 11517,
+            "fn": 0,
+            "total": 11517,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "tp": 22691,
+            "fn": 0,
+            "total": 22691,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "tp": 2098,
+            "fn": 4,
+            "total": 2102,
+            "recall": 0.9980970504281637
+          },
+          "subscribe_wildcard": {
+            "tp": 11620,
+            "fn": 43,
+            "total": 11663,
+            "recall": 0.996313126982766
+          },
+          "tcp_syn_flood": {
+            "tp": 2379,
+            "fn": 0,
+            "total": 2379,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "tp": 93720,
+            "fn": 0,
+            "total": 93720,
+            "recall": 1.0
+          }
+        },
+        "per_exit": {
+          "exit1": {
+            "total_packets": 27838,
+            "share_pct": 15.566304135096598,
+            "tp": 22876,
+            "fp": 0,
+            "tn": 4962,
+            "fn": 0,
+            "benign_packets": 4962,
+            "fpr": 0.0,
+            "recall": 1.0
+          },
+          "exit2": {
+            "total_packets": 34687,
+            "share_pct": 19.39609136913915,
+            "tp": 34294,
+            "fp": 60,
+            "tn": 333,
+            "fn": 0,
+            "benign_packets": 393,
+            "fpr": 0.15267175572519084,
+            "recall": 1.0
+          },
+          "exit3": {
+            "total_packets": 116310,
+            "share_pct": 65.03760449576426,
+            "tp": 107118,
+            "fp": 619,
+            "tn": 8497,
+            "fn": 76,
+            "benign_packets": 9116,
+            "fpr": 0.06790258885476086,
+            "recall": 0.9992910050935687
+          }
+        },
+        "benign_phase_split": {
+          "time_tolerance_s": 2.0,
+          "quiet_gap_all": {
+            "fp": 637,
+            "tn": 10940,
+            "benign_packets": 11577,
+            "fpr": 0.05502289021335406
+          },
+          "during_burst": {
+            "fp": 42,
+            "tn": 2852,
+            "benign_packets": 2894,
+            "fpr": 0.014512785072563926
+          },
+          "pre_first_burst": {
+            "fp": 530,
+            "tn": 2885,
+            "benign_packets": 3415,
+            "fpr": 0.15519765739385066
+          },
+          "inter_burst_gaps": {
+            "fp": 93,
+            "tn": 7262,
+            "benign_packets": 7355,
+            "fpr": 0.01264445955132563
+          },
+          "post_last_burst": {
+            "fp": 14,
+            "tn": 793,
+            "benign_packets": 807,
+            "fpr": 0.01734820322180917
+          }
+        },
+        "flow_level": {
+          "majority": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 54,
+            "tn": 18,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9913336543090997,
+            "recall": 1.0,
+            "f1": 0.9956479690522244,
+            "fpr": 0.75,
+            "mcc": 0.4978286990293698,
+            "balanced_accuracy": 0.625
+          },
+          "any": {
+            "total_packets": 6249,
+            "tp": 6177,
+            "fp": 72,
+            "tn": 0,
+            "fn": 0,
+            "attack_rate": 0.9884781565050408,
+            "precision": 0.9884781565050408,
+            "recall": 1.0,
+            "f1": 0.994205697730565,
+            "fpr": 1.0,
+            "mcc": 0.0,
+            "balanced_accuracy": 0.5
+          },
+          "by_attack": {
+            "connect_flood": {
+              "total_flows": 1390,
+              "detected_any": 1390,
+              "detected_maj": 1390,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total_flows": 864,
+              "detected_any": 864,
+              "detected_maj": 864,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total_flows": 1460,
+              "detected_any": 1460,
+              "detected_maj": 1460,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "publish_flood": {
+              "total_flows": 1,
+              "detected_any": 1,
+              "detected_maj": 1,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "slowite_dos": {
+              "total_flows": 216,
+              "detected_any": 216,
+              "detected_maj": 216,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "subscribe_wildcard": {
+              "total_flows": 1296,
+              "detected_any": 1296,
+              "detected_maj": 1296,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "tcp_syn_flood": {
+              "total_flows": 943,
+              "detected_any": 943,
+              "detected_maj": 943,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            },
+            "udp_flood_portscan": {
+              "total_flows": 7,
+              "detected_any": 7,
+              "detected_maj": 7,
+              "rate_any": 1.0,
+              "rate_maj": 1.0
+            }
+          }
+        },
+        "reference_updates": 14,
+        "rollbacks": 0,
+        "warmup_windows": 2,
+        "warmup_alerts": 311,
+        "onnx_model_bytes": 186709,
+        "processing_seconds": 40.3231,
+        "wall_seconds": 42.4298,
+        "throughput_pkt_s": 4435.05,
+        "peak_rss_mb": 226.59
+      }
+    }
+  }
+}

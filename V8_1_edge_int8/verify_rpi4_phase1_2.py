@@ -151,6 +151,7 @@ def test_live_stdin_pcap(tmp: Path, n_pkts: int = 1500):
     candidates = [
         T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'lan_benign_blind_v2.pcap',
         T2_ROOT / 'exp_1_1_1_2_pcaps' / 'lan_benign_control.pcap',
+        EDGE_ROOT.parent / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap',
     ]
     src = next((c for c in candidates if c.is_file()), None)
     assert src is not None, f'No local testbed PCAP found in {candidates}'

@@ -1,0 +1,57 @@
+{
+  "created_at_utc": "2026-12-22T13:17:54.296817+00:00",
+  "locked_before_first_model_run": true,
+  "policy": "Submit LOCK.json SHA-256 digests to advisor/NCS before running any IDS model. Do not modify code/thresholds from this test set.",
+  "total_packets": 178835,
+  "total_flows": 6250,
+  "attack_packets_by_type": {
+    "connect_flood": 12516,
+    "mqtt_bruteforce": 7776,
+    "mqtt_malformed_fuzz": 11517,
+    "publish_flood": 22691,
+    "slowite_dos": 2102,
+    "subscribe_wildcard": 11663,
+    "tcp_syn_flood": 2379,
+    "udp_flood_portscan": 93720
+  },
+  "attack_type_table": [
+    "connect_flood",
+    "mqtt_bruteforce",
+    "mqtt_malformed_fuzz",
+    "publish_flood",
+    "slowite_dos",
+    "subscribe_wildcard",
+    "tcp_syn_flood",
+    "udp_flood_portscan"
+  ],
+  "flows_by_type": {
+    "benign": 73,
+    "connect_flood": 1390,
+    "mqtt_bruteforce": 864,
+    "mqtt_malformed_fuzz": 1460,
+    "publish_flood": 1,
+    "slowite_dos": 216,
+    "subscribe_wildcard": 1296,
+    "tcp_syn_flood": 943,
+    "udp_flood_portscan": 7
+  },
+  "inputs_pcaps": [
+    {
+      "file": "d:\\DATN(1)\\DATN\\\u0110ATN\\T2_mqtt_testbed\\exp_1_1b_1_2b_pcaps\\interleaved_blind_v2.pcap",
+      "name": "interleaved_blind_v2.pcap",
+      "role": "attack_mix",
+      "packets": 178835,
+      "attack_packets": 164364,
+      "benign_packets": 14471,
+      "bytes": 74412369,
+      "sha256": "0af5a938da94c48514ec0d5d612de651280c9df09d158024d2b182626a63fda9"
+    }
+  ],
+  "artifacts": {
+    "attack_log.csv": "a7977a93be0ec4c486a6d7197901504eec860d58cd614a6c2a13647c295132ee",
+    "flow_labels.csv": "62cd6761313b022813171cd277b5a336cdbb77282d28333b838ae76ddc8c39e8",
+    "packet_labels.u8": "349540daa4bc7ddc9ffb4417642cbccc6e4aaf7b7fec091f639b05b2a1164645",
+    "packet_type_ids.u8": "cfaeebbb314b731fc7c3fd9e2e73c415a43cd380a4614d939fb242c836ca32c0",
+    "sample_50_flows_audit.csv": "9f01d47f57be71acc2b3f73fb43c9aff9979344ccb42c00ce69242df8220a182"
+  }
+}

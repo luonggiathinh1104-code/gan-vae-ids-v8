@@ -1,0 +1,593 @@
+{
+  "schema": "clean_ee_serfling_bench_v2",
+  "created_at_utc": "2026-12-26T10:14:32Z",
+  "total_wall_seconds": 4704.39,
+  "hardware_host": "ThinhLuong (AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD)",
+  "ort_threads": 1,
+  "sequential_single_process": true,
+  "subset_packets_target": 200000,
+  "repeats": 3,
+  "dataset": "t4_blind_8h (1,237,447 packets full + 200,000 packets mixed subset)",
+  "part_a_full_t4": {
+    "v853_fp32": {
+      "with_ee": {
+        "packets_emitted": 1237447,
+        "wall_seconds": {
+          "runs": [
+            342.7163
+          ],
+          "median": 342.7163,
+          "mean": 342.7163,
+          "sd": 0.0
+        },
+        "neural_only_seconds": {
+          "runs": [
+            2.2517
+          ],
+          "median": 2.2517,
+          "mean": 2.2517,
+          "sd": 0.0
+        },
+        "non_neural_seconds": {
+          "runs": [
+            340.4646
+          ],
+          "median": 340.4646,
+          "mean": 340.4646,
+          "sd": 0.0
+        },
+        "neural_share_median": 0.006570157299200534,
+        "decoder_forward_rows_total": 148930,
+        "v8_exit1_packets": 583490,
+        "v8_exit2_packets": 148375,
+        "v8_exit3_packets": 505582,
+        "per_subnet_seconds_median": {
+          "diversity_head": 0.2008,
+          "eefp_exit1_conformal": 0.2502,
+          "eefp_exit2_conformal": 0.0857,
+          "vae_decoder": 0.461,
+          "vae_encoder": 1.254
+        },
+        "per_subnet_rows": {
+          "diversity_head": 1237452,
+          "eefp_exit1_conformal": 1237447,
+          "eefp_exit2_conformal": 196415,
+          "vae_decoder": 148930,
+          "vae_encoder": 769134
+        }
+      },
+      "no_ee": {
+        "packets_emitted": 1237447,
+        "wall_seconds": {
+          "runs": [
+            511.7301
+          ],
+          "median": 511.7301,
+          "mean": 511.7301,
+          "sd": 0.0
+        },
+        "neural_only_seconds": {
+          "runs": [
+            1.9184
+          ],
+          "median": 1.9184,
+          "mean": 1.9184,
+          "sd": 0.0
+        },
+        "non_neural_seconds": {
+          "runs": [
+            509.8117
+          ],
+          "median": 509.8117,
+          "mean": 509.8117,
+          "sd": 0.0
+        },
+        "neural_share_median": 0.0037488512010530554,
+        "decoder_forward_rows_total": 180561,
+        "v8_exit1_packets": 0,
+        "v8_exit2_packets": 11369,
+        "v8_exit3_packets": 1226078,
+        "per_subnet_seconds_median": {
+          "vae_decoder": 0.4408,
+          "vae_encoder": 1.4776
+        },
+        "per_subnet_rows": {
+          "vae_decoder": 180561,
+          "vae_encoder": 759049
+        }
+      },
+      "savings_with_ee_vs_no_ee": {
+        "neural_only_saved_seconds": -0.3333,
+        "neural_only_saved_pct": -17.37,
+        "decoder_rows_saved": 31631,
+        "decoder_rows_saved_pct": 17.52,
+        "pipeline_saved_seconds": 169.0138,
+        "pipeline_saved_pct": 33.03
+      }
+    },
+    "v853_q8_0": {
+      "with_ee": {
+        "packets_emitted": 1237447,
+        "wall_seconds": {
+          "runs": [
+            358.4014
+          ],
+          "median": 358.4014,
+          "mean": 358.4014,
+          "sd": 0.0
+        },
+        "neural_only_seconds": {
+          "runs": [
+            2.5361
+          ],
+          "median": 2.5361,
+          "mean": 2.5361,
+          "sd": 0.0
+        },
+        "non_neural_seconds": {
+          "runs": [
+            355.8653
+          ],
+          "median": 355.8653,
+          "mean": 355.8653,
+          "sd": 0.0
+        },
+        "neural_share_median": 0.007076144233811586,
+        "decoder_forward_rows_total": 143273,
+        "v8_exit1_packets": 583427,
+        "v8_exit2_packets": 137069,
+        "v8_exit3_packets": 516951,
+        "per_subnet_seconds_median": {
+          "diversity_head": 0.2092,
+          "eefp_exit1_conformal": 0.2697,
+          "eefp_exit2_conformal": 0.1567,
+          "vae_decoder": 0.4619,
+          "vae_encoder": 1.4386
+        },
+        "per_subnet_rows": {
+          "diversity_head": 1237447,
+          "eefp_exit1_conformal": 1237447,
+          "eefp_exit2_conformal": 202230,
+          "vae_decoder": 143273,
+          "vae_encoder": 772208
+        }
+      },
+      "no_ee": {
+        "packets_emitted": 1237447,
+        "wall_seconds": {
+          "runs": [
+            460.9432
+          ],
+          "median": 460.9432,
+          "mean": 460.9432,
+          "sd": 0.0
+        },
+        "neural_only_seconds": {
+          "runs": [
+            1.5914
+          ],
+          "median": 1.5914,
+          "mean": 1.5914,
+          "sd": 0.0
+        },
+        "non_neural_seconds": {
+          "runs": [
+            459.3518
+          ],
+          "median": 459.3518,
+          "mean": 459.3518,
+          "sd": 0.0
+        },
+        "neural_share_median": 0.0034524861197648645,
+        "decoder_forward_rows_total": 172266,
+        "v8_exit1_packets": 0,
+        "v8_exit2_packets": 0,
+        "v8_exit3_packets": 1237447,
+        "per_subnet_seconds_median": {
+          "vae_decoder": 0.2628,
+          "vae_encoder": 1.3286
+        },
+        "per_subnet_rows": {
+          "vae_decoder": 172266,
+          "vae_encoder": 762123
+        }
+      },
+      "savings_with_ee_vs_no_ee": {
+        "neural_only_saved_seconds": -0.9447,
+        "neural_only_saved_pct": -59.36,
+        "decoder_rows_saved": 28993,
+        "decoder_rows_saved_pct": 16.83,
+        "pipeline_saved_seconds": 102.5418,
+        "pipeline_saved_pct": 22.25
+      }
+    }
+  },
+  "part_a_subset_3x": {
+    "v853_fp32": {
+      "with_ee": {
+        "packets_emitted": 200000,
+        "wall_seconds": {
+          "runs": [
+            58.3916,
+            56.7664,
+            90.4495
+          ],
+          "median": 58.3916,
+          "mean": 68.5358,
+          "sd": 18.9952
+        },
+        "neural_only_seconds": {
+          "runs": [
+            0.3647,
+            0.3528,
+            0.4871
+          ],
+          "median": 0.3647,
+          "mean": 0.4016,
+          "sd": 0.0744
+        },
+        "non_neural_seconds": {
+          "runs": [
+            58.0269,
+            56.4136,
+            89.9624
+          ],
+          "median": 58.0269,
+          "mean": 68.1343,
+          "sd": 18.9209
+        },
+        "neural_share_median": 0.006245761376636366,
+        "decoder_forward_rows_total": 23210,
+        "v8_exit1_packets": 128967,
+        "v8_exit2_packets": 1833,
+        "v8_exit3_packets": 69200,
+        "per_subnet_seconds_median": {
+          "diversity_head": 0.0309,
+          "eefp_exit1_conformal": 0.0397,
+          "eefp_exit2_conformal": 0.0094,
+          "vae_decoder": 0.079,
+          "vae_encoder": 0.2057
+        },
+        "per_subnet_rows": {
+          "diversity_head": 200004,
+          "eefp_exit1_conformal": 200000,
+          "eefp_exit2_conformal": 1006,
+          "vae_decoder": 23210,
+          "vae_encoder": 115906
+        }
+      },
+      "no_ee": {
+        "packets_emitted": 200000,
+        "wall_seconds": {
+          "runs": [
+            86.4825,
+            66.7453,
+            83.5027
+          ],
+          "median": 83.5027,
+          "mean": 78.9102,
+          "sd": 10.6399
+        },
+        "neural_only_seconds": {
+          "runs": [
+            0.3153,
+            0.2651,
+            0.3066
+          ],
+          "median": 0.3066,
+          "mean": 0.2957,
+          "sd": 0.0268
+        },
+        "non_neural_seconds": {
+          "runs": [
+            86.1671,
+            66.4802,
+            83.196
+          ],
+          "median": 83.196,
+          "mean": 78.6145,
+          "sd": 10.613
+        },
+        "neural_share_median": 0.003671737560581873,
+        "decoder_forward_rows_total": 28371,
+        "v8_exit1_packets": 0,
+        "v8_exit2_packets": 1498,
+        "v8_exit3_packets": 198502,
+        "per_subnet_seconds_median": {
+          "vae_decoder": 0.0727,
+          "vae_encoder": 0.2333
+        },
+        "per_subnet_rows": {
+          "vae_decoder": 28371,
+          "vae_encoder": 113868
+        }
+      },
+      "savings_with_ee_vs_no_ee": {
+        "neural_only_saved_seconds": -0.0581,
+        "neural_only_saved_pct": -18.95,
+        "decoder_rows_saved": 5161,
+        "decoder_rows_saved_pct": 18.19,
+        "pipeline_saved_seconds": 25.1111,
+        "pipeline_saved_pct": 30.07
+      }
+    },
+    "v853_q8_0": {
+      "with_ee": {
+        "packets_emitted": 200000,
+        "wall_seconds": {
+          "runs": [
+            56.7069,
+            57.7076,
+            57.6804
+          ],
+          "median": 57.6804,
+          "mean": 57.365,
+          "sd": 0.57
+        },
+        "neural_only_seconds": {
+          "runs": [
+            0.3639,
+            0.3679,
+            0.3804
+          ],
+          "median": 0.3679,
+          "mean": 0.3707,
+          "sd": 0.0086
+        },
+        "non_neural_seconds": {
+          "runs": [
+            56.343,
+            57.3397,
+            57.3
+          ],
+          "median": 57.3,
+          "mean": 56.9942,
+          "sd": 0.5643
+        },
+        "neural_share_median": 0.006378249804092898,
+        "decoder_forward_rows_total": 22497,
+        "v8_exit1_packets": 128939,
+        "v8_exit2_packets": 363,
+        "v8_exit3_packets": 70698,
+        "per_subnet_seconds_median": {
+          "diversity_head": 0.0306,
+          "eefp_exit1_conformal": 0.0379,
+          "eefp_exit2_conformal": 0.0161,
+          "vae_decoder": 0.0725,
+          "vae_encoder": 0.2109
+        },
+        "per_subnet_rows": {
+          "diversity_head": 200000,
+          "eefp_exit1_conformal": 200000,
+          "eefp_exit2_conformal": 1811,
+          "vae_decoder": 22497,
+          "vae_encoder": 116326
+        }
+      },
+      "no_ee": {
+        "packets_emitted": 200000,
+        "wall_seconds": {
+          "runs": [
+            61.4179,
+            62.6802,
+            85.691
+          ],
+          "median": 62.6802,
+          "mean": 69.9297,
+          "sd": 13.6643
+        },
+        "neural_only_seconds": {
+          "runs": [
+            0.2288,
+            0.2333,
+            0.2977
+          ],
+          "median": 0.2333,
+          "mean": 0.2532,
+          "sd": 0.0386
+        },
+        "non_neural_seconds": {
+          "runs": [
+            61.1891,
+            62.4469,
+            85.3933
+          ],
+          "median": 62.4469,
+          "mean": 69.6764,
+          "sd": 13.6257
+        },
+        "neural_share_median": 0.003722068532008513,
+        "decoder_forward_rows_total": 27293,
+        "v8_exit1_packets": 0,
+        "v8_exit2_packets": 0,
+        "v8_exit3_packets": 200000,
+        "per_subnet_seconds_median": {
+          "vae_decoder": 0.0413,
+          "vae_encoder": 0.1933
+        },
+        "per_subnet_rows": {
+          "vae_decoder": 27293,
+          "vae_encoder": 114288
+        }
+      },
+      "savings_with_ee_vs_no_ee": {
+        "neural_only_saved_seconds": -0.1346,
+        "neural_only_saved_pct": -57.69,
+        "decoder_rows_saved": 4796,
+        "decoder_rows_saved_pct": 17.57,
+        "pipeline_saved_seconds": 4.9998,
+        "pipeline_saved_pct": 7.98
+      }
+    }
+  },
+  "part_b_full_t4": {
+    "v852_t3_q8_0": {
+      "serfling": {
+        "wall_seconds": {
+          "runs": [
+            378.7763
+          ],
+          "median": 378.7763,
+          "mean": 378.7763,
+          "sd": 0.0
+        },
+        "throughput_pkt_s": 3266.96,
+        "metrics": {
+          "tp": 697976,
+          "fp": 22940,
+          "tn": 516302,
+          "fn": 229,
+          "f1": 0.983673696605152,
+          "fpr": 0.042541196716872946
+        },
+        "decoder_forward_rows_total": 62437
+      },
+      "fixed_128": {
+        "wall_seconds": {
+          "runs": [
+            295.3864
+          ],
+          "median": 295.3864,
+          "mean": 295.3864,
+          "sd": 0.0
+        },
+        "throughput_pkt_s": 4189.25,
+        "metrics": {
+          "tp": 697976,
+          "fp": 23090,
+          "tn": 516152,
+          "fn": 229,
+          "f1": 0.9835697340395174,
+          "fpr": 0.04281936496044447
+        },
+        "decoder_forward_rows_total": 61238
+      },
+      "delta_seconds_median": 83.39,
+      "delta_pct_median": 28.23,
+      "mcnemar_serfling_vs_fixed128": {
+        "n01": 0,
+        "n10": 150,
+        "chi2_cc": 148.0067,
+        "p_exact": 1.401298464324817e-45
+      }
+    },
+    "v853_fp32": {
+      "serfling": {
+        "wall_seconds": {
+          "runs": [
+            423.0591
+          ],
+          "median": 423.0591,
+          "mean": 423.0591,
+          "sd": 0.0
+        },
+        "throughput_pkt_s": 2925.0,
+        "metrics": {
+          "tp": 697777,
+          "fp": 8506,
+          "tn": 530736,
+          "fn": 428,
+          "f1": 0.9936389630954483,
+          "fpr": 0.015773993865463003
+        },
+        "decoder_forward_rows_total": 148930
+      },
+      "fixed_128": {
+        "wall_seconds": {
+          "runs": [
+            356.0708
+          ],
+          "median": 356.0708,
+          "mean": 356.0708,
+          "sd": 0.0
+        },
+        "throughput_pkt_s": 3475.28,
+        "metrics": {
+          "tp": 697777,
+          "fp": 8506,
+          "tn": 530736,
+          "fn": 428,
+          "f1": 0.9936389630954483,
+          "fpr": 0.015773993865463003
+        },
+        "decoder_forward_rows_total": 158851
+      },
+      "delta_seconds_median": 66.988,
+      "delta_pct_median": 18.81,
+      "mcnemar_serfling_vs_fixed128": {
+        "n01": 0,
+        "n10": 0,
+        "chi2_cc": 0.0,
+        "p_exact": 1.0
+      }
+    }
+  },
+  "part_b_subset_3x": {
+    "v852_t3_q8_0": {
+      "serfling": {
+        "wall_seconds": {
+          "runs": [
+            51.0308,
+            50.5571,
+            50.5985
+          ],
+          "median": 50.5985,
+          "mean": 50.7288,
+          "sd": 0.2623
+        }
+      },
+      "fixed_128": {
+        "wall_seconds": {
+          "runs": [
+            50.5049,
+            51.6313,
+            52.6882
+          ],
+          "median": 51.6313,
+          "mean": 51.6081,
+          "sd": 1.0918
+        }
+      },
+      "delta_seconds_median": -1.033,
+      "delta_pct_median": -2.0
+    },
+    "v853_fp32": {
+      "serfling": {
+        "wall_seconds": {
+          "runs": [
+            61.2606,
+            70.9071,
+            80.4448
+          ],
+          "median": 70.9071,
+          "mean": 70.8708,
+          "sd": 9.5922
+        }
+      },
+      "fixed_128": {
+        "wall_seconds": {
+          "runs": [
+            68.3506,
+            66.3305,
+            80.5265
+          ],
+          "median": 68.3506,
+          "mean": 71.7358,
+          "sd": 7.6796
+        }
+      },
+      "delta_seconds_median": 2.556,
+      "delta_pct_median": 3.74
+    }
+  },
+  "cross_references": {
+    "v852_t3_decoder_rows_no_ee_review_fixes": 78995,
+    "v852_t3_decoder_rows_with_ee_review_fixes": 62437,
+    "v852_t3_decoder_rows_saved_pct": 20.96,
+    "pi4_t3_blind_full_pipeline_saved_pct": 2.52,
+    "pi4_pyspy_neural_share_pct": 14.84,
+    "prior_parallel_serfling_seconds": 522.54,
+    "prior_parallel_fixed128_seconds": 324.83,
+    "prior_parallel_workers": 4
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "created_at_utc": "2026-12-22T08:27:05Z",
+  "seed": 20261217,
+  "benign_split": "per_sensor_shuffled_80_20",
+  "quick_test": false,
+  "n_features": 71,
+  "normalizer_file": "t4_normalizer.pkl",
+  "normalizer_sha256": "dbf1cb3e0e85f26706b41d57a6c3e0ae01e4eff1881c87a8396e6224b94125ad",
+  "provenance": {
+    "unsupervised_benign_only": {
+      "sources": [
+        "Distance.pcap[15000:20000]",
+        "Flame_Sensor.pcap[15000:20000]",
+        "Heart_Rate.pcap[15000:20000]",
+        "IR_Receiver.pcap[15000:20000]",
+        "Modbus.pcap[15000:20000]",
+        "phValue.pcap[15000:20000]",
+        "Soil_Moisture.pcap[15000:20000]",
+        "Sound_Sensor.pcap[15000:20000]",
+        "Temperature_and_Humidity.pcap[15000:20000]",
+        "Water_Level.pcap[15000:20000]"
+      ],
+      "train_rows": 40000,
+      "cal_rows": 10000,
+      "zero_attack_labels": true,
+      "zero_test_overlap": true
+    },
+    "supervised_dev_ceiling": {
+      "sources": [
+        "ids2020_normal_0_30k(y=0)",
+        "edge_modbus_60k_75k(y=0)",
+        "edge_temp_60k_75k(y=0)",
+        "mqttset_benign_120k_140k(y=0)",
+        "mqttset_malaria_60k_80k(y=1)",
+        "ids2020_bruteforce_0_15k(y=1)",
+        "edge_syn_60k_70k(y=1)",
+        "edge_udp_60k_68k(y=1)",
+        "edge_http_60k_67k(y=1)"
+      ],
+      "train_rows": 112000,
+      "val_rows": 28000,
+      "zero_gothx_overlap": true,
+      "zero_test_overlap": true,
+      "zero_t2_t3_overlap": true
+    }
+  },
+  "models": [
+    {
+      "name": "kitnet_fp32",
+      "display_name": "KitNET (ONNX FP32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_fp32",
+      "files": [
+        "kitnet_fp32.onnx"
+      ],
+      "total_bytes": 16340,
+      "sha256s": {
+        "kitnet_fp32.onnx": "45b059a29c675084996a257094d27ea1e99698441d450d52826c1f3c2aca28ce"
+      },
+      "threshold": 2.2056615352630615,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "qae_q8_0",
+      "display_name": "QAE (Q8_0 W8A32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_q8_0_w8a32",
+      "files": [
+        "qae_q8_0.onnx"
+      ],
+      "total_bytes": 23653,
+      "sha256s": {
+        "qae_q8_0.onnx": "b16db76387e0ad7738f69d3758a22b3644ec66f6d678b034d70da600c29e5fea"
+      },
+      "threshold": 0.056223224848508835,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "ae_fp32",
+      "display_name": "AE thu\u1ea7n (ONNX FP32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_fp32",
+      "files": [
+        "ae_fp32.onnx"
+      ],
+      "total_bytes": 167309,
+      "sha256s": {
+        "ae_fp32.onnx": "4989d580208075cb0e6a818bd0f42b3ea318534069706689a1f538546abea758"
+      },
+      "threshold": 0.02926328219473362,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "ae_q8_0",
+      "display_name": "AE thu\u1ea7n (Q8_0 W8A32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_q8_0_w8a32",
+      "files": [
+        "ae_q8_0.onnx"
+      ],
+      "total_bytes": 57677,
+      "sha256s": {
+        "ae_q8_0.onnx": "b71328beb48f7dc265d4bbeba56a10d1e8b544ba240b230c4366377e4fef8b7f"
+      },
+      "threshold": 0.029047779738903046,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "vae_fp32",
+      "display_name": "VAE thu\u1ea7n (ONNX FP32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_fp32",
+      "files": [
+        "vae_fp32.onnx"
+      ],
+      "total_bytes": 180965,
+      "sha256s": {
+        "vae_fp32.onnx": "67601dc24bced215f54d69239f60820b70101f753175ba93282ee1ceb298c23b"
+      },
+      "threshold": 0.04004887118935585,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "vae_q8_0",
+      "display_name": "VAE thu\u1ea7n (Q8_0 W8A32)",
+      "supervision": "unsupervised_benign_only",
+      "format": "onnx_q8_0_w8a32",
+      "files": [
+        "vae_q8_0.onnx"
+      ],
+      "total_bytes": 63245,
+      "sha256s": {
+        "vae_q8_0.onnx": "fdf3cb8848e531df9005462d4be7765f32e4eab68ca26c238a119f25df57b513"
+      },
+      "threshold": 0.04031212255358696,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "isolation_forest",
+      "display_name": "Isolation Forest",
+      "supervision": "unsupervised_benign_only",
+      "format": "sklearn_joblib",
+      "files": [
+        "isolation_forest.joblib"
+      ],
+      "total_bytes": 287412,
+      "sha256s": {
+        "isolation_forest.joblib": "4a8d0bec3f92ef0831119f5e7d8a25e7e8f7b0fbe855bdfc87be415d12193839"
+      },
+      "threshold": 0.0,
+      "offset_": -0.7097213718538984,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000
+    },
+    {
+      "name": "oc_svm",
+      "display_name": "OC-SVM (RBF)",
+      "supervision": "unsupervised_benign_only",
+      "format": "sklearn_joblib",
+      "files": [
+        "oc_svm.joblib"
+      ],
+      "total_bytes": 4324,
+      "sha256s": {
+        "oc_svm.joblib": "d1542e8587db7cbea8fa1a45ac713bb2d54b63b16cdf8d109eee9e28d3f41bd3"
+      },
+      "threshold": 0.004131365004726041,
+      "normalizer_key": "benign_edge",
+      "calibration_alpha": 0.01,
+      "calibration_rows": 10000,
+      "n_support_vectors": 59,
+      "fit_rows": 4000
+    },
+    {
+      "name": "branchynet_ee_fp32",
+      "display_name": "BranchyNet EE (Sup. ONNX FP32)",
+      "supervision": "supervised_dev_ceiling",
+      "format": "onnx_branchynet_fp32",
+      "files": [
+        "branchynet_e1.onnx",
+        "branchynet_e2.onnx",
+        "branchynet_e3.onnx"
+      ],
+      "total_bytes": 31213,
+      "sha256s": {
+        "branchynet_e1.onnx": "bb95d411174ba390fb1667eae6a866138a05090ab21353a0f6c3b44922970342",
+        "branchynet_e2.onnx": "ff4c57f16e8d16d7fd3e2258733417857b24046bbf3ddfb11eea2e920925686c",
+        "branchynet_e3.onnx": "54304888d3d015d1d481545948ad84694230b3f16f3bc7fe89ee532a21d3dd8c"
+      },
+      "threshold": 0.5,
+      "tau_e1": 0.25,
+      "tau_e2": 0.25,
+      "normalizer_key": "supervised_dev"
+    },
+    {
+      "name": "random_forest",
+      "display_name": "Random Forest (Sup. Dev)",
+      "supervision": "supervised_dev_ceiling",
+      "format": "sklearn_joblib",
+      "files": [
+        "random_forest.joblib"
+      ],
+      "total_bytes": 401529,
+      "sha256s": {
+        "random_forest.joblib": "65015acaea020ef14e9aeb4c624d58acfd8b7fa4007571c64d459aa5daef9f85"
+      },
+      "threshold": 0.5,
+      "normalizer_key": "supervised_dev"
+    },
+    {
+      "name": "hist_gbt",
+      "display_name": "HistGBT (Sup. Dev GBDT)",
+      "supervision": "supervised_dev_ceiling",
+      "format": "sklearn_joblib",
+      "files": [
+        "hist_gbt.joblib"
+      ],
+      "total_bytes": 116032,
+      "sha256s": {
+        "hist_gbt.joblib": "d6f44f058b46de3871c70ee2d3a5881642d03fbbb8dac7eca362bc4c12bcc9c9"
+      },
+      "threshold": 0.5,
+      "normalizer_key": "supervised_dev",
+      "note": "scikit-learn HistGradientBoostingClassifier (XGBoost/LightGBM not installed in host or Pi4 venv_int8)"
+    }
+  ]
+}

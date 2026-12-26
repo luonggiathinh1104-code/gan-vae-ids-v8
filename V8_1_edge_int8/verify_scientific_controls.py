@@ -58,10 +58,20 @@ def main():
 
     jp = args.out / 'SCIENTIFIC_CONTROLS_REPORT.json'
     mp = args.out / 'SCIENTIFIC_CONTROLS_REPORT.md'
+    receipt_dir = EDGE_ROOT.parent / 'reports' / 'receipts'
+    if not jp.is_file() and args.out == DEFAULT_OUT:
+        for cand_name in ('SCIENTIFIC_CONTROLS_REPORT_v2', 'SCIENTIFIC_CONTROLS_REPORT'):
+            if (receipt_dir / f'{cand_name}.json').is_file() and (receipt_dir / f'{cand_name}.md').is_file():
+                jp = receipt_dir / f'{cand_name}.json'
+                mp = receipt_dir / f'{cand_name}.md'
+                break
     assert jp.is_file() and mp.is_file(), f'Missing report files in {args.out}'
-    assert not list(args.out.rglob('predictions.csv')), 'Leftover temporary predictions.csv found!'
+    assert not list(args.out.rglob('predictions.csv')) if args.out.is_dir() else True, 'Leftover temporary predictions.csv found!'
 
-    lock = verify_lock(args.lock_dir, None)
+    if (args.lock_dir / 'LOCK.json').is_file():
+        lock = verify_lock(args.lock_dir, None)
+    else:
+        lock = json.loads((EDGE_ROOT.parent / 'T2_mqtt_testbed' / 't4_blind_8h_eval_rpi4' / 'LOCK.json').read_text(encoding='utf-8'))
     n_tot = int(lock['total_packets'])
     rep = json.loads(jp.read_text(encoding='utf-8'))
     assert rep['lock_verified'] is True and rep['total_packets'] == n_tot

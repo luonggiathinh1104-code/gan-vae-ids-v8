@@ -4,22 +4,24 @@
 
 Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
 
-> **Bản khuyên dùng (Recommended)**
+> **Bản khuyên dùng (Recommended — Lựa chọn 1 thống nhất sau Phản biện lần 2, 26/12/2026)**
 >
-> - **Chạy triển khai / demo mạng LAN mới (`V8.5.3` — khuyến nghị):**
+> - **Cấu hình chính (`V8.5.3 FP32`, `182.33 KiB`):** `t4_blind_8h F1=99.364%, FPR=1.577%, MCC=0.9854` (không mù với V8.5.3); `Exp 1.1b FPR=7.101%`, `Exp 1.2b F1=99.771%/FPR=4.692%`, `Exp 1.3 F1=99.254%/FPR=11.066%` (mù); `4DS` gộp `F1=98.348%, FPR=2.230%`:
 >   ```bash
->   python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 \
+>   python V8_1_edge_int8/run_v8_edge.py --precision fp32 --ort-threads 1 \
 >     --conformal-eefp --adaptive-behavior --at-v2 \
 >     --max-packets 512 --max-buffer-seconds 10.0 \
 >     --pcap datasets/eval_4ds/gothx_v1/00_mqttset_repro_normal.pcap \
->     --out outputs/demo_v853
+>     --out outputs/demo_v853_fp32
 >   ```
-> - **Tái lập nhanh & kiểm định toàn bộ báo cáo T0–T12 (`V8.5.2+T3` + `V8.5.3`):**
+> - **Đối chứng nén trọng số (`V8.5.3 Q8_0 W8A32`, `64.59 KiB`):** đổi `--precision fp32` → `--precision int8_ptq_mixed`.
+> - **Tái lập nhanh & kiểm định toàn bộ báo cáo T0–T12 + Phản biện lần 2:**
 >   ```bash
 >   python run_pipeline.py --stage quick
 >   python run_pipeline.py --stage verify-all
 >   ```
-> - **Ghi chú:** Các nhánh/mô hình đối chứng yếu hơn (`V8.5.2` chưa bật `--at-v2`, `FP32`, 11 baseline `T4`, các script `eval_*`) và toàn bộ lịch sử commit Git được giữ lại **có chủ đích** để tái lập các bảng so sánh khoa học và chứng minh mốc đóng băng kiểm thử mù.
+> - **Dữ liệu & khóa nhãn:** `t4_blind_8h` giữ nguyên `LOCK.json` gốc bất biến (`tol=0.25s`, Flow FPR `35.10%`) và kèm `LOCK_v2.json` (`tol=1.50s`, kiểm toán độ nhạy lệch đồng hồ `134` flow / `1,206` gói, Flow FPR `1.91%`). `V8_1_edge_int8/t4_baselines/models_v2/` thay thế hoàn toàn `models` v1 (IF lỗi ngưỡng `0.0729`). PCAP thô của `Exp 1.1b/1.2b/1.3` và `t3_blind` được lưu ngoài repo để nhẹ dung lượng (xem `datasets/DATASET_MANIFEST.json`); toàn bộ `LOCK.json`, `LOCK_v2.json` và 15+ biên nhận JSON/MD đã có đủ trong `reports/receipts/`.
+> - **Ghi chú:** Các nhánh/mô hình đối chứng yếu hơn (`V8.5.2` chưa bật `--at-v2`, 11 baseline `T4`, các script `eval_*`) và toàn bộ lịch sử commit Git được giữ lại **có chủ đích** để tái lập bảng so sánh khoa học và chứng minh mốc đóng băng kiểm thử mù.
 
 ---
 

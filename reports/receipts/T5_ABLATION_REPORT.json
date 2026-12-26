@@ -1,0 +1,1477 @@
+{
+  "evaluated_at_utc": "2026-12-17T23:49:29.900200+00:00",
+  "lock_dir": "/home/admin/sdcard/t3_blind/locked_v3_flowconsistent",
+  "total_packets": 1069467,
+  "total_flows": 17128,
+  "repeats": 5,
+  "ort_threads": 1,
+  "skip_warmup": false,
+  "power_measurement": {
+    "status": "NOT_MEASURED",
+    "reason": "No USB power meter (UM25C) or INA219 hardware sensor available"
+  },
+  "summary_by_config": {
+    "t3_conformal_q8_0": {
+      "label": "T3 Conformal + AT (Q8_0 W8A32)",
+      "flags": [
+        "--precision",
+        "int8_ptq_mixed",
+        "--adaptive-behavior",
+        "--continuous-stream",
+        "--conformal-eefp"
+      ],
+      "repeat_prediction_parity": true,
+      "representative": {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1125.965533538998,
+        "throughput_pkt_s": 949.8221465434926,
+        "peak_rss_mb": 230.26,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1131.9378521749968,
+        "pre_telemetry": {
+          "temp_c": 46.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep1"
+      },
+      "processing_seconds": {
+        "median": 1115.6286242190108,
+        "mean": 1118.082804709203,
+        "std": 4.980636924907747,
+        "min": 1113.7757383520002,
+        "max": 1125.965533538998
+      },
+      "wall_seconds": {
+        "median": 1121.5919388570037,
+        "mean": 1124.056885590397,
+        "std": 4.972649771498521,
+        "min": 1119.7790665570064,
+        "max": 1131.9378521749968
+      },
+      "throughput_pkt_s": {
+        "median": 958.6227681713294,
+        "mean": 956.5337347522457,
+        "std": 4.24669968348526,
+        "min": 949.8221465434926,
+        "max": 960.2175403662844
+      },
+      "peak_rss_mb": {
+        "median": 229.69,
+        "mean": 229.746,
+        "std": 0.3565529413705571,
+        "min": 229.27,
+        "max": 230.26
+      },
+      "temp_after_c": {
+        "median": 45.2,
+        "mean": 45.14,
+        "std": 0.3714835124201368,
+        "min": 44.8,
+        "max": 45.7
+      },
+      "f1": {
+        "median": 0.9945894122551063,
+        "mean": 0.9945894122551063,
+        "std": 0.0,
+        "min": 0.9945894122551063,
+        "max": 0.9945894122551063
+      },
+      "fpr": {
+        "median": 0.08826834133212554,
+        "mean": 0.08826834133212554,
+        "std": 0.0,
+        "min": 0.08826834133212554,
+        "max": 0.08826834133212554
+      },
+      "pr_auc": {
+        "median": 0.9931532245293053,
+        "mean": 0.9931532245293053,
+        "std": 0.0,
+        "min": 0.9931532245293053,
+        "max": 0.9931532245293053
+      },
+      "roc_auc": {
+        "median": 0.9711558558329187,
+        "mean": 0.9711558558329187,
+        "std": 0.0,
+        "min": 0.9711558558329187,
+        "max": 0.9711558558329187
+      }
+    },
+    "t3_conformal_fp32": {
+      "label": "T3 Conformal + AT (ONNX FP32)",
+      "flags": [
+        "--precision",
+        "fp32",
+        "--adaptive-behavior",
+        "--continuous-stream",
+        "--conformal-eefp"
+      ],
+      "repeat_prediction_parity": true,
+      "representative": {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1114.9800404359994,
+        "throughput_pkt_s": 959.1803989440008,
+        "peak_rss_mb": 229.51,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 1,
+        "wall_seconds": 1120.897332984001,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep1"
+      },
+      "processing_seconds": {
+        "median": 1118.5185691369988,
+        "mean": 1117.995491386998,
+        "std": 3.5660046219146535,
+        "min": 1113.7023100859951,
+        "max": 1121.539464620997
+      },
+      "wall_seconds": {
+        "median": 1124.4383435790078,
+        "mean": 1124.1256062554007,
+        "std": 3.842351084211422,
+        "min": 1119.6133976450074,
+        "max": 1128.3823290269938
+      },
+      "throughput_pkt_s": {
+        "median": 956.1459501071628,
+        "mean": 956.6010927940018,
+        "std": 3.0527198208322326,
+        "min": 953.570546321708,
+        "max": 960.2808491233358
+      },
+      "peak_rss_mb": {
+        "median": 229.08,
+        "mean": 229.168,
+        "std": 0.22971721746529272,
+        "min": 228.96,
+        "max": 229.51
+      },
+      "temp_after_c": {
+        "median": 45.2,
+        "mean": 44.74,
+        "std": 0.6542170893518481,
+        "min": 43.8,
+        "max": 45.2
+      },
+      "f1": {
+        "median": 0.9948320036357344,
+        "mean": 0.9948320036357344,
+        "std": 0.0,
+        "min": 0.9948320036357344,
+        "max": 0.9948320036357344
+      },
+      "fpr": {
+        "median": 0.08419200585319966,
+        "mean": 0.08419200585319966,
+        "std": 0.0,
+        "min": 0.08419200585319966,
+        "max": 0.08419200585319966
+      },
+      "pr_auc": {
+        "median": 0.993183060380332,
+        "mean": 0.993183060380332,
+        "std": 0.0,
+        "min": 0.993183060380332,
+        "max": 0.993183060380332
+      },
+      "roc_auc": {
+        "median": 0.971282604974201,
+        "mean": 0.971282604974201,
+        "std": 0.0,
+        "min": 0.971282604974201,
+        "max": 0.971282604974201
+      }
+    },
+    "v85_supervised_q8_0": {
+      "label": "V8.5 Supervised EEFP + AT (Q8_0 W8A32)",
+      "flags": [
+        "--precision",
+        "int8_ptq_mixed",
+        "--adaptive-behavior",
+        "--continuous-stream"
+      ],
+      "repeat_prediction_parity": true,
+      "representative": {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1108.5614936950005,
+        "throughput_pkt_s": 964.7340324218796,
+        "peak_rss_mb": 228.73,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1114.5304011010012,
+        "pre_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep1"
+      },
+      "processing_seconds": {
+        "median": 1108.5614936950005,
+        "mean": 1111.2074274823985,
+        "std": 7.295408644336812,
+        "min": 1103.461722909,
+        "max": 1122.8773417409975
+      },
+      "wall_seconds": {
+        "median": 1116.3226333319908,
+        "mean": 1117.7040876373983,
+        "std": 7.477174467252513,
+        "min": 1109.4200849179979,
+        "max": 1129.628445748007
+      },
+      "throughput_pkt_s": {
+        "median": 964.7340324218796,
+        "mean": 962.4699087504954,
+        "std": 6.290234653718715,
+        "min": 952.4343935392036,
+        "max": 969.1926577938913
+      },
+      "peak_rss_mb": {
+        "median": 229.0,
+        "mean": 229.114,
+        "std": 0.5435347275013774,
+        "min": 228.52,
+        "max": 229.85
+      },
+      "temp_after_c": {
+        "median": 44.8,
+        "mean": 44.56,
+        "std": 0.9914635646356376,
+        "min": 43.3,
+        "max": 45.7
+      },
+      "f1": {
+        "median": 0.9947765289323388,
+        "mean": 0.9947765289323388,
+        "std": 0.0,
+        "min": 0.9947765289323388,
+        "max": 0.9947765289323388
+      },
+      "fpr": {
+        "median": 0.085123988537484,
+        "mean": 0.085123988537484,
+        "std": 0.0,
+        "min": 0.085123988537484,
+        "max": 0.085123988537484
+      },
+      "pr_auc": {
+        "median": 0.993089023017721,
+        "mean": 0.993089023017721,
+        "std": 0.0,
+        "min": 0.993089023017721,
+        "max": 0.993089023017721
+      },
+      "roc_auc": {
+        "median": 0.9712586698985761,
+        "mean": 0.9712586698985761,
+        "std": 0.0,
+        "min": 0.9712586698985761,
+        "max": 0.9712586698985761
+      }
+    },
+    "no_eefp_q8_0": {
+      "label": "No Early-Exit + AT (Q8_0 W8A32)",
+      "flags": [
+        "--precision",
+        "int8_ptq_mixed",
+        "--adaptive-behavior",
+        "--continuous-stream",
+        "--disable-eefp"
+      ],
+      "repeat_prediction_parity": true,
+      "representative": {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1151.3407480239985,
+        "throughput_pkt_s": 928.8883432949671,
+        "peak_rss_mb": 231.53,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1157.540570751,
+        "pre_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep1"
+      },
+      "processing_seconds": {
+        "median": 1144.4697566279938,
+        "mean": 1147.1121698353977,
+        "std": 5.589725406218457,
+        "min": 1140.8796002689996,
+        "max": 1154.4591873230092
+      },
+      "wall_seconds": {
+        "median": 1152.8142025929992,
+        "mean": 1153.6138667913997,
+        "std": 5.437037672875354,
+        "min": 1146.8665695220043,
+        "max": 1160.4293873959978
+      },
+      "throughput_pkt_s": {
+        "median": 934.4650601786298,
+        "mean": 932.3301739588178,
+        "std": 4.537105921732628,
+        "min": 926.3792187231049,
+        "max": 937.4056646712223
+      },
+      "peak_rss_mb": {
+        "median": 231.36,
+        "mean": 231.34,
+        "std": 0.3397057550292635,
+        "min": 230.79,
+        "max": 231.69
+      },
+      "temp_after_c": {
+        "median": 43.8,
+        "mean": 44.28,
+        "std": 0.6723094525588664,
+        "min": 43.8,
+        "max": 45.2
+      },
+      "f1": {
+        "median": 0.9949310439547552,
+        "mean": 0.9949310439547552,
+        "std": 0.0,
+        "min": 0.9949310439547552,
+        "max": 0.9949310439547552
+      },
+      "fpr": {
+        "median": 0.0825283732111594,
+        "mean": 0.0825283732111594,
+        "std": 0.0,
+        "min": 0.0825283732111594,
+        "max": 0.0825283732111594
+      },
+      "pr_auc": {
+        "median": 0.9947178109496504,
+        "mean": 0.9947178109496504,
+        "std": 0.0,
+        "min": 0.9947178109496504,
+        "max": 0.9947178109496504
+      },
+      "roc_auc": {
+        "median": 0.9684055994345555,
+        "mean": 0.9684055994345555,
+        "std": 0.0,
+        "min": 0.9684055994345555,
+        "max": 0.9684055994345555
+      }
+    },
+    "no_at_q8_0": {
+      "label": "T3 Conformal, No AT (Q8_0 W8A32)",
+      "flags": [
+        "--precision",
+        "int8_ptq_mixed",
+        "--adaptive-behavior",
+        "--continuous-stream",
+        "--conformal-eefp",
+        "--fixed"
+      ],
+      "repeat_prediction_parity": true,
+      "representative": {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1097.1906421719978,
+        "throughput_pkt_s": 974.7321558292585,
+        "peak_rss_mb": 226.78,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1103.165575484003,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep1"
+      },
+      "processing_seconds": {
+        "median": 1094.8106888729963,
+        "mean": 1097.0388992617968,
+        "std": 4.526007736781597,
+        "min": 1093.6507704279938,
+        "max": 1104.798160381004
+      },
+      "wall_seconds": {
+        "median": 1100.8015818269996,
+        "mean": 1103.0112028787976,
+        "std": 4.523525188123544,
+        "min": 1099.609317044,
+        "max": 1110.7637067179894
+      },
+      "throughput_pkt_s": {
+        "median": 976.8510765097798,
+        "mean": 974.8801965124311,
+        "std": 4.004005582157356,
+        "min": 968.0202577737642,
+        "max": 977.8871180070311
+      },
+      "peak_rss_mb": {
+        "median": 226.99,
+        "mean": 227.034,
+        "std": 0.3701756339901423,
+        "min": 226.67,
+        "max": 227.62
+      },
+      "temp_after_c": {
+        "median": 44.3,
+        "mean": 44.199999999999996,
+        "std": 0.4183300132670378,
+        "min": 43.8,
+        "max": 44.8
+      },
+      "f1": {
+        "median": 0.949539237559414,
+        "mean": 0.949539237559414,
+        "std": 0.0,
+        "min": 0.949539237559414,
+        "max": 0.949539237559414
+      },
+      "fpr": {
+        "median": 0.8813681854210036,
+        "mean": 0.8813681854210036,
+        "std": 0.0,
+        "min": 0.8813681854210036,
+        "max": 0.8813681854210036
+      },
+      "pr_auc": {
+        "median": 0.8563745613789379,
+        "mean": 0.8563745613789379,
+        "std": 0.0,
+        "min": 0.8563745613789379,
+        "max": 0.8563745613789379
+      },
+      "roc_auc": {
+        "median": 0.2961160647733114,
+        "mean": 0.2961160647733114,
+        "std": 0.0,
+        "min": 0.2961160647733114,
+        "max": 0.2961160647733114
+      }
+    }
+  },
+  "raw_runs": {
+    "t3_conformal_q8_0": [
+      {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1125.965533538998,
+        "throughput_pkt_s": 949.8221465434926,
+        "peak_rss_mb": 230.26,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1131.9378521749968,
+        "pre_telemetry": {
+          "temp_c": 46.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep1"
+      },
+      {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1113.7757383520002,
+        "throughput_pkt_s": 960.2175403662844,
+        "peak_rss_mb": 229.69,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 2,
+        "wall_seconds": 1119.7790665570064,
+        "pre_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep2"
+      },
+      {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1115.0841466249985,
+        "throughput_pkt_s": 959.0908481991543,
+        "peak_rss_mb": 229.67,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 3,
+        "wall_seconds": 1121.0612753359892,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep3"
+      },
+      {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1119.959980811007,
+        "throughput_pkt_s": 954.9153704809676,
+        "peak_rss_mb": 229.84,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 4,
+        "wall_seconds": 1125.9142950269888,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep4"
+      },
+      {
+        "tp": 954408,
+        "fp": 10134,
+        "tn": 104675,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9894934590717667,
+        "recall": 0.9997381261142734,
+        "f1": 0.9945894122551063,
+        "fpr": 0.08826834133212554,
+        "pr_auc": 0.9931532245293053,
+        "roc_auc": 0.9711558558329187,
+        "early_exit_packets": 796702,
+        "early_exit_rate": 0.7449523921729235,
+        "decoder_rows": 33073,
+        "processing_seconds": 1115.6286242190108,
+        "throughput_pkt_s": 958.6227681713294,
+        "peak_rss_mb": 229.27,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "c65d1248e4ce4b23a8f63754aead65805fe231f30bf6698e1682f01562a00015",
+        "config": "t3_conformal_q8_0",
+        "repeat": 5,
+        "wall_seconds": 1121.5919388570037,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_q8_0_rep5"
+      }
+    ],
+    "t3_conformal_fp32": [
+      {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1114.9800404359994,
+        "throughput_pkt_s": 959.1803989440008,
+        "peak_rss_mb": 229.51,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 1,
+        "wall_seconds": 1120.897332984001,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep1"
+      },
+      {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1121.539464620997,
+        "throughput_pkt_s": 953.570546321708,
+        "peak_rss_mb": 229.29,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 2,
+        "wall_seconds": 1128.3823290269938,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep2"
+      },
+      {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1113.7023100859951,
+        "throughput_pkt_s": 960.2808491233358,
+        "peak_rss_mb": 229.08,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 3,
+        "wall_seconds": 1119.6133976450074,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep3"
+      },
+      {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1118.5185691369988,
+        "throughput_pkt_s": 956.1459501071628,
+        "peak_rss_mb": 228.96,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 4,
+        "wall_seconds": 1124.4383435790078,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep4"
+      },
+      {
+        "tp": 954408,
+        "fp": 9666,
+        "tn": 105143,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9899737986918017,
+        "recall": 0.9997381261142734,
+        "f1": 0.9948320036357344,
+        "fpr": 0.08419200585319966,
+        "pr_auc": 0.993183060380332,
+        "roc_auc": 0.971282604974201,
+        "early_exit_packets": 796938,
+        "early_exit_rate": 0.7451730628434537,
+        "decoder_rows": 33056,
+        "processing_seconds": 1121.2370726549998,
+        "throughput_pkt_s": 953.827719473802,
+        "peak_rss_mb": 229.0,
+        "onnx_model_bytes": 186709,
+        "warmup_windows": 5,
+        "reference_updates": 11,
+        "rollbacks": 0,
+        "pred_sha256": "0f01a23cfe311d3bd1bc73d8dd5bc79450b5085989d790936cb4bd4f93026e8a",
+        "config": "t3_conformal_fp32",
+        "repeat": 5,
+        "wall_seconds": 1127.2966280419932,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/t3_conformal_fp32_rep5"
+      }
+    ],
+    "v85_supervised_q8_0": [
+      {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1108.5614936950005,
+        "throughput_pkt_s": 964.7340324218796,
+        "peak_rss_mb": 228.73,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1114.5304011010012,
+        "pre_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep1"
+      },
+      {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1103.461722909,
+        "throughput_pkt_s": 969.1926577938913,
+        "peak_rss_mb": 229.0,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 2,
+        "wall_seconds": 1109.4200849179979,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep2"
+      },
+      {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1108.4598362179968,
+        "throughput_pkt_s": 964.8225087243231,
+        "peak_rss_mb": 229.47,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 3,
+        "wall_seconds": 1116.3226333319908,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.3,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep3"
+      },
+      {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1122.8773417409975,
+        "throughput_pkt_s": 952.4343935392036,
+        "peak_rss_mb": 229.85,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 4,
+        "wall_seconds": 1129.628445748007,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep4"
+      },
+      {
+        "tp": 954408,
+        "fp": 9773,
+        "tn": 105036,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.989863936335605,
+        "recall": 0.9997381261142734,
+        "f1": 0.9947765289323388,
+        "fpr": 0.085123988537484,
+        "pr_auc": 0.993089023017721,
+        "roc_auc": 0.9712586698985761,
+        "early_exit_packets": 825253,
+        "early_exit_rate": 0.7716488680810161,
+        "decoder_rows": 31765,
+        "processing_seconds": 1112.6767428489984,
+        "throughput_pkt_s": 961.1659512731791,
+        "peak_rss_mb": 228.52,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 10,
+        "rollbacks": 0,
+        "pred_sha256": "8cbe52ac9ce28b566735db21b59520d5eb8e5f2737218ca7be1b2f99c56eb87a",
+        "config": "v85_supervised_q8_0",
+        "repeat": 5,
+        "wall_seconds": 1118.6188730879949,
+        "pre_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/v85_supervised_q8_0_rep5"
+      }
+    ],
+    "no_eefp_q8_0": [
+      {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1151.3407480239985,
+        "throughput_pkt_s": 928.8883432949671,
+        "peak_rss_mb": 231.53,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1157.540570751,
+        "pre_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep1"
+      },
+      {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1140.8796002689996,
+        "throughput_pkt_s": 937.4056646712223,
+        "peak_rss_mb": 231.69,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 2,
+        "wall_seconds": 1146.8665695220043,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep2"
+      },
+      {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1144.4115569329879,
+        "throughput_pkt_s": 934.5125829261647,
+        "peak_rss_mb": 231.33,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 3,
+        "wall_seconds": 1152.8142025929992,
+        "pre_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep3"
+      },
+      {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1154.4591873230092,
+        "throughput_pkt_s": 926.3792187231049,
+        "peak_rss_mb": 231.36,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 4,
+        "wall_seconds": 1160.4293873959978,
+        "pre_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep4"
+      },
+      {
+        "tp": 954408,
+        "fp": 9475,
+        "tn": 105334,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9901699687617688,
+        "recall": 0.9997381261142734,
+        "f1": 0.9949310439547552,
+        "fpr": 0.0825283732111594,
+        "pr_auc": 0.9947178109496504,
+        "roc_auc": 0.9684055994345555,
+        "early_exit_packets": 0,
+        "early_exit_rate": 0.0,
+        "decoder_rows": 44220,
+        "processing_seconds": 1144.4697566279938,
+        "throughput_pkt_s": 934.4650601786298,
+        "peak_rss_mb": 230.79,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 5,
+        "reference_updates": 12,
+        "rollbacks": 0,
+        "pred_sha256": "b9884c8c5a55d1422fde9942e413568efa1cb9faf44efd0765554f8733ad7ad8",
+        "config": "no_eefp_q8_0",
+        "repeat": 5,
+        "wall_seconds": 1150.4186036949977,
+        "pre_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_eefp_q8_0_rep5"
+      }
+    ],
+    "no_at_q8_0": [
+      {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1097.1906421719978,
+        "throughput_pkt_s": 974.7321558292585,
+        "peak_rss_mb": 226.78,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 1,
+        "wall_seconds": 1103.165575484003,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep1"
+      },
+      {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1094.8106888729963,
+        "throughput_pkt_s": 976.8510765097798,
+        "peak_rss_mb": 227.62,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 2,
+        "wall_seconds": 1100.8015818269996,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 43.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep2"
+      },
+      {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1104.798160381004,
+        "throughput_pkt_s": 968.0202577737642,
+        "peak_rss_mb": 226.99,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 3,
+        "wall_seconds": 1110.7637067179894,
+        "pre_telemetry": {
+          "temp_c": 45.7,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep3"
+      },
+      {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1094.7442344549927,
+        "throughput_pkt_s": 976.910374442322,
+        "peak_rss_mb": 227.11,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 4,
+        "wall_seconds": 1100.7158333209954,
+        "pre_telemetry": {
+          "temp_c": 45.2,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep4"
+      },
+      {
+        "tp": 954408,
+        "fp": 101189,
+        "tn": 13620,
+        "fn": 250,
+        "total_packets": 1069467,
+        "precision": 0.9041405005887664,
+        "recall": 0.9997381261142734,
+        "f1": 0.949539237559414,
+        "fpr": 0.8813681854210036,
+        "pr_auc": 0.8563745613789379,
+        "roc_auc": 0.2961160647733114,
+        "early_exit_packets": 719640,
+        "early_exit_rate": 0.6728959378830763,
+        "decoder_rows": 36591,
+        "processing_seconds": 1093.6507704279938,
+        "throughput_pkt_s": 977.8871180070311,
+        "peak_rss_mb": 226.67,
+        "onnx_model_bytes": 66143,
+        "warmup_windows": 0,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "pred_sha256": "2c4d2bda2a42edec37f226d0064dd8d587340c9dc728a4d1cb9cf3bcbd396863",
+        "config": "no_at_q8_0",
+        "repeat": 5,
+        "wall_seconds": 1099.609317044,
+        "pre_telemetry": {
+          "temp_c": 44.3,
+          "throttled": "0x0"
+        },
+        "post_telemetry": {
+          "temp_c": 44.8,
+          "throttled": "0x0"
+        },
+        "run_dir": "/home/admin/sdcard/t5_rpi4/ablation_5x_full/runs/no_at_q8_0_rep5"
+      }
+    ]
+  }
+}

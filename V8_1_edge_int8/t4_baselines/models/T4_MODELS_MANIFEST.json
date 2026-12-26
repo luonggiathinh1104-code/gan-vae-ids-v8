@@ -1,10 +1,11 @@
 {
-  "created_at_utc": "2026-12-17T14:25:11Z",
+  "created_at_utc": "2026-12-22T08:27:05Z",
   "seed": 20261217,
+  "benign_split": "per_sensor_shuffled_80_20",
   "quick_test": false,
   "n_features": 71,
   "normalizer_file": "t4_normalizer.pkl",
-  "normalizer_sha256": "909d6766bf11f52f6e8cfe15b178580326bfde538d6142e55a831bed1dac110c",
+  "normalizer_sha256": "dbf1cb3e0e85f26706b41d57a6c3e0ae01e4eff1881c87a8396e6224b94125ad",
   "provenance": {
     "unsupervised_benign_only": {
       "sources": [
@@ -54,9 +55,9 @@
       ],
       "total_bytes": 16340,
       "sha256s": {
-        "kitnet_fp32.onnx": "7b5a071d06094928eb66ff8284e0354dfe595ab31ea9b1b46fd0e7a030dac8d1"
+        "kitnet_fp32.onnx": "45b059a29c675084996a257094d27ea1e99698441d450d52826c1f3c2aca28ce"
       },
-      "threshold": 2.174433469772339,
+      "threshold": 2.2056615352630615,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -71,9 +72,9 @@
       ],
       "total_bytes": 23653,
       "sha256s": {
-        "qae_q8_0.onnx": "aebcc95aea4e394021c0aa8a01d1ad7a054ee02b4b596b2c1768351c9b479912"
+        "qae_q8_0.onnx": "b16db76387e0ad7738f69d3758a22b3644ec66f6d678b034d70da600c29e5fea"
       },
-      "threshold": 0.5441839098930359,
+      "threshold": 0.056223224848508835,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -88,9 +89,9 @@
       ],
       "total_bytes": 167309,
       "sha256s": {
-        "ae_fp32.onnx": "942e36a02affd898f2f3244d2e325ef6b227674a1a565666acb42751ad7f2045"
+        "ae_fp32.onnx": "4989d580208075cb0e6a818bd0f42b3ea318534069706689a1f538546abea758"
       },
-      "threshold": 0.33701300621032715,
+      "threshold": 0.02926328219473362,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -105,9 +106,9 @@
       ],
       "total_bytes": 57677,
       "sha256s": {
-        "ae_q8_0.onnx": "cb6f0eb9f66ca27369e5c21f771c481ed1c43270259a35b35b902dbe0d2945bc"
+        "ae_q8_0.onnx": "b71328beb48f7dc265d4bbeba56a10d1e8b544ba240b230c4366377e4fef8b7f"
       },
-      "threshold": 0.33698588609695435,
+      "threshold": 0.029047779738903046,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -122,9 +123,9 @@
       ],
       "total_bytes": 180965,
       "sha256s": {
-        "vae_fp32.onnx": "1ed295f419fa378adb9f3ad7e21adcc51ad895c21a7fa1ff70ba4cb26b20fbdf"
+        "vae_fp32.onnx": "67601dc24bced215f54d69239f60820b70101f753175ba93282ee1ceb298c23b"
       },
-      "threshold": 0.35083314776420593,
+      "threshold": 0.04004887118935585,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -139,9 +140,9 @@
       ],
       "total_bytes": 63245,
       "sha256s": {
-        "vae_q8_0.onnx": "3cee6bbc8edc44a42cc50a994ded67e193c421796760031dadcfcf8ca590e573"
+        "vae_q8_0.onnx": "fdf3cb8848e531df9005462d4be7765f32e4eab68ca26c238a119f25df57b513"
       },
-      "threshold": 0.3497051000595093,
+      "threshold": 0.04031212255358696,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -154,11 +155,12 @@
       "files": [
         "isolation_forest.joblib"
       ],
-      "total_bytes": 282189,
+      "total_bytes": 287412,
       "sha256s": {
-        "isolation_forest.joblib": "d18300a38181aa695463523d0990d1ca242f4a21eb9b3a740ccff63487c304cc"
+        "isolation_forest.joblib": "4a8d0bec3f92ef0831119f5e7d8a25e7e8f7b0fbe855bdfc87be415d12193839"
       },
-      "threshold": 0.07286104429620754,
+      "threshold": 0.0,
+      "offset_": -0.7097213718538984,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000
@@ -171,11 +173,11 @@
       "files": [
         "oc_svm.joblib"
       ],
-      "total_bytes": 4189,
+      "total_bytes": 4324,
       "sha256s": {
-        "oc_svm.joblib": "58a7bcb4023ba937ada4fc7833c89dd320b1e4937a573109d084659a6df45615"
+        "oc_svm.joblib": "d1542e8587db7cbea8fa1a45ac713bb2d54b63b16cdf8d109eee9e28d3f41bd3"
       },
-      "threshold": 1.9052050820162587,
+      "threshold": 0.004131365004726041,
       "normalizer_key": "benign_edge",
       "calibration_alpha": 0.01,
       "calibration_rows": 10000,

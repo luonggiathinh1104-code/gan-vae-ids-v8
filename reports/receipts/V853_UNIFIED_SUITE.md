@@ -1,6 +1,6 @@
 # Unified V8.5.3 Canonical Suite (Option 1: V8.5.3 FP32 Primary)
 
-- **Created (UTC):** `2026-12-26T08:05:02Z`
+- **Created (UTC):** `2026-12-26T10:57:02Z`
 - **Entry Point:** `V8_1_edge_int8/run_v8_edge.py` (always injects `--early-session-alerts --preserve-unverified-source-alerts --early-probe-policy event`)
 - **Hardware Host:** `ThinhLuong (AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD)` | **ORT Threads:** `1`
 - **Note:** Timing figures here are collected with `workers=4` for count/parity throughput; controlled sequential timing lives in `CLEAN_EE_SERFLING_BENCH.json`.
@@ -52,3 +52,7 @@
 | `exp_1_2b` | `v853_q8_0` | 164,288 | 962 | 13,509 | 76 | 99.685% | 6.648% | 0.9604 | 0.000% | 54.55% | 9.57% | 14 |
 | `exp_1_3` | `v853_fp32` | 172,146 | 2,507 | 20,148 | 82 | 99.254% | 11.066% | 0.9341 | 0.051% | 0.00% | 12.20% | 6 |
 | `exp_1_3` | `v853_q8_0` | 172,146 | 2,507 | 20,148 | 82 | 99.254% | 11.066% | 0.9341 | 0.052% | 0.00% | 12.18% | 6 |
+
+### Exp 1.3 Quiet vs Burst FPR (`V8.5.3 FP32` = `Q8_0`)
+- **Exact `attack_log.csv` (`tol = 0.0s`):** quiet `1,663/19,342` (`8.598%`), burst `844/3,313` (`25.475%`).
+- **Expanded (`tol = ±1.5s`):** quiet `1,637/18,731` (`8.740%`), burst `870/3,924` (`22.171%`).

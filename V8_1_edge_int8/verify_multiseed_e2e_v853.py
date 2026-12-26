@@ -41,13 +41,19 @@ def main():
     d = json.loads(_resolve_json(args.json).read_text(encoding='utf-8'))
     assert len(d['per_seed']) >= 3
     assert d['epochs_max'] == 100
+    assert d['refit_source'] == 'train_benign_edge_only'
+    assert d['benign_refit_packets'] == 50000, f'Unexpected benign_refit_packets: {d["benign_refit_packets"]}'
+    assert d['refit_vs_dev_packet_overlap'] == 0
+    assert set(d['refit_pcaps']).isdisjoint(set(d['dev_pcaps']))
     for r in d['per_seed']:
+        assert r['refit_groups']['diversity'] >= 1 and r['refit_groups']['quality_exit'] >= 1
         _check_counts(r['t4_blind_8h'], 1237447, f'seed{r["seed"]}:t4')
         _check_counts(r['exp_1_3'], 194883, f'seed{r["seed"]}:exp13')
     t4a = d['aggregate']['t4_blind_8h']
     e13a = d['aggregate']['exp_1_3']
     print(
-        f'[VERIFY MULTISEED-E2E ALL PASS] n={len(d["per_seed"])} seeds | '
+        f'[VERIFY MULTISEED-E2E ALL PASS] n={len(d["per_seed"])} seeds | zero_overlap=0 | '
+        f'refit={d["benign_refit_packets"]:,} | '
         f't4 F1={t4a["f1"]["mean"]*100:.3f}%±{t4a["f1"]["sd"]*100:.3f}% FPR={t4a["fpr"]["mean"]*100:.3f}%±{t4a["fpr"]["sd"]*100:.3f}% | '
         f'exp13 F1={e13a["f1"]["mean"]*100:.3f}%±{e13a["f1"]["sd"]*100:.3f}% FPR={e13a["fpr"]["mean"]*100:.3f}%±{e13a["fpr"]["sd"]*100:.3f}%'
     )

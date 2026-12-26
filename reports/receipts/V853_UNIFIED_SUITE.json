@@ -1,6 +1,6 @@
 {
   "schema": "v853_unified_suite_v1",
-  "created_at_utc": "2026-12-26T08:05:02Z",
+  "created_at_utc": "2026-12-26T10:57:02Z",
   "total_wall_seconds": 46.81,
   "canonical_entry_point": "V8_1_edge_int8/run_v8_edge.py",
   "canonical_injected_flags": [
@@ -2555,16 +2555,32 @@
           },
           "macro_recall_by_attack": 0.9990716264255075,
           "quiet_benign": {
-            "fp": 2507,
-            "tn": 20148,
-            "total": 22655,
-            "fpr": 0.11065989847715736
+            "time_tolerance_seconds": 0.0,
+            "fp": 1663,
+            "tn": 17679,
+            "total": 19342,
+            "fpr": 0.08597869920380519
           },
           "burst_benign": {
-            "fp": 0,
-            "tn": 0,
-            "total": 0,
-            "fpr": 0.0
+            "time_tolerance_seconds": 0.0,
+            "fp": 844,
+            "tn": 2469,
+            "total": 3313,
+            "fpr": 0.25475399939631754
+          },
+          "quiet_benign_tol_1_5s": {
+            "time_tolerance_seconds": 1.5,
+            "fp": 1637,
+            "tn": 17094,
+            "total": 18731,
+            "fpr": 0.08739522716352571
+          },
+          "burst_benign_tol_1_5s": {
+            "time_tolerance_seconds": 1.5,
+            "fp": 870,
+            "tn": 3054,
+            "total": 3924,
+            "fpr": 0.2217125382262997
           },
           "engine_exits": {
             "exit_1": 85695,
@@ -2688,16 +2704,32 @@
           },
           "macro_recall_by_attack": 0.9990716264255075,
           "quiet_benign": {
-            "fp": 2507,
-            "tn": 20148,
-            "total": 22655,
-            "fpr": 0.11065989847715736
+            "time_tolerance_seconds": 0.0,
+            "fp": 1663,
+            "tn": 17679,
+            "total": 19342,
+            "fpr": 0.08597869920380519
           },
           "burst_benign": {
-            "fp": 0,
-            "tn": 0,
-            "total": 0,
-            "fpr": 0.0
+            "time_tolerance_seconds": 0.0,
+            "fp": 844,
+            "tn": 2469,
+            "total": 3313,
+            "fpr": 0.25475399939631754
+          },
+          "quiet_benign_tol_1_5s": {
+            "time_tolerance_seconds": 1.5,
+            "fp": 1637,
+            "tn": 17094,
+            "total": 18731,
+            "fpr": 0.08739522716352571
+          },
+          "burst_benign_tol_1_5s": {
+            "time_tolerance_seconds": 1.5,
+            "fp": 870,
+            "tn": 3054,
+            "total": 3924,
+            "fpr": 0.2217125382262997
           },
           "engine_exits": {
             "exit_1": 85379,

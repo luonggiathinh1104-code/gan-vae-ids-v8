@@ -80,7 +80,15 @@ def _score_predictions(pred_csv: Path, y_true: np.ndarray, pkt_tids: np.ndarray 
         hdr = next(rdr)
         i_p = hdr.index('operational_attack')
         i_sc = hdr.index('scorer')
-        i_ts = hdr.index('timestamp') if (attack_windows is not None and 'timestamp' in hdr) else -1
+        if attack_windows is not None:
+            if 'epoch_time' in hdr:
+                i_ts = hdr.index('epoch_time')
+            elif 'timestamp' in hdr:
+                i_ts = hdr.index('timestamp')
+            else:
+                raise RuntimeError(f'Missing timestamp column (epoch_time/timestamp) in {pred_csv}; got {hdr}')
+        else:
+            i_ts = -1
         for row in rdr:
             preds[idx] = 1 if int(row[i_p]) == 1 else 0
             exits[idx] = _exit_bucket(row[i_sc])
@@ -89,6 +97,8 @@ def _score_predictions(pred_csv: Path, y_true: np.ndarray, pkt_tids: np.ndarray 
             idx += 1
     if idx != n_exp:
         raise RuntimeError(f'Row mismatch in {pred_csv}: {idx} != {n_exp}')
+    if ts_arr is not None and not np.all(np.isfinite(ts_arr)):
+        raise RuntimeError(f'Non-finite timestamps parsed from {pred_csv}')
 
     valid = y_true != 255
     yt = y_true[valid]
@@ -135,19 +145,28 @@ def _score_predictions(pred_csv: Path, y_true: np.ndarray, pkt_tids: np.ndarray 
         out['per_attack_recall'] = per_atk
         out['macro_recall_by_attack'] = float(np.mean(recs)) if recs else None
 
-    # Quiet vs burst FPR (for Exp 1.3)
+    # Quiet vs burst FPR (for Exp 1.3): report BOTH exact [ws, we] (tol=0.0s) and expanded ±1.5s
     if attack_windows is not None and ts_arr is not None:
-        in_burst = np.zeros(n_exp, dtype=bool)
-        for ws, we in attack_windows:
-            in_burst |= (ts_arr >= ws) & (ts_arr <= we)
-        mb = valid & (y_true == 0) & in_burst
-        mq = valid & (y_true == 0) & (~in_burst)
-        q_fp = int(np.sum(preds[mq] == 1))
-        q_n = int(np.sum(mq))
-        b_fp = int(np.sum(preds[mb] == 1))
-        b_n = int(np.sum(mb))
-        out['quiet_benign'] = {'fp': q_fp, 'tn': q_n - q_fp, 'total': q_n, 'fpr': float(q_fp / max(1, q_n))}
-        out['burst_benign'] = {'fp': b_fp, 'tn': b_n - b_fp, 'total': b_n, 'fpr': float(b_fp / max(1, b_n))}
+        for tol, suf in [(0.0, ''), (1.5, '_tol_1_5s')]:
+            in_burst = np.zeros(n_exp, dtype=bool)
+            for ws, we in attack_windows:
+                in_burst |= (ts_arr >= (ws - tol)) & (ts_arr <= (we + tol))
+            mb = valid & (y_true == 0) & in_burst
+            mq = valid & (y_true == 0) & (~in_burst)
+            q_fp = int(np.sum(preds[mq] == 1))
+            q_n = int(np.sum(mq))
+            b_fp = int(np.sum(preds[mb] == 1))
+            b_n = int(np.sum(mb))
+            out[f'quiet_benign{suf}'] = {
+                'time_tolerance_seconds': tol,
+                'fp': q_fp, 'tn': q_n - q_fp, 'total': q_n,
+                'fpr': float(q_fp / max(1, q_n)),
+            }
+            out[f'burst_benign{suf}'] = {
+                'time_tolerance_seconds': tol,
+                'fp': b_fp, 'tn': b_n - b_fp, 'total': b_n,
+                'fpr': float(b_fp / max(1, b_n)),
+            }
     return out, preds, exits
 
 
@@ -351,6 +370,17 @@ def _render_md(rep: dict) -> str:
                 f"| {pe['exit_1']['fpr']*100:.3f}% | {pe['exit_2']['fpr']*100:.2f}% | {pe['exit_3']['fpr']*100:.2f}% "
                 f"| {r['reference_updates']} |"
             )
+    e13_fp = rep['lan_blind_suites']['exp_1_3']['configs']['v853_fp32']
+    if 'quiet_benign' in e13_fp and 'burst_benign' in e13_fp:
+        q0, b0 = e13_fp['quiet_benign'], e13_fp['burst_benign']
+        lines += [
+            '',
+            '### Exp 1.3 Quiet vs Burst FPR (`V8.5.3 FP32` = `Q8_0`)',
+            f"- **Exact `attack_log.csv` (`tol = 0.0s`):** quiet `{q0['fp']:,}/{q0['total']:,}` (`{q0['fpr']*100:.3f}%`), burst `{b0['fp']:,}/{b0['total']:,}` (`{b0['fpr']*100:.3f}%`).",
+        ]
+        if 'quiet_benign_tol_1_5s' in e13_fp and 'burst_benign_tol_1_5s' in e13_fp:
+            q1, b1 = e13_fp['quiet_benign_tol_1_5s'], e13_fp['burst_benign_tol_1_5s']
+            lines.append(f"- **Expanded (`tol = ±1.5s`):** quiet `{q1['fp']:,}/{q1['total']:,}` (`{q1['fpr']*100:.3f}%`), burst `{b1['fp']:,}/{b1['total']:,}` (`{b1['fpr']*100:.3f}%`).")
     lines.append('')
     return '\n'.join(lines)
 
@@ -360,10 +390,37 @@ def main():
     p.add_argument('--out', type=Path, default=DEFAULT_OUT)
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--score-existing', action='store_true', help='Score already-completed runs in out/_tmp_runs without re-running')
+    p.add_argument('--rescore-exp13', action='store_true', help='Rescore preserved exp13_fp32/exp13_q8_0 in out/ and update V853_UNIFIED_SUITE.{json,md}')
     args = p.parse_args()
 
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
+    if args.rescore_exp13:
+        json_path = out / 'V853_UNIFIED_SUITE.json'
+        md_path = out / 'V853_UNIFIED_SUITE.md'
+        rep = json.loads(json_path.read_text(encoding='utf-8'))
+        sp = _load_exp_spec('exp_1_3_locked', T2_ROOT / 'exp_1_3_run_logs' / 'exp_1_3_wlan0.pcap', T2_ROOT / 'exp_1_3_run_logs' / 'attack_log.csv')
+        cfgs_res = {}
+        for cfg_name, sub in [('v853_fp32', 'exp13_fp32'), ('v853_q8_0', 'exp13_q8_0')]:
+            rd = out / sub
+            summ = json.loads((rd / 'summary.json').read_text(encoding='utf-8'))
+            wall = float(summ.get('processing_seconds', 0.0))
+            res, _, _ = _score_predictions(
+                rd / 'predictions.csv', sp['y_true'],
+                pkt_tids=sp['pkt_tids'], attack_table=sp['attack_table'],
+                attack_windows=sp['attack_windows'],
+            )
+            cfgs_res[cfg_name] = _enrich_engine_stats(res, summ, wall)
+        rep['lan_blind_suites']['exp_1_3']['configs'] = cfgs_res
+        rep['created_at_utc'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        json_path.write_text(json.dumps(rep, indent=2), encoding='utf-8')
+        md_path.write_text(_render_md(rep), encoding='utf-8')
+        for cn, r in cfgs_res.items():
+            q0, b0 = r['quiet_benign'], r['burst_benign']
+            q1, b1 = r['quiet_benign_tol_1_5s'], r['burst_benign_tol_1_5s']
+            print(f'[RESCORE EXP13] {cn}: tol=0s quiet={q0["fp"]}/{q0["total"]} ({q0["fpr"]*100:.3f}%) burst={b0["fp"]}/{b0["total"]} ({b0["fpr"]*100:.3f}%) | '
+                  f'±1.5s quiet={q1["fp"]}/{q1["total"]} ({q1["fpr"]*100:.3f}%) burst={b1["fp"]}/{b1["total"]} ({b1["fpr"]*100:.3f}%)')
+        return
     tmp_root = out / '_tmp_runs'
     tmp_root.mkdir(parents=True, exist_ok=True)
     no_freeze = out / '_no_freeze_marker.json'

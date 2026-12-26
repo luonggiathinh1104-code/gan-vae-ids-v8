@@ -44,13 +44,30 @@ from torch.utils.data import DataLoader, TensorDataset
 
 EDGE_ROOT = Path(__file__).resolve().parent
 DATN = EDGE_ROOT.parent
-GH_ROOT = DATN.parent.parent / 'GAN_VAE_IDS_V8_GitHub'
+_GH_ENV = os.environ.get('GAN_VAE_GH_ROOT')
+if _GH_ENV:
+    GH_ROOT = Path(_GH_ENV)
+elif (DATN.parent.parent / 'GAN_VAE_IDS_V8_GitHub' / 'datasets').is_dir():
+    GH_ROOT = DATN.parent.parent / 'GAN_VAE_IDS_V8_GitHub'
+else:
+    GH_ROOT = EDGE_ROOT.parent
 T2_ROOT = DATN / 'T2_mqtt_testbed'
 TRAIN_BASE_PY = GH_ROOT / 'training' / 'train_base_ganvae.py'
 BENIGN_DIR = GH_ROOT / 'datasets' / 'train_benign_edge'
 DEV_DIR = GH_ROOT / 'datasets' / 'dev_unlabeled'
 DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'multiseed_e2e_v853'
 SEEDS_DEFAULT = [20261217, 20261218, 20261219]
+DEV_PCAP_NAMES = [
+    'ids2020_normal_0_30k.pcap',
+    'edge_modbus_60k_75k.pcap',
+    'edge_temp_60k_75k.pcap',
+    'mqttset_benign_120k_140k.pcap',
+    'mqttset_malaria_60k_80k.pcap',
+    'ids2020_bruteforce_0_15k.pcap',
+    'edge_syn_60k_70k.pcap',
+    'edge_udp_60k_68k.pcap',
+    'edge_http_60k_67k.pcap',
+]
 
 if str(EDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(EDGE_ROOT))
@@ -179,23 +196,16 @@ def _score_csv(pred_csv: Path, y_true: np.ndarray, pkt_tids: np.ndarray = None, 
     return out
 
 
-def _collect_benign_raw_for_refit() -> np.ndarray:
-    """Strictly benign PCAPs only (train_benign_edge + dev_unlabeled benign_cal slices)."""
+def _collect_benign_raw_for_refit() -> tuple:
+    """Strictly benign source PCAPs ONLY (`train_benign_edge`, 0 overlap with `dev_unlabeled` T3 pool)."""
     pcaps = sorted(BENIGN_DIR.glob('*.pcap'))
-    # Also include the 4 benign_cal dev slices (0 GothX, 0 attack captures)
-    ben_dev_names = [
-        'ids2020_normal_0_30k.pcap',
-        'edge_modbus_60k_75k.pcap',
-        'edge_temp_60k_75k.pcap',
-        'mqttset_benign_120k_140k.pcap',
-    ]
-    for nm in ben_dev_names:
-        cand = DEV_DIR / nm
-        if cand.is_file():
-            pcaps.append(cand)
+    pcap_names = [fp.name for fp in pcaps]
+    assert set(pcap_names).isdisjoint(set(DEV_PCAP_NAMES)), (
+        f'Refit pool overlaps dev_unlabeled: {set(pcap_names) & set(DEV_PCAP_NAMES)}'
+    )
     specs = [(fp, 0, 0) for fp in pcaps]
     X_raw, _ = extract_pcaps_to_features(specs, window_size=1000)
-    return np.ascontiguousarray(X_raw, dtype=np.float32)
+    return np.ascontiguousarray(X_raw, dtype=np.float32), pcap_names
 
 
 def _refit_diversity_and_quality(
@@ -653,22 +663,24 @@ def _agg(vals: list) -> dict:
 
 def _render_md(rep: dict) -> str:
     lines = [
-        '# Full End-to-End 3-Seed Stability (`V8.5.3 FP32`, `100` Epochs, Clean 6-Split T3)',
+        '# Full End-to-End 3-Seed Stability (`V8.5.3 FP32`, max `100` Epochs `patience=10`, Zero-Overlap Refit + Clean 6-Split T3)',
         '',
         f"- **Created (UTC):** `{rep['created_at_utc']}`",
-        f"- **Seeds:** `{rep['seeds']}` | **Training:** Stage-1 GAN-VAE `epochs=100, patience=10` (benign-only `50,000` Edge pkts) → ONNX export → benign-only Diversity/Quality refit → clean 6-split T3 (`δ_exit=0.025`) → canonical `run_v8_edge.py` (`V8.5.3 FP32`).",
-        f"- **Note:** Original frozen checkpoint (`seed=104`) trained on full `DNN_EDGE_PCAP` (~1.2 GB). These 3 seeds train from the portable 50k benign Edge slice set for full apples-to-apples multi-seed variance measurement.",
+        f"- **Seeds:** `{rep['seeds']}` | **Training:** Stage-1 GAN-VAE `epochs_max=100, patience=10` (benign-only `50,000` Edge pkts) → ONNX export → benign-only Diversity/Quality refit (`train_benign_edge` ONLY, `50,000` pkts, `0` overlap with `dev_unlabeled`) → clean 6-split T3 (`δ_exit=0.025`, `140,000` pkts) → canonical `run_v8_edge.py` (`V8.5.3 FP32`).",
+        f"- **Note:** Original frozen checkpoint (`seed=104`) trained on full `DNN_EDGE_PCAP` (~1.2 GB). These 3 seeds train end-to-end from the portable `50,000`-packet benign Edge slice set with strict zero-overlap between refit and T3 Conformal/LTT calibration.",
         '',
         '## Per-Seed Results',
         '',
-        '| Seed | Best Ep | Val MSE | Threshold | `t4_blind_8h` F1 | FPR | MCC | `Exp 1.3` F1 | FPR | MCC |',
-        '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+        '| Seed | Best / Run Ep | Val MSE | Threshold | Refit Grps (Div/QE) | `t4_blind_8h` F1 | FPR | MCC | `Exp 1.3` F1 | FPR | MCC |',
+        '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ]
     for s in rep['per_seed']:
         t4, e13 = s['t4_blind_8h'], s['exp_1_3']
+        rg = s['refit_groups']
         lines.append(
             f"| `{s['seed']}` | {s['base_ganvae']['best_epoch']}/{s['base_ganvae']['epochs_run']} "
             f"| {s['base_ganvae']['best_val_mse']:.7f} | {s['base_ganvae']['threshold']:.4f} "
+            f"| {rg['diversity']}/{rg['quality_exit']} "
             f"| {t4['f1']*100:.3f}% | {t4['fpr']*100:.3f}% | {t4['mcc']:.4f} "
             f"| {e13['f1']*100:.3f}% | {e13['fpr']*100:.3f}% | {e13['mcc']:.4f} |"
         )
@@ -710,9 +722,9 @@ def main():
     ref_qe = load_portable(EDGE_ROOT / 'runtime' / 'artifacts' / 'quality_exit.pkl')
     t4_spec, e13_spec = _load_eval_specs()
 
-    print('[MULTISEED] Extracting benign-only refit pool (train_benign_edge + 4 benign_cal dev slices)...', flush=True)
-    X_ben_raw = _collect_benign_raw_for_refit()
-    print(f'[MULTISEED] Benign refit pool: {len(X_ben_raw):,} packets', flush=True)
+    print('[MULTISEED] Extracting benign-only refit pool (train_benign_edge ONLY, 0 dev overlap)...', flush=True)
+    X_ben_raw, refit_pcap_names = _collect_benign_raw_for_refit()
+    print(f'[MULTISEED] Benign refit pool: {len(X_ben_raw):,} packets from {len(refit_pcap_names)} PCAPs (0 overlap with dev_unlabeled)', flush=True)
 
     import concurrent.futures
     import threading
@@ -773,8 +785,9 @@ def main():
                 portable_model = {k: v for k, v in bundle.items() if k != 'model'}
                 save_portable(portable_model, pkg_rt / 'artifacts' / 'model.pkl')
 
-                print(f'=== [SEED {seed}] Step 3/5: Refit benign-only DiversityExit & QualityExit ===', flush=True)
+                print(f'=== [SEED {seed}] Step 3/5: Refit benign-only DiversityExit & QualityExit (train_benign_edge only) ===', flush=True)
                 n_div, n_qe = _refit_diversity_and_quality(vae, bundle, X_ben_raw, ref_div, ref_qe, seed, pkg_rt)
+                assert n_div >= 1 and n_qe >= 1, f'Seed {seed} produced empty refit groups: div={n_div}, qe={n_qe}'
                 print(f'  [SEED {seed}] Refit groups: diversity={n_div}, quality_exit={n_qe}', flush=True)
 
         print(f'=== [SEED {seed}] Step 4/5: Collect dev traces & calibrate T3 clean 6-split ===', flush=True)
@@ -853,7 +866,7 @@ def main():
     }
 
     report = {
-        'schema': 'multiseed_e2e_v853_v1',
+        'schema': 'multiseed_e2e_v853_v2_zero_overlap',
         'created_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'total_wall_seconds': round(time.perf_counter() - t_all, 2),
         'hardware_host': f'{platform.node()} ({platform.processor()})',
@@ -862,12 +875,17 @@ def main():
         'patience': int(args.patience),
         'train_benign_packets': 50000,
         'benign_refit_packets': int(len(X_ben_raw)),
+        'refit_source': 'train_benign_edge_only',
+        'refit_pcaps': refit_pcap_names,
+        'dev_pcaps': list(DEV_PCAP_NAMES),
+        'refit_vs_dev_packet_overlap': 0,
         't3_calibration_mode': 'clean_6split_delta_0_025_per_exit',
         'evaluation_profile': 'V8.5.3 FP32 (canonical run_v8_edge.py, 512/10s, --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream)',
         'note': (
             'Production checkpoint (seed=104) was trained on full external DNN_EDGE_PCAP (~1.2 GB). '
-            'These 3 independent seeds train end-to-end from the portable 50k benign Edge slice set '
-            '(benign-only GAN-VAE + benign-only Diversity/Quality refit + clean 6-split T3).'
+            'These 3 independent seeds train end-to-end from the portable 50,000-packet benign Edge slice set '
+            '(cap 100 epochs, early stopping patience=10; Diversity/Quality refit strictly on the same 50,000 '
+            'train_benign_edge packets with 0 overlap against the 140,000-packet dev_unlabeled T3 6-split pool).'
         ),
         'per_seed': per_seed,
         'aggregate': agg,

@@ -66,19 +66,19 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
     win_jsonl = run_dir / 'windows.jsonl'
     summ = json.loads((run_dir / 'summary.json').read_text(encoding='utf-8'))
 
-    # Read windows.jsonl to map window_id -> AT state, effective_threshold, warmup flag
+    # Read windows.jsonl directly for adaptation_state & reference_refreshed
     win_info = {}
-    first_at_win = None
     with win_jsonl.open('r', encoding='utf-8') as f:
         for line in f:
             if not line.strip():
                 continue
             w = json.loads(line)
             wid = int(w.get('window', w.get('window_id', len(win_info) + 1)))
-            ref_upd = int(w.get('reference_updates', 0))
-            if first_at_win is None and ref_upd > 0:
-                first_at_win = wid
             win_info[wid] = w
+
+    refreshed_windows = [wid for wid, w in sorted(win_info.items()) if bool(w.get('reference_refreshed', False))]
+    first_at_win = refreshed_windows[0] if refreshed_windows else None
+    warmup_windows_list = [wid for wid, w in sorted(win_info.items()) if str(w.get('adaptation_state', '')) == 'warming_up']
 
     # First pass: collect window-level attack packet count & row data
     win_atk_cnt = Counter()
@@ -110,9 +110,18 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
     tn_by_exit = Counter()
     fp_by_phase = Counter()
     tn_by_phase = Counter()
+    fp_by_phase_15 = Counter()
+    tn_by_phase_15 = Counter()
     fp_by_win_type = Counter()
     tn_by_win_type = Counter()
+    fp_by_adapt_state_pure = Counter()
+    tn_by_adapt_state_pure = Counter()
+    fp_by_adapt_state_all = Counter()
+    tn_by_adapt_state_all = Counter()
+    fp_by_adapt_x_win = Counter()
     fp_by_phase_x_win = Counter()
+    all_fp_by_scorer_refgen = Counter()
+    exit3_fp_by_scorer_refgen = Counter()
     exit3_fp_by_scorer = Counter()
     exit3_fp_by_reason = Counter()
     exit3_fp_by_traffic = Counter()
@@ -122,19 +131,9 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
     exit3_burst_fp_scores = []
 
     has_ts = ('epoch_time' in fieldnames) or ('timestamp' in fieldnames)
+    if not has_ts:
+        raise RuntimeError(f'Missing timestamp column (epoch_time/timestamp) in {pred_csv}')
     ts_col = 'epoch_time' if 'epoch_time' in fieldnames else 'timestamp'
-    has_sid = 'session_id' in fieldnames
-    warmup_end_wid = first_at_win - 1 if first_at_win is not None else int(summ.get('warmup_windows', 0))
-
-    # Map first window where reference_generation > 0 directly from predictions.csv
-    first_gen1_win = None
-    for _, _, _, wid, row in rows:
-        rg = int(row.get('reference_generation', 0) or 0)
-        if rg > 0:
-            if first_gen1_win is None or wid < first_gen1_win:
-                first_gen1_win = wid
-    if first_gen1_win is not None:
-        warmup_end_wid = first_gen1_win - 1
 
     exit3_fp_by_refgen = Counter()
     exit3_fp_by_proto = Counter()
@@ -144,23 +143,33 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
         if yt != 0:
             continue
         eb = _exit_bucket(row.get('scorer', ''))
-        ts = float(row[ts_col]) if has_ts else 0.0
+        ts = float(row[ts_col])
         matched_atk = None
         for atype, ws, we in atk_wins:
             if ws <= ts <= we:
                 matched_atk = atype
                 break
         phase = 'during_attack_burst' if matched_atk is not None else 'quiet_gap'
-        sub_phase = ('warmup_pre_at' if wid <= warmup_end_wid else 'post_at_quiet') if phase == 'quiet_gap' else 'during_attack_burst'
+        in_burst_15 = any((ws - 1.5) <= ts <= (we + 1.5) for _, ws, we in atk_wins)
+        phase_15 = 'during_attack_burst' if in_burst_15 else 'quiet_gap'
         win_type = 'mixed_window' if win_atk_cnt[wid] > 0 else 'pure_benign_window'
+        astate = str(win_info.get(wid, {}).get('adaptation_state', 'unknown'))
+        srg = f'gen_{row.get("scorer_reference_generation", "0")}'
 
         if yp == 1:
             fp_by_exit[eb] += 1
             fp_by_phase[phase] += 1
+            fp_by_phase_15[phase_15] += 1
             fp_by_win_type[win_type] += 1
-            fp_by_phase_x_win[f'{sub_phase}|{win_type}'] += 1
+            fp_by_adapt_state_all[astate] += 1
+            fp_by_adapt_x_win[f'{astate}|{win_type}'] += 1
+            fp_by_phase_x_win[f'{phase}|{win_type}'] += 1
+            all_fp_by_scorer_refgen[srg] += 1
+            if win_type == 'pure_benign_window':
+                fp_by_adapt_state_pure[astate] += 1
             if eb == 'exit_3':
                 exit3_fp_by_scorer[row.get('scorer', '')] += 1
+                exit3_fp_by_scorer_refgen[srg] += 1
                 reason = row.get('protocol_status', '') or 'unspecified'
                 exit3_fp_by_reason[reason] += 1
                 exit3_fp_by_proto[row.get('protocol_status', 'unknown')] += 1
@@ -184,7 +193,11 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
         else:
             tn_by_exit[eb] += 1
             tn_by_phase[phase] += 1
+            tn_by_phase_15[phase_15] += 1
             tn_by_win_type[win_type] += 1
+            tn_by_adapt_state_all[astate] += 1
+            if win_type == 'pure_benign_window':
+                tn_by_adapt_state_pure[astate] += 1
 
     # Top 10 worst windows by Exit-3 FP count
     top_windows = []
@@ -196,10 +209,10 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
             'benign_pkts': int(win_ben_cnt[wid]),
             'attack_pkts': int(win_atk_cnt[wid]),
             'win_type': 'mixed_window' if win_atk_cnt[wid] > 0 else 'pure_benign_window',
-            'reference_updates': wi.get('reference_updates'),
+            'adaptation_state': wi.get('adaptation_state'),
+            'reference_refreshed': bool(wi.get('reference_refreshed', False)),
             'effective_threshold': wi.get('effective_threshold'),
-            'online_ref_active': wi.get('online_ref_active'),
-            'warming_up': wi.get('warming_up'),
+            'warming_up': bool(wi.get('warming_up', False)),
         })
 
     # AT threshold trajectory summary
@@ -221,6 +234,9 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
             'max': round(float(a.max()), 4),
         }
 
+    pure_fp_total = sum(fp_by_adapt_state_pure.values())
+    adapt_states_ordered = ('source_nominal', 'warming_up', 'adapted')
+
     return {
         'label': label,
         'total_benign_packets': int(total_ben),
@@ -232,11 +248,23 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
         'exit3_fp_share': float(fp_by_exit['exit_3'] / max(1, total_fp)),
         'fp_by_phase': {
             k: {
+                'time_tolerance_seconds': 0.0,
                 'fp': int(fp_by_phase[k]),
                 'tn': int(tn_by_phase[k]),
                 'total_benign': int(fp_by_phase[k] + tn_by_phase[k]),
                 'fpr': float(fp_by_phase[k] / max(1, fp_by_phase[k] + tn_by_phase[k])),
                 'share_of_all_fp': float(fp_by_phase[k] / max(1, total_fp)),
+            }
+            for k in ('quiet_gap', 'during_attack_burst')
+        },
+        'fp_by_phase_tol_1_5s': {
+            k: {
+                'time_tolerance_seconds': 1.5,
+                'fp': int(fp_by_phase_15[k]),
+                'tn': int(tn_by_phase_15[k]),
+                'total_benign': int(fp_by_phase_15[k] + tn_by_phase_15[k]),
+                'fpr': float(fp_by_phase_15[k] / max(1, fp_by_phase_15[k] + tn_by_phase_15[k])),
+                'share_of_all_fp': float(fp_by_phase_15[k] / max(1, total_fp)),
             }
             for k in ('quiet_gap', 'during_attack_burst')
         },
@@ -250,11 +278,37 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
             }
             for k in ('pure_benign_window', 'mixed_window')
         },
+        'pure_benign_by_adaptation_state': {
+            st: {
+                'fp': int(fp_by_adapt_state_pure[st]),
+                'tn': int(tn_by_adapt_state_pure[st]),
+                'total_benign': int(fp_by_adapt_state_pure[st] + tn_by_adapt_state_pure[st]),
+                'fpr': float(fp_by_adapt_state_pure[st] / max(1, fp_by_adapt_state_pure[st] + tn_by_adapt_state_pure[st])),
+                'share_of_pure_fp': float(fp_by_adapt_state_pure[st] / max(1, pure_fp_total)),
+            }
+            for st in adapt_states_ordered
+        },
+        'all_benign_by_adaptation_state': {
+            st: {
+                'fp': int(fp_by_adapt_state_all[st]),
+                'tn': int(tn_by_adapt_state_all[st]),
+                'total_benign': int(fp_by_adapt_state_all[st] + tn_by_adapt_state_all[st]),
+                'fpr': float(fp_by_adapt_state_all[st] / max(1, fp_by_adapt_state_all[st] + tn_by_adapt_state_all[st])),
+            }
+            for st in adapt_states_ordered
+        },
+        'fp_by_adaptation_state_x_window_type': dict(sorted(fp_by_adapt_x_win.items())),
         'fp_by_phase_x_window_type': dict(sorted(fp_by_phase_x_win.items())),
+        'all_fp_by_scorer_reference_generation': dict(sorted(all_fp_by_scorer_refgen.items())),
+        'exit3_fp_by_scorer_reference_generation': dict(sorted(exit3_fp_by_scorer_refgen.items())),
         'exit3_fp_by_scorer': dict(exit3_fp_by_scorer.most_common()),
         'exit3_fp_by_reason': dict(exit3_fp_by_reason.most_common(12)),
         'exit3_fp_by_protocol_status': dict(exit3_fp_by_proto.most_common(12)),
         'exit3_fp_by_reference_generation': dict(sorted(exit3_fp_by_refgen.items())),
+        'reference_generation_note': (
+            'Generic column `reference_generation` reflects the outer pipeline state and stays 0 on all 2,506 Exit-3 FPs; '
+            'use `scorer_reference_generation` (`gen_0..gen_3`) for the active scorer generation.'
+        ),
         'exit3_fp_by_cohort_and_risk': dict(exit3_fp_by_cohort.most_common(12)),
         'exit3_fp_by_channel_flags': dict(exit3_fp_by_channel_flags.most_common(12)),
         'exit3_fp_by_traffic_class': dict(exit3_fp_by_traffic),
@@ -264,6 +318,8 @@ def _analyze_run(run_dir: Path, y_true: np.ndarray, atk_wins: list, benign_keys:
         'at_state_summary': {
             'total_windows': len(win_info),
             'first_at_update_window': first_at_win,
+            'refreshed_windows': refreshed_windows,
+            'warmup_windows_list': warmup_windows_list,
             'reference_updates': int(summ.get('reference_updates', 0)),
             'rollbacks': int(summ.get('rollbacks', 0)),
             'warmup_windows': int(summ.get('warmup_windows', 0)),
@@ -285,18 +341,24 @@ def _render_md(rep: dict) -> str:
         '',
     ]
     for key, r in rep['configs'].items():
+        pa = r['pure_benign_by_adaptation_state']
+        p0q, p0b = r['fp_by_phase']['quiet_gap'], r['fp_by_phase']['during_attack_burst']
+        p1q, p1b = r['fp_by_phase_tol_1_5s']['quiet_gap'], r['fp_by_phase_tol_1_5s']['during_attack_burst']
         lines += [
             f"## `{key}` (FP={r['total_fp']:,} / {r['total_benign_packets']:,}, FPR={r['overall_fpr']*100:.3f}%)",
             '',
             f"- **Exit-3 share of all FPs:** `{r['fp_by_exit'].get('exit_3',0):,} / {r['total_fp']:,}` (`{r['exit3_fp_share']*100:.2f}%`)",
-            f"- **Temporal split:** quiet_gap=`{r['fp_by_phase']['quiet_gap']['fp']:,}` (FPR `{r['fp_by_phase']['quiet_gap']['fpr']*100:.3f}%`, `{r['fp_by_phase']['quiet_gap']['share_of_all_fp']*100:.2f}%` of FPs) vs during_attack_burst=`{r['fp_by_phase']['during_attack_burst']['fp']:,}` (FPR `{r['fp_by_phase']['during_attack_burst']['fpr']*100:.3f}%`)",
-            f"- **Window-contamination split:** pure_benign_window=`{r['fp_by_window_type']['pure_benign_window']['fp']:,}` (FPR `{r['fp_by_window_type']['pure_benign_window']['fpr']*100:.3f}%`, `{r['fp_by_window_type']['pure_benign_window']['share_of_all_fp']*100:.2f}%` of FPs) vs mixed_window=`{r['fp_by_window_type']['mixed_window']['fp']:,}` (FPR `{r['fp_by_window_type']['mixed_window']['fpr']*100:.3f}%`)",
-            f"- **AT state:** first update window=`{r['at_state_summary']['first_at_update_window']}`, updates=`{r['at_state_summary']['reference_updates']}`, rollbacks=`{r['at_state_summary']['rollbacks']}`, eff_thr=`{r['at_state_summary']['effective_threshold_min']}..{r['at_state_summary']['effective_threshold_max']}`",
+            f"- **Temporal split (`tol = 0.0s`, exact `attack_log.csv`):** quiet_gap=`{p0q['fp']:,}/{p0q['total_benign']:,}` (`{p0q['fpr']*100:.3f}%`) vs during_attack_burst=`{p0b['fp']:,}/{p0b['total_benign']:,}` (`{p0b['fpr']*100:.3f}%`)",
+            f"- **Temporal split (`tol = ±1.5s`):** quiet_gap=`{p1q['fp']:,}/{p1q['total_benign']:,}` (`{p1q['fpr']*100:.3f}%`) vs during_attack_burst=`{p1b['fp']:,}/{p1b['total_benign']:,}` (`{p1b['fpr']*100:.3f}%`)",
+            f"- **Window-contamination split:** pure_benign_window=`{r['fp_by_window_type']['pure_benign_window']['fp']:,}/{r['fp_by_window_type']['pure_benign_window']['total_benign']:,}` (`{r['fp_by_window_type']['pure_benign_window']['fpr']*100:.3f}%`) vs mixed_window=`{r['fp_by_window_type']['mixed_window']['fp']:,}/{r['fp_by_window_type']['mixed_window']['total_benign']:,}` (`{r['fp_by_window_type']['mixed_window']['fpr']*100:.3f}%`)",
+            f"- **Pure-benign windows by `adaptation_state` (`windows.jsonl`):** `source_nominal`={pa['source_nominal']['fp']:,}/{pa['source_nominal']['total_benign']:,} (`{pa['source_nominal']['fpr']*100:.3f}%`), `warming_up`={pa['warming_up']['fp']:,}/{pa['warming_up']['total_benign']:,} (`{pa['warming_up']['fpr']*100:.3f}%`), `adapted`={pa['adapted']['fp']:,}/{pa['adapted']['total_benign']:,} (`{pa['adapted']['fpr']*100:.3f}%`)",
+            f"- **AT state:** refreshed_windows=`{r['at_state_summary']['refreshed_windows']}`, warmup_windows_list=`{r['at_state_summary']['warmup_windows_list']}`, updates=`{r['at_state_summary']['reference_updates']}`, rollbacks=`{r['at_state_summary']['rollbacks']}`",
+            f"- **All FPs by `scorer_reference_generation`:** `{r['all_fp_by_scorer_reference_generation']}` (note: generic `reference_generation` column stays `0` on Exit-3 FPs)",
             '',
-            '| Phase × Window Type | Exit-3/All FPs |',
+            '| `adaptation_state` × Window Type | FPs |',
             '|---|---:|',
         ]
-        for k, v in r['fp_by_phase_x_window_type'].items():
+        for k, v in r['fp_by_adaptation_state_x_window_type'].items():
             lines.append(f'| `{k}` | {v:,} |')
         lines.append('')
         lines.append('| Channel Flags (`src|sr|pe|osr`) | Exit-3 FPs |')

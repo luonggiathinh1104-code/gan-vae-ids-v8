@@ -109,11 +109,14 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 
 | Hạng mục | Kết quả |
 |---|---|
-| **4DS PC (`V8.5.2+T3 Q8_0`, 1000/30s)** | `mqtt_ids2020_260k` F1 `95.628%` / FPR `7.279%`; `gothx_v1` `97.992%` / `1.969%`; `mqttset` `99.964%` / `0.028%`; `edge` `99.778%` / `0.436%` |
+| **4DS PC (`V8.5.2+T3 Q8_0`, 1000/30s, chuẩn `run_v8_edge.py`)** | `mqtt_ids2020_260k` F1 `95.026%` / FPR `8.337%`; `gothx_v1` `97.972%` / `1.990%`; `mqttset` `99.964%` / `0.028%`; `edge` `99.778%` / `0.436%` (khớp `Table2_main_results.csv` & `V853_UNIFIED_SUITE.json`) |
+| **Bản chính tham chiếu (`V8.5.3 FP32`, 512/10s, `--at-v2`)** | `4DS` gộp (`1,243,801` lượt): F1 **`98.348%`** / FPR **`2.230%`** / MCC **`0.9725`**; `t4_blind_8h` PC: F1 **`99.364%`** / FPR **`1.577%`** / MCC **`0.9854`**; `Exp 1.2b`: F1 **`99.771%`** / FPR **`4.692%`**; `Exp 1.3`: F1 **`99.254%`** / FPR **`11.066%`** *(lưu ý: chọn FP32 là quyết định cấu hình hậu nghiệm)* |
 | **Tập mù độc lập `t4_blind_8h` (Pi 4, 1.24M gói)** | `V8.5.2+T3`: `Q8_0` F1 **`98.367%`**, Recall **`99.967%`**, FPR **`4.254%`** (giờ 2–8: `3.26%–3.63%`); `FP32` F1 **`99.161%`**, FPR **`2.148%`** |
 | **Tập mù `Exp 1.1b / 1.2b` & `t4_blind_8h` (`V8.5.3 --at-v2 512/10s`, đóng băng `aafa9e7`)** | `Exp 1.1b` LAN benign: FPR **`7.101%`** (`W6+ = 3.315%`); `Exp 1.2b` xen kẽ 8 tấn công: `Q8_0` F1 **`99.685%`** / FPR **`6.648%`** / MCC **`0.9604`**, `FP32` F1 **`99.771%`** / FPR **`4.692%`** / MCC **`0.9713`**; `t4_blind_8h` PC `Q8_0`: FPR **`3.684%`** / F1 **`98.567%`** |
 | **T7 Tối ưu tốc độ (SHA-256 100% khớp)** | PC 4DS **`1.56×`** (`489.67s → 314.01s`); Pi 4 `t3_blind` **`1,243.5 pkt/s`** (**`1.72×`** mốc `723.8 pkt/s`); Stress 0% drop **`1,372.6 pkt/s`** (**`2.10×`**) |
 | **T9 Cửa sổ `512 / 10s` (Pi 4 `t3_blind`)** | F1 **`99.589%`**, FPR **`6.435%`**, `p50=62.55ms`, `p95=676.89ms`, `p99=2,263.83ms`, `1,047.1 pkt/s` (vượt trội `1000/30s`) |
+
+> **Phạm vi tái lập trong clone GitHub tối giản:** Mọi script `verify_*.py`, `verify_t12_results_bundle.py --dir results`, và suy luận `run_v8_edge.py` trên `datasets/exp_1_3/exp_1_3_wlan0.pcap` đều chạy độc lập ngay trong repo này. Các script tổng hợp quy mô đầy đủ (`eval_v853_unified_suite.py`, `eval_multiseed_e2e_v853.py`) cần thêm cây dữ liệu/nhãn ngoài Git (hoặc biến môi trường `GAN_VAE_GH_ROOT` trỏ về thư mục datasets của repo nghiên cứu).
 
 ### Cập nhật kiểm chứng mới nhất (24/12/2026)
 

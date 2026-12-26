@@ -1,6 +1,6 @@
 {
   "schema": "exp13_exit3_forensics_v1",
-  "created_at_utc": "2026-12-26T08:06:24Z",
+  "created_at_utc": "2026-12-26T10:57:05Z",
   "total_packets": 194883,
   "configs": {
     "v853_fp32": {
@@ -21,6 +21,7 @@
       "exit3_fp_share": 0.9996011168727563,
       "fp_by_phase": {
         "quiet_gap": {
+          "time_tolerance_seconds": 0.0,
           "fp": 1663,
           "tn": 17679,
           "total_benign": 19342,
@@ -28,11 +29,30 @@
           "share_of_all_fp": 0.6633426406063023
         },
         "during_attack_burst": {
+          "time_tolerance_seconds": 0.0,
           "fp": 844,
           "tn": 2469,
           "total_benign": 3313,
           "fpr": 0.25475399939631754,
           "share_of_all_fp": 0.3366573593936976
+        }
+      },
+      "fp_by_phase_tol_1_5s": {
+        "quiet_gap": {
+          "time_tolerance_seconds": 1.5,
+          "fp": 1637,
+          "tn": 17094,
+          "total_benign": 18731,
+          "fpr": 0.08739522716352571,
+          "share_of_all_fp": 0.6529716792979657
+        },
+        "during_attack_burst": {
+          "time_tolerance_seconds": 1.5,
+          "fp": 870,
+          "tn": 3054,
+          "total_benign": 3924,
+          "fpr": 0.2217125382262997,
+          "share_of_all_fp": 0.3470283207020343
         }
       },
       "fp_by_window_type": {
@@ -51,11 +71,71 @@
           "share_of_all_fp": 0.381332269644994
         }
       },
+      "pure_benign_by_adaptation_state": {
+        "source_nominal": {
+          "fp": 113,
+          "tn": 0,
+          "total_benign": 113,
+          "fpr": 1.0,
+          "share_of_pure_fp": 0.07285622179239201
+        },
+        "warming_up": {
+          "fp": 501,
+          "tn": 129,
+          "total_benign": 630,
+          "fpr": 0.7952380952380952,
+          "share_of_pure_fp": 0.3230174081237911
+        },
+        "adapted": {
+          "fp": 937,
+          "tn": 13849,
+          "total_benign": 14786,
+          "fpr": 0.06337075612065467,
+          "share_of_pure_fp": 0.6041263700838169
+        }
+      },
+      "all_benign_by_adaptation_state": {
+        "source_nominal": {
+          "fp": 113,
+          "tn": 0,
+          "total_benign": 113,
+          "fpr": 1.0
+        },
+        "warming_up": {
+          "fp": 501,
+          "tn": 129,
+          "total_benign": 630,
+          "fpr": 0.7952380952380952
+        },
+        "adapted": {
+          "fp": 1893,
+          "tn": 20019,
+          "total_benign": 21912,
+          "fpr": 0.08639101861993428
+        }
+      },
+      "fp_by_adaptation_state_x_window_type": {
+        "adapted|mixed_window": 956,
+        "adapted|pure_benign_window": 937,
+        "source_nominal|pure_benign_window": 113,
+        "warming_up|pure_benign_window": 501
+      },
       "fp_by_phase_x_window_type": {
         "during_attack_burst|mixed_window": 844,
-        "post_at_quiet|mixed_window": 112,
-        "post_at_quiet|pure_benign_window": 1196,
-        "warmup_pre_at|pure_benign_window": 355
+        "quiet_gap|mixed_window": 112,
+        "quiet_gap|pure_benign_window": 1551
+      },
+      "all_fp_by_scorer_reference_generation": {
+        "gen_0": 1407,
+        "gen_1": 402,
+        "gen_2": 178,
+        "gen_3": 520
+      },
+      "exit3_fp_by_scorer_reference_generation": {
+        "gen_0": 1407,
+        "gen_1": 401,
+        "gen_2": 178,
+        "gen_3": 520
       },
       "exit3_fp_by_scorer": {
         "physical_reference": 1039,
@@ -76,6 +156,7 @@
       "exit3_fp_by_reference_generation": {
         "gen_0": 2506
       },
+      "reference_generation_note": "Generic column `reference_generation` reflects the outer pipeline state and stays 0 on all 2,506 Exit-3 FPs; use `scorer_reference_generation` (`gen_0..gen_3`) for the active scorer generation.",
       "exit3_fp_by_cohort_and_risk": {
         "cohort=1|own_risk=0": 1715,
         "cohort=0|own_risk=0": 791
@@ -117,7 +198,19 @@
       },
       "at_state_summary": {
         "total_windows": 412,
-        "first_at_update_window": null,
+        "first_at_update_window": 4,
+        "refreshed_windows": [
+          4,
+          5,
+          7,
+          237,
+          407,
+          408
+        ],
+        "warmup_windows_list": [
+          2,
+          3
+        ],
         "reference_updates": 6,
         "rollbacks": 0,
         "warmup_windows": 2,
@@ -132,9 +225,9 @@
           "benign_pkts": 270,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": true,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -143,9 +236,9 @@
           "benign_pkts": 259,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "warming_up",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": true
         },
         {
@@ -154,9 +247,9 @@
           "benign_pkts": 371,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "warming_up",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": true
         },
         {
@@ -165,9 +258,9 @@
           "benign_pkts": 165,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -176,9 +269,9 @@
           "benign_pkts": 300,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -187,9 +280,9 @@
           "benign_pkts": 113,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "source_nominal",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -198,9 +291,9 @@
           "benign_pkts": 372,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -209,9 +302,9 @@
           "benign_pkts": 265,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -220,9 +313,9 @@
           "benign_pkts": 369,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -231,9 +324,9 @@
           "benign_pkts": 257,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": true,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         }
       ],
@@ -280,6 +373,7 @@
       "exit3_fp_share": 0.9996011168727563,
       "fp_by_phase": {
         "quiet_gap": {
+          "time_tolerance_seconds": 0.0,
           "fp": 1663,
           "tn": 17679,
           "total_benign": 19342,
@@ -287,11 +381,30 @@
           "share_of_all_fp": 0.6633426406063023
         },
         "during_attack_burst": {
+          "time_tolerance_seconds": 0.0,
           "fp": 844,
           "tn": 2469,
           "total_benign": 3313,
           "fpr": 0.25475399939631754,
           "share_of_all_fp": 0.3366573593936976
+        }
+      },
+      "fp_by_phase_tol_1_5s": {
+        "quiet_gap": {
+          "time_tolerance_seconds": 1.5,
+          "fp": 1637,
+          "tn": 17094,
+          "total_benign": 18731,
+          "fpr": 0.08739522716352571,
+          "share_of_all_fp": 0.6529716792979657
+        },
+        "during_attack_burst": {
+          "time_tolerance_seconds": 1.5,
+          "fp": 870,
+          "tn": 3054,
+          "total_benign": 3924,
+          "fpr": 0.2217125382262997,
+          "share_of_all_fp": 0.3470283207020343
         }
       },
       "fp_by_window_type": {
@@ -310,11 +423,71 @@
           "share_of_all_fp": 0.381332269644994
         }
       },
+      "pure_benign_by_adaptation_state": {
+        "source_nominal": {
+          "fp": 113,
+          "tn": 0,
+          "total_benign": 113,
+          "fpr": 1.0,
+          "share_of_pure_fp": 0.07285622179239201
+        },
+        "warming_up": {
+          "fp": 501,
+          "tn": 129,
+          "total_benign": 630,
+          "fpr": 0.7952380952380952,
+          "share_of_pure_fp": 0.3230174081237911
+        },
+        "adapted": {
+          "fp": 937,
+          "tn": 13849,
+          "total_benign": 14786,
+          "fpr": 0.06337075612065467,
+          "share_of_pure_fp": 0.6041263700838169
+        }
+      },
+      "all_benign_by_adaptation_state": {
+        "source_nominal": {
+          "fp": 113,
+          "tn": 0,
+          "total_benign": 113,
+          "fpr": 1.0
+        },
+        "warming_up": {
+          "fp": 501,
+          "tn": 129,
+          "total_benign": 630,
+          "fpr": 0.7952380952380952
+        },
+        "adapted": {
+          "fp": 1893,
+          "tn": 20019,
+          "total_benign": 21912,
+          "fpr": 0.08639101861993428
+        }
+      },
+      "fp_by_adaptation_state_x_window_type": {
+        "adapted|mixed_window": 956,
+        "adapted|pure_benign_window": 937,
+        "source_nominal|pure_benign_window": 113,
+        "warming_up|pure_benign_window": 501
+      },
       "fp_by_phase_x_window_type": {
         "during_attack_burst|mixed_window": 844,
-        "post_at_quiet|mixed_window": 112,
-        "post_at_quiet|pure_benign_window": 1196,
-        "warmup_pre_at|pure_benign_window": 355
+        "quiet_gap|mixed_window": 112,
+        "quiet_gap|pure_benign_window": 1551
+      },
+      "all_fp_by_scorer_reference_generation": {
+        "gen_0": 1407,
+        "gen_1": 402,
+        "gen_2": 178,
+        "gen_3": 520
+      },
+      "exit3_fp_by_scorer_reference_generation": {
+        "gen_0": 1407,
+        "gen_1": 401,
+        "gen_2": 178,
+        "gen_3": 520
       },
       "exit3_fp_by_scorer": {
         "physical_reference": 1039,
@@ -335,6 +508,7 @@
       "exit3_fp_by_reference_generation": {
         "gen_0": 2506
       },
+      "reference_generation_note": "Generic column `reference_generation` reflects the outer pipeline state and stays 0 on all 2,506 Exit-3 FPs; use `scorer_reference_generation` (`gen_0..gen_3`) for the active scorer generation.",
       "exit3_fp_by_cohort_and_risk": {
         "cohort=1|own_risk=0": 1715,
         "cohort=0|own_risk=0": 791
@@ -376,7 +550,19 @@
       },
       "at_state_summary": {
         "total_windows": 412,
-        "first_at_update_window": null,
+        "first_at_update_window": 4,
+        "refreshed_windows": [
+          4,
+          5,
+          7,
+          237,
+          407,
+          408
+        ],
+        "warmup_windows_list": [
+          2,
+          3
+        ],
         "reference_updates": 6,
         "rollbacks": 0,
         "warmup_windows": 2,
@@ -391,9 +577,9 @@
           "benign_pkts": 270,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": true,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -402,9 +588,9 @@
           "benign_pkts": 259,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "warming_up",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": true
         },
         {
@@ -413,9 +599,9 @@
           "benign_pkts": 371,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "warming_up",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": true
         },
         {
@@ -424,9 +610,9 @@
           "benign_pkts": 165,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -435,9 +621,9 @@
           "benign_pkts": 300,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -446,9 +632,9 @@
           "benign_pkts": 113,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "source_nominal",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -457,9 +643,9 @@
           "benign_pkts": 372,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -468,9 +654,9 @@
           "benign_pkts": 265,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -479,9 +665,9 @@
           "benign_pkts": 369,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": false,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         },
         {
@@ -490,9 +676,9 @@
           "benign_pkts": 257,
           "attack_pkts": 0,
           "win_type": "pure_benign_window",
-          "reference_updates": null,
+          "adaptation_state": "adapted",
+          "reference_refreshed": true,
           "effective_threshold": null,
-          "online_ref_active": null,
           "warming_up": false
         }
       ],

@@ -139,10 +139,11 @@ def _plot_fig3(rows: list, out_png: Path, out_pdf: Path, host_label: str):
         bbox_to_anchor=(0.5, 0.015),
     )
     fig.suptitle(
-        f'So sánh tổng hợp trên tập t4_blind_8h (1,237,447 gói) — 100% đo trên CÙNG máy PC ({host_label}, ort_threads=1)',
-        fontsize=11.6, fontweight='bold', color='#0F172A', y=0.975,
+        f'So sánh tổng hợp trên tập t4_blind_8h (1,237,447 gói) — CÙNG máy PC ({host_label}, ort_threads=1)\n'
+        'Phương pháp đo C: Baselines = X.npy mmap (n=3 med) | No-AT & Proposed = full PCAP outer subprocess (n=1)',
+        fontsize=10.8, fontweight='bold', color='#0F172A', y=0.98,
     )
-    plt.tight_layout(rect=[0.0, 0.06, 1.0, 0.94])
+    plt.tight_layout(rect=[0.0, 0.06, 1.0, 0.925])
     out_png.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_png, dpi=300, facecolor='white')
     fig.savefig(out_pdf, facecolor='white')
@@ -189,9 +190,24 @@ def main():
         cached['v853_fp32_no_at'] = {'wall_seconds': w_v853_noat, 'throughput_pkt_s': p_v853_noat}
         cache_p.write_text(json.dumps(cached, indent=2), encoding='utf-8')
         print(f'  v853_fp32_no_at: {w_v853_noat:.2f}s ({p_v853_noat:,.1f} pkt/s)', flush=True)
-    w_v853_q8 = float(bench['part_a_full_t4']['v853_q8_0']['with_ee']['wall_seconds']['median'])
-    p_v853_q8 = round(n_pkts / max(1e-6, w_v853_q8), 2)
+    if 'v853_q8_0_outer' in cached:
+        w_v853_q8, p_v853_q8 = cached['v853_q8_0_outer']['wall_seconds'], cached['v853_q8_0_outer']['throughput_pkt_s']
+    else:
+        w_v853_q8, p_v853_q8 = _bench_one_pc(
+            pcaps, n_pkts,
+            ['--precision', 'int8_ptq_mixed', '--conformal-eefp', '--adaptive-behavior', '--at-v2', '--continuous-stream', '--max-packets', '512', '--max-buffer-seconds', '10.0'],
+            tmp_root / 'v853_q8_0', no_freeze,
+        )
+        cached['v853_q8_0_outer'] = {'wall_seconds': w_v853_q8, 'throughput_pkt_s': p_v853_q8}
+        cache_p.write_text(json.dumps(cached, indent=2), encoding='utf-8')
+        print(f'  v853_q8_0 (outer subprocess): {w_v853_q8:.2f}s ({p_v853_q8:,.1f} pkt/s)', flush=True)
     shutil.rmtree(tmp_root, ignore_errors=True)
+
+    part_a_ref = {
+        'v853_fp32_with_ee_inprocess_pps': round(n_pkts / max(1e-6, float(bench['part_a_full_t4']['v853_fp32']['with_ee']['wall_seconds']['median'])), 2),
+        'v853_q8_0_with_ee_inprocess_pps': round(n_pkts / max(1e-6, float(bench['part_a_full_t4']['v853_q8_0']['with_ee']['wall_seconds']['median'])), 2),
+        'note': 'In-process instrumented timer (Part A, n=1); kept separate from outer-subprocess wall time plotted in Figure 3.',
+    }
 
     rows = []
     # Baselines (all measured on this exact Windows-10 AMD64 PC, ort_threads=1)
@@ -206,6 +222,8 @@ def main():
             'fpr': float(ov['fpr']),
             'mcc': float(ov['mcc']),
             'throughput_pkt_s': float(r['end_to_end_pkt_s_median']),
+            'measurement_method': 'mmap_npy_n3_median',
+            'n_repeats': 3,
             'source': 't4_blind8h_pc_v3_normauc',
         })
 
@@ -218,10 +236,12 @@ def main():
         'fpr': float(s_noat['fpr']),
         'mcc': float(s_noat['mcc']),
         'throughput_pkt_s': float(p_v853_noat),
+        'measurement_method': 'outer_subprocess_pcap_n1',
+        'n_repeats': 1,
         'source': 'fig3_same_pc_bench',
     })
 
-    # Proposed models (ALL sequential same-PC throughput!)
+    # Proposed models (ALL unified outer-subprocess full-PCAP wall time, n=1, same PC!)
     s_v853_fp = suite['t4_blind_8h']['configs']['v853_fp32']
     s_v853_q8 = suite['t4_blind_8h']['configs']['v853_q8_0']
     b_v853_fp = bench['part_b_full_t4']['v853_fp32']['serfling']
@@ -234,9 +254,11 @@ def main():
             'group': 'Proposed',
             'f1': float(b_v852_q8['metrics']['f1']),
             'fpr': float(b_v852_q8['metrics']['fpr']),
-            'mcc': float(suite['t4_blind_8h']['configs']['v853_q8_0']['mcc']),  # placeholder overwritten below
+            'mcc': float(suite['t4_blind_8h']['configs']['v853_q8_0']['mcc']),  # overwritten below
             'throughput_pkt_s': float(b_v852_q8['throughput_pkt_s']),
-            'source': 'clean_ee_and_serfling_bench',
+            'measurement_method': 'outer_subprocess_pcap_n1',
+            'n_repeats': 1,
+            'source': 'clean_ee_and_serfling_bench_part_b',
         },
         {
             'label': 'V8.5.2+T3 FP32 (ref, PC)',
@@ -245,6 +267,8 @@ def main():
             'fpr': float(ref_v852_fp['fpr']),
             'mcc': _mcc_from_cm(ref_v852_fp['tp'], ref_v852_fp['fp'], ref_v852_fp['tn'], ref_v852_fp['fn']),
             'throughput_pkt_s': float(p_v852_fp),
+            'measurement_method': 'outer_subprocess_pcap_n1',
+            'n_repeats': 1,
             'source': 'fig3_same_pc_bench',
         },
         {
@@ -254,7 +278,9 @@ def main():
             'fpr': float(s_v853_q8['fpr']),
             'mcc': float(s_v853_q8['mcc']),
             'throughput_pkt_s': float(p_v853_q8),
-            'source': 'clean_ee_and_serfling_bench',
+            'measurement_method': 'outer_subprocess_pcap_n1',
+            'n_repeats': 1,
+            'source': 'fig3_same_pc_bench',
         },
         {
             'label': 'V8.5.3 FP32 (Chính, PC)',
@@ -263,7 +289,9 @@ def main():
             'fpr': float(s_v853_fp['fpr']),
             'mcc': float(s_v853_fp['mcc']),
             'throughput_pkt_s': float(b_v853_fp['throughput_pkt_s']),
-            'source': 'clean_ee_and_serfling_bench',
+            'measurement_method': 'outer_subprocess_pcap_n1',
+            'n_repeats': 1,
+            'source': 'clean_ee_and_serfling_bench_part_b',
         },
     ])
     # Exact MCC recomputation for V8.5.2+T3 Q8_0 row
@@ -282,6 +310,8 @@ def main():
         'fpr': 1.0,
         'mcc': 0.0,
         'throughput_pkt_s': None,
+        'measurement_method': 'analytical',
+        'n_repeats': 0,
         'source': 'analytical_baseline',
     })
 
@@ -291,15 +321,17 @@ def main():
     _plot_fig3(rows, out_png, out_pdf, f'{platform.node()} {host_label}')
 
     rep = {
-        'schema': 'fig3_same_pc_bench_v1',
+        'schema': 'fig3_same_pc_bench_v2_unified_method',
         'created_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'hardware_host': f'{platform.node()} ({platform.processor()})',
         'ort_threads': 1,
         'same_host_guaranteed': True,
+        'proposed_measurement_method': 'outer_subprocess_pcap_n1',
+        'part_a_inprocess_reference': part_a_ref,
         'extra_sequential_runs': {
             'v852_t3_fp32': {'wall_seconds': w_v852_fp, 'throughput_pkt_s': p_v852_fp},
             'v853_fp32_no_at': {'wall_seconds': w_v853_noat, 'throughput_pkt_s': p_v853_noat},
-            'v853_q8_0': {'wall_seconds': w_v853_q8, 'throughput_pkt_s': p_v853_q8},
+            'v853_q8_0_outer': {'wall_seconds': w_v853_q8, 'throughput_pkt_s': p_v853_q8},
         },
         'rows': rows,
         'png': str(out_png.name),

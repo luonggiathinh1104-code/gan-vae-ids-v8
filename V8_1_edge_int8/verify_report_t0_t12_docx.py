@@ -43,7 +43,8 @@ def main():
         '182.33 KiB', '64.59 KiB', 'Bảng P.7', 'Bảng P.8', '97.72%', '58.88%', 'T3-Clean-6Split', '2.446%', '1,239,325',
         'EE_engine', 'EE_scorer', '73.91%', '74.74%', '35.11%', 'valid=False', 'R_conditional=N/A', '≥2 cảnh báo',
         'Bảng 11.2', '943,801', '300,000', '47.90%', '47.67%', '27.02×', '58.4×', '1,000/1,000', 'continuous_stream=False',
-        'Bảng P.9', '99.364%', '1.577%', '98.569%', '99.199%', 'LOCK_v2.json', '33.03%', '28.23%', '18.81%', '1,196',
+        'Bảng P.9', '99.364%', '1.577%', '0-overlap', 'LOCK_v2.json', '33.03%', '28.23%', '18.81%', '8.598%', '25.475%',
+        'source_nominal=113/113', 'warming_up=501/630', 'adapted=937/14,786', '90.45s',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -55,6 +56,7 @@ def main():
         'ĐÁNH BẠI HOÀN TOÀN', 'thắng hoàn toàn', '+0.740–0.870s', 'chờ py-spy',
         'Q8_0 (W8A32, ΔFP=0) là lựa chọn tối ưu',
         'bỏ qua tấn công khởi phát ngay trong W1–W5 nên Flow Recall thấp ở Edge',
+        '355 warm-up + 1,196',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re

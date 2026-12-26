@@ -74,6 +74,15 @@ def main():
         for cfg, r in info['configs'].items():
             _check_metrics(r, f'{sk}:{cfg}')
             assert r['total_packets'] == exp_n
+            if sk == 'exp_1_3':
+                q0, b0 = r['quiet_benign'], r['burst_benign']
+                assert q0['time_tolerance_seconds'] == 0.0 and b0['time_tolerance_seconds'] == 0.0
+                assert q0['total'] + b0['total'] == 22655, f'{sk}:{cfg}: tol=0s benign sum != 22655'
+                assert b0['total'] == 3313 and b0['fp'] == 844 and q0['fp'] == 1663, f'{sk}:{cfg}: tol=0s mismatch {q0} {b0}'
+                q1, b1 = r['quiet_benign_tol_1_5s'], r['burst_benign_tol_1_5s']
+                assert q1['time_tolerance_seconds'] == 1.5 and b1['time_tolerance_seconds'] == 1.5
+                assert q1['total'] + b1['total'] == 22655, f'{sk}:{cfg}: tol=1.5s benign sum != 22655'
+                assert b1['total'] == 3924 and b1['fp'] == 870 and q1['fp'] == 1637, f'{sk}:{cfg}: tol=1.5s mismatch {q1} {b1}'
 
     # Honest t3_blind status check
     assert d['t3_blind_reference']['per_exit_fpr_status'] == 'NOT_MEASURED_ON_PC_RAW_PCAPS_ON_RPI4'

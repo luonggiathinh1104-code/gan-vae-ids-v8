@@ -45,6 +45,7 @@ def main():
         'Bảng 11.2', '943,801', '300,000', '47.90%', '47.67%', '27.02×', '58.4×', '1,000/1,000', 'continuous_stream=False',
         'Bảng P.9', '99.364%', '1.577%', '0-overlap', 'LOCK_v2.json', '33.03%', '28.23%', '18.81%', '8.598%', '25.475%',
         'source_nominal=113/113', 'warming_up=501/630', 'adapted=937/14,786', '90.45s',
+        '65.30%', 'chưa tách riêng tác động của việc dùng chung giao diện Wi-Fi',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -57,16 +58,26 @@ def main():
         'Q8_0 (W8A32, ΔFP=0) là lựa chọn tối ưu',
         'bỏ qua tấn công khởi phát ngay trong W1–W5 nên Flow Recall thấp ở Edge',
         '355 warm-up + 1,196',
+        'tranh chấp trên cùng card Wi-Fi',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re
     assert not re.search(r'±\s*0\.0(?![0-9])', combined), 'Found single-repeat ± 0.0 instead of (n=1)!'
-    # Regression guard: Bảng 4 (T5.1) must have numeric MCC/BalAcc (no N/A) for the 5 ablation rows
+    # Regression guard: Bảng 4 (T5.1) must have numeric MCC/BalAcc (no N/A) for the 5 ablation rows;
+    # Bảng 3A/3C [Unsup+AT] rows must show NOT_MEASURED for unbenchmarked throughput.
+    n_unsup_at_checked = 0
     for t in doc.tables:
         if len(t.rows) >= 6 and t.rows[0].cells[0].text.strip() == 'Cấu hình' and 'MCC' in t.rows[0].cells[4].text:
             for r in t.rows[1:6]:
                 assert r.cells[4].text.strip() != 'N/A', f'Bảng 4 MCC is N/A for {r.cells[0].text}'
                 assert r.cells[5].text.strip() != 'N/A', f'Bảng 4 BalAcc is N/A for {r.cells[0].text}'
+        if t.rows and len(t.rows[0].cells) == 10 and 'NN/Mod' in t.rows[0].cells[8].text:
+            for r in t.rows[1:]:
+                if r.cells[0].text.strip().startswith('[Unsup+AT]'):
+                    n_unsup_at_checked += 1
+                    assert r.cells[8].text.strip() == 'NOT_MEASURED', f'Expected NOT_MEASURED NN/Mod for {r.cells[0].text}'
+                    assert r.cells[9].text.strip() == 'NOT_MEASURED', f'Expected NOT_MEASURED E2E for {r.cells[0].text}'
+    assert n_unsup_at_checked == 8, f'Expected 8 [Unsup+AT] rows across Bảng 3A & 3C, got {n_unsup_at_checked}'
     # Regression guard: all figure captions (Hình <num>) must be strictly unique
     fig_ids = []
     for para in doc.paragraphs:

@@ -15,8 +15,8 @@ t4_blind_8h_unsupervised_benign_only,oc_svm,1237447,690210,539242,0,7995,71.611,
 t4_blind_8h_supervised_dev_ceiling,branchynet_ee_fp32,1237447,97855,131315,407927,600350,21.104,24.352,-0.1319,44.832,14.083,N/A,N/A,88.60,48302.0
 t4_blind_8h_supervised_dev_ceiling,random_forest,1237447,233380,11173,528069,464825,49.510,2.072,0.3904,65.677,39.877,N/A,N/A,N/A,40950.7
 t4_blind_8h_supervised_dev_ceiling,hist_gbt,1237447,270858,446591,92651,427347,38.266,82.818,-0.4423,27.988,61.365,N/A,N/A,N/A,31656.4
-t4_blind_8h_unsupervised_benign_only_adaptive,ae_q8_0_adapt,1237447,546450,526204,13038,151755,61.716,97.582,-0.2819,40.341,42.445,N/A,N/A,N/A,46051.8
-t4_blind_8h_unsupervised_benign_only_adaptive,vae_q8_0_adapt,1237447,546929,526346,12896,151276,61.748,97.608,-0.2818,40.363,42.481,N/A,N/A,N/A,44804.2
-t4_blind_8h_unsupervised_benign_only_adaptive,isolation_forest_adapt,1237447,90244,79383,459859,607961,20.798,14.721,-0.0259,49.102,10.832,N/A,N/A,N/A,40085.2
-t4_blind_8h_unsupervised_benign_only_adaptive,oc_svm_adapt,1237447,659077,538382,860,39128,69.535,99.841,-0.1527,47.278,82.137,N/A,N/A,N/A,36473.5
+t4_blind_8h_unsupervised_benign_only_adaptive,ae_q8_0_adapt,1237447,546450,526204,13038,151755,61.716,97.582,-0.2819,40.341,42.445,N/A,N/A,N/A,NOT_MEASURED
+t4_blind_8h_unsupervised_benign_only_adaptive,vae_q8_0_adapt,1237447,546929,526346,12896,151276,61.748,97.608,-0.2818,40.363,42.481,N/A,N/A,N/A,NOT_MEASURED
+t4_blind_8h_unsupervised_benign_only_adaptive,isolation_forest_adapt,1237447,90244,79383,459859,607961,20.798,14.721,-0.0259,49.102,10.832,N/A,N/A,N/A,NOT_MEASURED
+t4_blind_8h_unsupervised_benign_only_adaptive,oc_svm_adapt,1237447,659077,538382,860,39128,69.535,99.841,-0.1527,47.278,82.137,N/A,N/A,N/A,NOT_MEASURED
 t4_blind_8h_trivial_baseline,trivial_always_attack,1237447,698205,539242,0,0,72.142,100.000,0.0000,50.000,N/A,N/A,N/A,N/A,N/A

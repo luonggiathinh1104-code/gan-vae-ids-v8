@@ -596,7 +596,8 @@ def main():
             f"{ov['f1']*100:.3f}", f"{ov['precision']*100:.3f}", f"{ov['recall']*100:.3f}", f"{ov['fpr']*100:.3f}",
             f"{ov['pr_auc']:.4f}" if ov.get('pr_auc') is not None else 'N/A',
             f"{ov['roc_auc']:.4f}" if ov.get('roc_auc') is not None else 'N/A',
-            f"{r['model_only_pkt_s_median']:.1f}", f"{r['end_to_end_pkt_s_median']:.1f}",
+            'NOT_MEASURED' if r['supervision'] == 'unsupervised_benign_only_adaptive' else f"{r['model_only_pkt_s_median']:.1f}",
+            'NOT_MEASURED' if r['supervision'] == 'unsupervised_benign_only_adaptive' else f"{r['end_to_end_pkt_s_median']:.1f}",
             f"{r['peak_rss_mb']:.2f}", 'NOT_MEASURED',
         ])
     for r in t4_pi.get('reference_rows', []):
@@ -943,7 +944,7 @@ def main():
                 f"{ov.get('macro_recall_by_attack', 0)*100:.3f}" if ov.get('macro_recall_by_attack') is not None else 'N/A',
                 'N/A', 'N/A',
                 f"{(r.get('early_exit_rate') or 0)*100:.2f}" if r.get('early_exit_rate') is not None else 'N/A',
-                f"{r['end_to_end_pkt_s_median']:.1f}" if r.get('end_to_end_pkt_s_median') is not None else 'N/A',
+                'NOT_MEASURED' if r['supervision'] == 'unsupervised_benign_only_adaptive' else (f"{r['end_to_end_pkt_s_median']:.1f}" if r.get('end_to_end_pkt_s_median') is not None else 'N/A'),
             ])
         _write_csv(
             tables_dir / 'Table11_t4_blind8h_unified_mcc.csv',

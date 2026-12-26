@@ -80,6 +80,17 @@ def main():
             assert r['PR_AUC'] not in ('N/A', ''), f'Missing PR_AUC in Table3 for {r["Model"]}'
             assert r['ROC_AUC'] not in ('N/A', ''), f'Missing ROC_AUC in Table3 for {r["Model"]}'
 
+    # Regression guard: 4 adaptive rolling baselines must NOT reuse base model throughput in Table11
+    n_adapt_t11 = 0
+    with (out_dir / 'tables' / 'Table11_t4_blind8h_unified_mcc.csv').open('r', encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f):
+            if r['Group'] == 't4_blind_8h_unsupervised_benign_only_adaptive':
+                n_adapt_t11 += 1
+                assert r['Throughput_pps'] == 'NOT_MEASURED', (
+                    f'Adaptive baseline {r["Model_or_Config"]} reused throughput {r["Throughput_pps"]} instead of NOT_MEASURED'
+                )
+    assert n_adapt_t11 == 4, f'Expected 4 adaptive baseline rows in Table11, got {n_adapt_t11}'
+
     for base in EXPECTED_FIGS:
         for ext in ('.png', '.pdf'):
             fp = out_dir / 'figures' / f'{base}{ext}'

@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-26T11:36:00.310424+00:00",
+  "generated_at_utc": "2026-12-26T13:10:05.825285+00:00",
   "generator": "build_t12_results_bundle.py",
   "rpi4_post_t7_present": true,
   "t4_blind_8h_lock_sha256_verified": true,
@@ -12,7 +12,7 @@
     },
     "figures/Figure1_architecture_3exit_conformal.pdf": {
       "bytes": 85187,
-      "sha256": "f8959178f5182dee061abcde0e2f9c7009db90361a27619f9d621ce50c14bb73"
+      "sha256": "581a79e4ad3663b24006827a2425c53ce70078d1e7564852c9de72a8383ab049"
     },
     "figures/Figure1_architecture_3exit_conformal.png": {
       "bytes": 594913,
@@ -28,7 +28,7 @@
     },
     "figures/Figure3_rpi4_throughput_stress.pdf": {
       "bytes": 49918,
-      "sha256": "1e3dda72e3b1493bb82a49111acc81d59e3f3f99dcbf5cba29948f88c61830dd"
+      "sha256": "558bbecd2f3dc50e1f816c6436216adae3e6ac19f8575e5097a5da158332e42a"
     },
     "figures/Figure3_rpi4_throughput_stress.png": {
       "bytes": 335038,
@@ -36,7 +36,7 @@
     },
     "figures/Figure4_profile_breakdown.pdf": {
       "bytes": 47366,
-      "sha256": "b04239e6e4c514198c5b30fdce29b37c60dab4822b7b5b87b4718418b84c72da"
+      "sha256": "128692cc7a7eb8273d7c759343a2043baca756b458bac1084405d75df3430a9d"
     },
     "figures/Figure4_profile_breakdown.png": {
       "bytes": 333779,
@@ -60,7 +60,7 @@
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.pdf": {
       "bytes": 39590,
-      "sha256": "88e362bd2339c2e5d44d3734665f6e1fad7dd16d8dc3113133202443643b1fa3"
+      "sha256": "4e79cf584005c546e08754dcaedc7f4cc3c3ff9aa17d694453dbf4d8b393ec53"
     },
     "figures/Figure7_t4_blind_8h_fpr_stability.png": {
       "bytes": 224241,
@@ -76,7 +76,7 @@
     },
     "figures/Figure9_roc_inversion_score_dist.pdf": {
       "bytes": 572792,
-      "sha256": "4a8e769db9c1f411f61c7d0d179929f274290fc8c68df5d348ab49ba9bb478dc"
+      "sha256": "69e0a4070e2f49188a940ed1b7baf5026d6e38fadfa3da5f308574619fd51dad"
     },
     "figures/Figure9_roc_inversion_score_dist.png": {
       "bytes": 310879,
@@ -87,8 +87,8 @@
       "sha256": "84d028f64bba52990b80a6fcf49ca445aa8c18b12526cb32db549fff5e6f131c"
     },
     "tables/Table11_t4_blind8h_unified_mcc.csv": {
-      "bytes": 3094,
-      "sha256": "e756b0b9160470aaf9906df12744b8aee570683c380fd3dd962c37b6fa3b38fc"
+      "bytes": 3114,
+      "sha256": "68c271beb65dd8a86e4c153b1a9230907c31afdedb7757b05abc5ffec6e38e32"
     },
     "tables/Table12_mcnemar_and_t3_audit.csv": {
       "bytes": 721,

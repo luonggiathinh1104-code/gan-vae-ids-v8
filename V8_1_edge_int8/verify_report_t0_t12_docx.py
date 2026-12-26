@@ -47,7 +47,7 @@ def main():
         'source_nominal=113/113', 'warming_up=501/630', 'adapted=937/14,786', '90.45s',
         '65.30%', 'chưa tách riêng tác động của việc dùng chung giao diện Wi-Fi',
         '368.0ms', '2,208.1ms', '10,000.0ms', 'chưa loại bỏ hoàn toàn tầng giao thức',
-        'Bảng P.10', '933.8', '99.640%', '5.585%', '122,418', '1,699',
+        'Bảng P.10', '933.8', '99.640%', '5.585%', '122,418', '1,699', '6,495', '37.78%', 'peak_dequeue_rate', '10.149%', 'exit_bucket_utils.py',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -63,6 +63,8 @@ def main():
         'tranh chấp trên cùng card Wi-Fi',
         'TẮT toàn bộ cổng giao thức',
         'trễ tối đa 25.3ms',
+        'peak_1s=1,699 pkt/s',
+        'Exit-2=100.00% (1,008/1,008)',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re

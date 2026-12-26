@@ -3,10 +3,13 @@
 import argparse
 import json
 import math
+import sys
 from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = EDGE_ROOT.parent
+if str(EDGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(EDGE_ROOT))
 
 
 def _resolve(rel_local: str, rel_fallback: str) -> Path:
@@ -84,12 +87,49 @@ def main():
     for atk in ('connect_flood', 'mqtt_malformed_fuzz', 'udp_flood_portscan', 'publish_flood'):
         assert au['phases'][atk]['alert_rate'] > 0.90, f'Low live alert rate for {atk}: {au["phases"][atk]}'
 
+    # Regression guard 1 (MAJOR-02): canonical _exit_bucket parity across PC and Pi evaluators
+    from exit_bucket_utils import canonical_exit_bucket
+    from eval_rpi4_v853_benchmark import _exit_bucket as pi_exit_bucket
+    from eval_v853_unified_suite import _exit_bucket as pc_exit_bucket
+    sample_scorers = [
+        'eefp_exit1_normal', 'eefp_exit1_attack', 'mqtt_quality_predecoder',
+        'eefp_exit2_normal', 'eefp_exit2_attack',
+        'diversity_early_normal', 'diversity_mqtt_recheck', 'diversity_full_normal',
+        'vae_full', 'mqtt_behavior_context',
+    ]
+    for sc in sample_scorers:
+        c = canonical_exit_bucket(sc)
+        assert pi_exit_bucket(sc) == c, f'Pi _exit_bucket mismatch for {sc}'
+        assert pc_exit_bucket(sc) == c, f'PC _exit_bucket mismatch for {sc}'
+
+    # Regression guard 2 (MAJOR-01): rpi4_live_capture_eval.py measures pre-queue reader rate & renames dequeue rate
+    live_src = (EDGE_ROOT / 'rpi4_live_capture_eval.py').read_text(encoding='utf-8')
+    for req_key in ('reader_arrival_rates', 'dequeue_rates', 'processed_pkt_ts_rates', 'reader_per_sec_ts'):
+        assert req_key in live_src, f'Missing {req_key} in rpi4_live_capture_eval.py'
+
+    # Regression guard 3: deterministic methodology audit receipt matches exact numbers
+    ma_p = _resolve(
+        'outputs/rpi4_group_c/RPI4_GROUP_C_METHODOLOGY_AUDIT.json',
+        'reports/receipts/RPI4_GROUP_C_METHODOLOGY_AUDIT.json',
+    )
+    ma = json.loads(ma_p.read_text(encoding='utf-8'))
+    m1 = ma['major_01_live_rate_audit']
+    m2 = ma['major_02_exit_bucket_audit']
+    assert m1['peak_dequeue_rate_1s'] == 1699, f'Unexpected peak_dequeue_rate_1s: {m1["peak_dequeue_rate_1s"]}'
+    assert m1['processed_pkt_ts_peak_1s'] == 6495, f'Unexpected processed_pkt_ts_peak_1s: {m1["processed_pkt_ts_peak_1s"]}'
+    assert abs(m1['queue_drop_pct'] - 37.7787) < 0.01, f'Unexpected queue_drop_pct: {m1["queue_drop_pct"]}'
+    assert m2['live_predictions_scorer_diff']['total_shifted'] == 806, f'Unexpected total_shifted: {m2["live_predictions_scorer_diff"]}'
+    assert m2['t4_blind_8h_comparison']['fp32']['overall_cm_exact_match'] is True
+    assert m2['t4_blind_8h_comparison']['int8_ptq_mixed']['overall_cm_exact_match'] is True
+
     print(
         f'[VERIFY RPI4-GROUP-C ALL PASS] '
         f't4_FP32={t4["fp32"]["f1"]*100:.3f}%/{t4["fp32"]["fpr"]*100:.3f}% ({t4["fp32"]["throughput_pkt_s"]:.1f}pps) | '
         f't3_FP32={t3["fp32"]["f1"]*100:.3f}%/{t3["fp32"]["fpr"]*100:.3f}% ({t3["fp32"]["throughput_pkt_s"]:.1f}pps) | '
         f'live={l["elapsed_seconds"]:.1f}s kdrop={l["tcpdump_stats"]["packets_dropped_by_kernel"]} '
-        f'qdrop={l["queue_dropped_packets"]} peak={l["arrival_rates"]["peak_1s_pkt_s"]}pps '
+        f'qdrop={l["queue_dropped_packets"]} ({m1["queue_drop_pct"]:.2f}%) '
+        f'dq_peak={m1["peak_dequeue_rate_1s"]}pps pkt_ts_peak={m1["processed_pkt_ts_peak_1s"]}pps '
+        f'bucket_parity=10/10 live_shifted={m2["live_predictions_scorer_diff"]["total_shifted"]} '
         f'wall_p50={rwl["all_packets"]["p50_s"]:.2f}s/max={rwl["all_packets"]["max_s"]:.2f}s'
     )
 

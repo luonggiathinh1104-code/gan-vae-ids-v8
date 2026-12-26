@@ -139,7 +139,7 @@ def _read_exact(stream, n: int) -> bytes:
     return bytes(buf)
 
 
-def _pcap_reader_thread(raw_stream, out_q: queue.Queue, link_holder: list, stats: dict, stop_ev: threading.Event):
+def _pcap_reader_thread(raw_stream, out_q: queue.Queue, link_holder: list, stats: dict, stop_ev: threading.Event, t_start: float):
     try:
         hdr = _read_exact(raw_stream, 24)
         if len(hdr) < 24:
@@ -161,6 +161,9 @@ def _pcap_reader_thread(raw_stream, out_q: queue.Queue, link_holder: list, stats
             if len(data) < cap:
                 break
             stats['reader_packets'] += 1
+            # Count true pre-queue arrival rate (includes packets dropped on queue.Full)
+            stats['reader_per_sec_ts'][int(sec)] += 1
+            stats['reader_per_sec_wall'][int(max(0.0, time.monotonic() - t_start))] += 1
             try:
                 out_q.put_nowait(('PKT', sec + frac / divisor, data))
                 qsz = out_q.qsize()
@@ -192,13 +195,17 @@ def _stderr_drain_thread(stderr_stream, chunks: list):
 
 def _render_markdown(report: dict) -> str:
     td = report['tcpdump_stats']
-    ar = report['arrival_rates']
+    rar = report.get('reader_arrival_rates')
+    ppr = report.get('processed_pkt_ts_rates')
+    dqr = report.get('dequeue_rates') or report.get('arrival_rates') or {}
     mosq = report['mosquitto_before']
     mosq_s = (
         f'running (pid={mosq["processes"][0]["pid"]}, RSS={mosq["processes"][0]["rss_mb"]} MB)'
         if mosq.get('running') else 'not detected'
     )
     mode_str = 'stdin-pcap' if report['stdin_pcap'] else f'iface={report["iface"]} filter={report["filter"]}'
+    qdrop_pct = report.get('queue_drop_pct', 100.0 * report['queue_dropped_packets'] / max(1, report['reader_packets']))
+    dq_peak = dqr.get('peak_dequeue_rate_1s', dqr.get('peak_1s_pkt_s', 0))
     lines = [
         '# Báo cáo Phase 2 — Đánh giá Chạy Trực tiếp (`live capture`) trên Raspberry Pi 4',
         '',
@@ -215,7 +222,7 @@ def _render_markdown(report: dict) -> str:
         f'| Gói đọc từ PCAP/tcpdump (`reader_packets`) | {report["reader_packets"]:,} |',
         f'| Gói đưa vào IDS (`packets_ingested`) | {report["packets_ingested"]:,} |',
         f'| Gói xuất quyết định (`packets_emitted`) | {report["packets_emitted"]:,} |',
-        f'| Gói rơi tại hàng đợi Python (`queue_dropped_packets`) | **{report["queue_dropped_packets"]:,}** |',
+        f'| Gói rơi tại hàng đợi Python (`queue_dropped_packets`) | **{report["queue_dropped_packets"]:,} ({qdrop_pct:.2f}%)** |',
         f'| Gói rơi tại kernel (`tcpdump dropped by kernel`) | **{td.get("packets_dropped_by_kernel")}** |',
         f'| Gói rơi tại interface (`dropped by interface`) | {td.get("packets_dropped_by_interface")} |',
         f'| Độ sâu hàng đợi tối đa (`max_queue_depth` / `{report["queue_size"]}`) | {report["max_queue_depth"]:,} |',
@@ -224,14 +231,24 @@ def _render_markdown(report: dict) -> str:
         '',
         '| Chỉ tiêu | Giá trị |',
         '|---|---:|',
-        f'| Tốc độ đến trung bình / p95 / đỉnh 1s (pkt/s) | {ar["mean_pkt_s"]:.1f} / {ar["p95_1s_pkt_s"]:.1f} / **{ar["peak_1s_pkt_s"]:,}** |',
+        f'| Tốc độ lấy gói khỏi hàng đợi (`dequeue_rates`, mean / p95 / `peak_dequeue_rate_1s`) | {dqr.get("mean_pkt_s", 0):.1f} / {dqr.get("p95_1s_pkt_s", 0):.1f} / **{dq_peak:,}** |',
+    ]
+    if rar:
+        lines.append(
+            f'| Tốc độ đến thực trước hàng đợi (`reader_arrival_rates`, ts peak / wall peak) | **{rar["pkt_ts_peak_1s"]:,}** / **{rar["wall_peak_1s"]:,}** pkt/s |'
+        )
+    if ppr:
+        lines.append(
+            f'| Đỉnh 1s theo timestamp gói đã xử lý (`processed_pkt_ts_rates`, cận dưới) | **{ppr["peak_1s_pkt_s"]:,}** pkt/s |'
+        )
+    lines.extend([
         f'| Số cửa sổ đã flush | {report["windows_flushed"]:,} |',
         f'| Tổng cảnh báo vận hành (`operational_alerts`) | {report["operational_alerts"]:,} |',
         f'| Tỷ lệ thoát sớm (`EE%`) | {report["early_exit_rate"]*100:.2f}% |',
         f'| Cập nhật AT / Rollback | {report["reference_updates"]} / {report["rollbacks"]} |',
         f'| Peak RSS (MB) | {report["peak_rss_mb"]:.2f} |',
         '',
-    ]
+    ])
     rwl = report.get('real_wall_clock_latency_s')
     if rwl and rwl.get('all_packets'):
         ap_l = rwl['all_packets']
@@ -358,11 +375,18 @@ def main() -> int:
 
     q = queue.Queue(maxsize=max(256, int(args.queue_size)))
     link_holder = []
-    reader_stats = {'reader_packets': 0, 'queue_dropped_packets': 0, 'max_queue_depth': 0}
+    reader_stats = {
+        'reader_packets': 0,
+        'queue_dropped_packets': 0,
+        'max_queue_depth': 0,
+        'reader_per_sec_ts': defaultdict(int),
+        'reader_per_sec_wall': defaultdict(int),
+    }
     stop_ev = threading.Event()
+    t_start = time.monotonic()
     reader = threading.Thread(
         target=_pcap_reader_thread,
-        args=(raw_stream, q, link_holder, reader_stats, stop_ev),
+        args=(raw_stream, q, link_holder, reader_stats, stop_ev, t_start),
         daemon=True,
     )
     reader.start()
@@ -382,9 +406,9 @@ def main() -> int:
     rollbacks = 0
     peak_rss = _rss_mb()
     per_sec_counts = defaultdict(int)
+    processed_pkt_ts_counts = defaultdict(int)
     wall_lat_all = []
     wall_lat_alerts = []
-    t_start = time.monotonic()
 
     def emit_window(event):
         nonlocal total_alerts, total_ee, total_emitted, windows_flushed, ref_updates, rollbacks, peak_rss
@@ -465,6 +489,7 @@ def main() -> int:
                 raise ValueError(f'Unsupported datalink {link}; use Ethernet (1) or Linux cooked (113)')
             sec_bucket = int(max(0.0, time.monotonic() - t_start))
             per_sec_counts[sec_bucket] += 1
+            processed_pkt_ts_counts[int(ts)] += 1
             clock = max(stream.watermark, time.monotonic() - t_start)
             meta = dict(file_index=0, local_packet_index=pkt_id, epoch_time=float(ts))
             for ev in stream.push_packet(pkt, link, pkt_id, clock, meta):
@@ -501,6 +526,7 @@ def main() -> int:
             link = link_holder[0]
             sec_bucket = int(max(0.0, time.monotonic() - t_start))
             per_sec_counts[sec_bucket] += 1
+            processed_pkt_ts_counts[int(ts)] += 1
             clock = max(stream.watermark, time.monotonic() - t_start)
             meta = dict(file_index=0, local_packet_index=pkt_id, epoch_time=float(ts))
             for ev in stream.push_packet(pkt, link, pkt_id, clock, meta):
@@ -521,15 +547,52 @@ def main() -> int:
 
     if per_sec_counts:
         vals = np.array(list(per_sec_counts.values()), dtype=np.float64)
-        arr_rates = {
+        dequeue_rates = {
+            'definition': 'Consumer dequeue rate per monotonic wall-clock second (NOT true pre-queue arrival rate).',
             'active_seconds': int(len(vals)),
             'mean_pkt_s': round(float(pkt_id / elapsed_s), 2),
             'mean_active_pkt_s': round(float(vals.mean()), 2),
             'p95_1s_pkt_s': round(float(np.percentile(vals, 95)), 2),
-            'peak_1s_pkt_s': int(vals.max()),
+            'peak_dequeue_rate_1s': int(vals.max()),
         }
     else:
-        arr_rates = {'active_seconds': 0, 'mean_pkt_s': 0.0, 'mean_active_pkt_s': 0.0, 'p95_1s_pkt_s': 0.0, 'peak_1s_pkt_s': 0}
+        dequeue_rates = {
+            'definition': 'Consumer dequeue rate per monotonic wall-clock second (NOT true pre-queue arrival rate).',
+            'active_seconds': 0, 'mean_pkt_s': 0.0, 'mean_active_pkt_s': 0.0, 'p95_1s_pkt_s': 0.0, 'peak_dequeue_rate_1s': 0,
+        }
+
+    rts = reader_stats['reader_per_sec_ts']
+    rwall = reader_stats['reader_per_sec_wall']
+    if rts:
+        rts_vals = np.array(list(rts.values()), dtype=np.float64)
+        rw_vals = np.array(list(rwall.values()), dtype=np.float64) if rwall else np.array([0.0])
+        reader_arrival_rates = {
+            'definition': 'True pre-queue arrival rate counted in pcap reader thread BEFORE queue.put_nowait (includes dropped packets).',
+            'active_seconds': int(len(rts_vals)),
+            'mean_pkt_s': round(float(reader_stats['reader_packets'] / elapsed_s), 2),
+            'p95_1s_pkt_s': round(float(np.percentile(rts_vals, 95)), 2),
+            'pkt_ts_peak_1s': int(rts_vals.max()),
+            'wall_peak_1s': int(rw_vals.max()),
+        }
+    else:
+        reader_arrival_rates = {
+            'definition': 'True pre-queue arrival rate counted in pcap reader thread BEFORE queue.put_nowait (includes dropped packets).',
+            'active_seconds': 0, 'mean_pkt_s': 0.0, 'p95_1s_pkt_s': 0.0, 'pkt_ts_peak_1s': 0, 'wall_peak_1s': 0,
+        }
+
+    if processed_pkt_ts_counts:
+        pts_vals = np.array(list(processed_pkt_ts_counts.values()), dtype=np.float64)
+        processed_pkt_ts_rates = {
+            'definition': 'Packets/s by original PCAP epoch_time across processed packets only (lower bound excluding queue drops).',
+            'active_seconds': int(len(pts_vals)),
+            'p95_1s_pkt_s': round(float(np.percentile(pts_vals, 95)), 2),
+            'peak_1s_pkt_s': int(pts_vals.max()),
+        }
+    else:
+        processed_pkt_ts_rates = {
+            'definition': 'Packets/s by original PCAP epoch_time across processed packets only (lower bound excluding queue drops).',
+            'active_seconds': 0, 'p95_1s_pkt_s': 0.0, 'peak_1s_pkt_s': 0,
+        }
 
     # Check engine reference stats if tracked
     tr_updates = ref_updates
@@ -579,6 +642,7 @@ def main() -> int:
         'packets_ingested': int(pkt_id),
         'packets_emitted': int(total_emitted),
         'queue_dropped_packets': int(reader_stats['queue_dropped_packets']),
+        'queue_drop_pct': round(100.0 * reader_stats['queue_dropped_packets'] / max(1, reader_stats['reader_packets']), 4),
         'max_queue_depth': int(reader_stats['max_queue_depth']),
         'windows_flushed': int(windows_flushed),
         'operational_alerts': int(total_alerts),
@@ -586,7 +650,9 @@ def main() -> int:
         'reference_updates': tr_updates,
         'rollbacks': tr_rollbacks,
         'peak_rss_mb': round(float(peak_rss), 2),
-        'arrival_rates': arr_rates,
+        'dequeue_rates': dequeue_rates,
+        'reader_arrival_rates': reader_arrival_rates,
+        'processed_pkt_ts_rates': processed_pkt_ts_rates,
         'real_wall_clock_latency_s': real_wall_latency,
         'tcpdump_stats': td_stats,
         'mosquitto_before': mosq_before,
@@ -598,8 +664,11 @@ def main() -> int:
     (out_dir / 'LIVE_CAPTURE_REPORT.md').write_text(_render_markdown(report), encoding='utf-8')
     print(
         f'\n[LIVE-EVAL DONE] ingested={pkt_id:,} | emitted={total_emitted:,} | '
-        f'q_drop={report["queue_dropped_packets"]:,} | k_drop={td_stats.get("packets_dropped_by_kernel")} | '
-        f'peak_1s={arr_rates["peak_1s_pkt_s"]:,} pkt/s | RSS={peak_rss:.2f}MB | saved={out_dir / "LIVE_CAPTURE_REPORT.md"}',
+        f'q_drop={report["queue_dropped_packets"]:,} ({report["queue_drop_pct"]:.2f}%) | '
+        f'k_drop={td_stats.get("packets_dropped_by_kernel")} | '
+        f'peak_dequeue={dequeue_rates["peak_dequeue_rate_1s"]:,} pkt/s | '
+        f'reader_ts_peak={reader_arrival_rates["pkt_ts_peak_1s"]:,} pkt/s | '
+        f'RSS={peak_rss:.2f}MB | saved={out_dir / "LIVE_CAPTURE_REPORT.md"}',
         flush=True,
     )
     return 0

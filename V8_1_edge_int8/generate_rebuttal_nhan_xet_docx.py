@@ -374,6 +374,9 @@ def build_report(out_path: Path, root_copy: Path = None):
     pi_gc_bench = _jload(OUT_DIR / 'rpi4_group_c' / 'v853_bench' / 'RPI4_V853_BENCHMARK.json')
     pi_gc_live = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_CAPTURE_REPORT.json')
     pi_gc_audit = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_30MIN_PHASE_AUDIT.json')
+    pi_gc_ma = _jload(OUT_DIR / 'rpi4_group_c' / 'RPI4_GROUP_C_METHODOLOGY_AUDIT.json')
+    _ma1 = pi_gc_ma['major_01_live_rate_audit']
+    _ma2 = pi_gc_ma['major_02_exit_bucket_audit']
     _pi_t4_fp = pi_gc_bench['datasets']['t4_blind_8h']['configs']['fp32']
     _pi_t4_q8 = pi_gc_bench['datasets']['t4_blind_8h']['configs']['int8_ptq_mixed']
     _pi_t3_fp = pi_gc_bench['datasets']['t3_blind']['configs']['fp32']
@@ -474,8 +477,8 @@ def build_report(out_path: Path, root_copy: Path = None):
          'Bảng 1.8, 1.9, 3.2 | RPI4_V853_BENCHMARK.json', 'ĐẠT'),
         # Ưu tiên 2 (9 items)
         ('P2.1', 'Ưu tiên 2', 'FPR theo từng cửa ra & bất nhất trên tập test; phạm vi α/ε (mục 4.1–4.3)',
-         f'Exit-1 đạt 0.000%–0.62% trên 4DS/t4_blind_8h (V8.5.3 FP32 t4: Exit-1=0.000%, Exit-2=10.15%, Exit-3=2.23%; bất đồng nhóm scorer=0/441,052; toàn pipeline FP=8,506 bật EEFP vs 8,500 tắt EEFP vs 8,543 tắt toàn bộ EE). Đã đo đủ per-exit t3_blind trên Pi 4 (V8.5.3 FP32: Exit-1={_pct(_pi_t3_fp["per_exit_scorer"]["exit_1"]["fpr"],3)}, Exit-2={_pct(_pi_t3_fp["per_exit_scorer"]["exit_2"]["fpr"],3)}, Exit-3={_pct(_pi_t3_fp["per_exit_scorer"]["exit_3"]["fpr"],3)}; Q8_0: 0.108% / 100.000% / 7.761%). Đã giới hạn bảo đảm α=1% cho Exit-1 dưới giả định khả hoán, gọi ε là hiệu chuẩn thực nghiệm.',
-         'Bảng 4.1, 4.4 | RPI4_V853_BENCHMARK.json', 'ĐẠT'),
+         f'Exit-1 đạt 0.000%–0.62% trên 4DS/t4_blind_8h (V8.5.3 FP32 t4 canonical: Exit-1=0.000%, Exit-2=10.149% [TN=11,412], Exit-3=2.229%; Q8_0 Exit-2=96.772% [TN=43]; bất đồng nhóm scorer=0/441,052). Đã sửa lỗi lệch hàm _exit_bucket giữa PC & Pi (MAJOR-02) bằng exit_bucket_utils.py chung; trên dữ liệu live 201,622 gói có {_ma2["live_predictions_scorer_diff"]["total_shifted"]} gói diversity_* bị phân nhóm lệch ở bản v1. Riêng t3_blind per-exit cần chạy lại trên Pi 4 với _exit_bucket chuẩn (F1=99.640%/FPR=5.585% tổng không đổi).',
+         'Bảng 4.1, 4.4 | RPI4_GROUP_C_METHODOLOGY_AUDIT.json', 'ĐẠT MỘT PHẦN'),
         ('P2.2', 'Ưu tiên 2', 'Chi phí & lợi ích thoát sớm (decoder rows + neural-only, mục 4.1)',
          'Đo tuần tự sạch trên full t4_blind_8h (n=1): V8.5.3 FP32 giảm 17.52% hàng decoder (180,561→148,930) & giảm 33.03% toàn pipeline (511.7s→342.7s), riêng ONNX +0.334s (1.918s→2.252s); lát 200k ×3 ABABAB: trung vị -30.07% (58.39s vs 83.50s), trung bình -13.15% (68.54s vs 78.91s; lượt 3 bật EE chậm hơn 90.45s>83.50s); V8.5.2+T3 giảm 20.96% decoder; Pi 4 t3_blind giảm 2.52%.',
          'Bảng 4.2 | CLEAN_EE_SERFLING_BENCH.json', 'ĐẠT'),
@@ -495,8 +498,8 @@ def build_report(out_path: Path, root_copy: Path = None):
          'NOT_MEASURED — chưa có cảm biến INA219 hoặc đồng hồ USB có ghi log trên admin@Ras4. Không ước lượng hay bịa số.',
          'Mục 6 (dòng T5.2)', 'CHƯA LÀM (THIẾU THIẾT BỊ)'),
         ('P2.8', 'Ưu tiên 2', 'Tốc độ gói đỉnh khi flood & phiên chạy trực tiếp (mục 3.3)',
-         f'Đã đạt cả yêu cầu lần 1 (180.26s, {live_rep["tcpdump_stats"]["packets_captured"]:,} gói, 0 kernel/queue drop) lẫn yêu cầu bổ sung lần 2 trên Pi 4 (wlan0, V8.5.3 FP32, {pi_gc_live["elapsed_seconds"]:.1f}s ≈ 31 phút, 4 tấn công: {pi_gc_live["tcpdump_stats"]["packets_captured"]:,} gói tcpdump, {pi_gc_live["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop, {pi_gc_live["packets_emitted"]:,} xử lý, {pi_gc_live["queue_dropped_packets"]:,} queue drop chỉ trong udp_flood_portscan đỉnh {pi_gc_live["arrival_rates"]["peak_1s_pkt_s"]:,} pkt/s; độ trễ thực wall-clock p50={pi_gc_live["real_wall_clock_latency_s"]["all_packets"]["p50_s"]:.2f}s / p95={pi_gc_live["real_wall_clock_latency_s"]["all_packets"]["p95_s"]:.2f}s / max={pi_gc_live["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s).',
-         'Bảng 1.6, 1.7, 1.7b | LIVE_CAPTURE_30MIN_REPORT.json', 'ĐẠT'),
+         f'Đã đạt yêu cầu lần 1 (180.26s, {live_rep["tcpdump_stats"]["packets_captured"]:,} gói, 0 drop) và đã chạy phiên live 31 phút (wlan0, V8.5.3 FP32, 4 tấn công: {_ma1["reader_packets"]:,} tcpdump, 0 kernel drop, {_ma1["packets_emitted"]:,} xử lý [62.22%], mất hàng đợi {_ma1["queue_dropped_packets"]:,} gói [{_ma1["queue_drop_pct"]:.2f}%]). Kiểm toán MAJOR-01: peak_dequeue_rate={_ma1["peak_dequeue_rate_1s"]:,} pkt/s (đếm sau hàng đợi) vs processed_pkt_ts_peak_1s={_ma1["processed_pkt_ts_peak_1s"]:,} pkt/s (cận dưới; tốc độ đến thực gồm gói rơi=NOT_MEASURED, đã sửa bộ đếm pre-queue trong rpi4_live_capture_eval.py). Với p50=7.09s/p95=24.55s/max=25.61s và mất 37.78%, hệ thống chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao; tỷ lệ 96.41%–99.70% chỉ là tỷ lệ cảnh báo trên gói đã xử lý.',
+         'Bảng 1.6, 1.7, 1.7b | RPI4_GROUP_C_METHODOLOGY_AUDIT.json', 'ĐẠT MỘT PHẦN'),
         ('P2.9', 'Ưu tiên 2', 'Đo phân rã CPU bằng py-spy trên cùng tập với ablation (mục 5)',
          f'py-spy --native (100 Hz) trên admin@Ras4 cùng tập t3_blind ({pyspy_rep["packets_emitted"]:,} gói, {pyspy_rep["total_samples"]:,} mẫu): ONNX+EE={pyspy_onnx_pct:.2f}% (non-neural {pyspy_non_onnx_pct:.2f}%).',
          'Bảng 5.1 (dòng 8), 5.2 | PYSPY_BREAKDOWN_REPORT.json', 'ĐẠT'),
@@ -879,7 +882,7 @@ def build_report(out_path: Path, root_copy: Path = None):
     _lg_ma = pi_gc_live['mosquitto_after']['processes'][0]
     _lg_rows = [
         ['Thời lượng / Cấu hình', f'{pi_gc_live["elapsed_seconds"]:.1f} s (≈31 phút) | V8.5.3 FP32 | 512/10s | AF=2s | ort_threads=1', f'Mosquitto PID {_lg_mb["pid"]}: RSS {_lg_mb["rss_mb"]:.2f} → {_lg_ma["rss_mb"]:.2f} MB; {pi_gc_live["telemetry_before"]["temp_c"]:.1f}→{pi_gc_live["telemetry_after"]["temp_c"]:.1f}°C ({pi_gc_live["telemetry_after"]["throttled"]})'],
-        ['Lưu lượng / Rơi gói / RSS', f'tcpdump={pi_gc_live["tcpdump_stats"]["packets_captured"]:,} | IDS={pi_gc_live["packets_emitted"]:,} | kernel_drop={pi_gc_live["tcpdump_stats"]["packets_dropped_by_kernel"]} | queue_drop={pi_gc_live["queue_dropped_packets"]:,}', f'Peak 1s={pi_gc_live["arrival_rates"]["peak_1s_pkt_s"]:,} pkt/s (mean {pi_gc_live["arrival_rates"]["mean_pkt_s"]:.2f}, p95 {pi_gc_live["arrival_rates"]["p95_1s_pkt_s"]:.1f}); Peak RSS={pi_gc_live["peak_rss_mb"]:.2f} MB; queue max={pi_gc_live["max_queue_depth"]:,}/{pi_gc_live["queue_size"]:,}'],
+        ['Lưu lượng / Rơi gói / RSS', f'tcpdump={_ma1["reader_packets"]:,} | IDS={_ma1["packets_emitted"]:,} (62.22%) | kernel_drop={pi_gc_live["tcpdump_stats"]["packets_dropped_by_kernel"]} | queue_drop={_ma1["queue_dropped_packets"]:,} ({_ma1["queue_drop_pct"]:.2f}%)', f'peak_dequeue_rate={_ma1["peak_dequeue_rate_1s"]:,} pkt/s; processed_pkt_ts_peak_1s={_ma1["processed_pkt_ts_peak_1s"]:,} pkt/s (tốc độ đến thực gồm gói rơi=NOT_MEASURED); Peak RSS={pi_gc_live["peak_rss_mb"]:.2f} MB; queue max={pi_gc_live["max_queue_depth"]:,}/{pi_gc_live["queue_size"]:,}'],
         ['Độ trễ thực wall-clock (toàn phiên)', f'Tất cả: p50={_lg_rwl["all_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["all_packets"]["p95_s"]:.2f}s | p99={_lg_rwl["all_packets"]["p99_s"]:.2f}s | max={_lg_rwl["all_packets"]["max_s"]:.2f}s', f'Nhóm alert ({_lg_rwl["alert_packets"]["count"]:,}): p50={_lg_rwl["alert_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["alert_packets"]["p95_s"]:.2f}s | max={_lg_rwl["alert_packets"]["max_s"]:.2f}s'],
         ['Warm-up (W1–W3)', f'{_lg_ph["warmup"]["packets"]:,} gói | {_lg_ph["warmup"]["alerts"]:,} cảnh báo ({_pct(_lg_ph["warmup"]["alert_rate"],2)})', f'Lat p50/p95/max = {_lg_ph["warmup"]["lat_p50_s"]:.2f}s / {_lg_ph["warmup"]["lat_p95_s"]:.2f}s / {_lg_ph["warmup"]["lat_max_s"]:.2f}s'],
         ['Quiet adapted (nền xen kẽ)', f'{_lg_ph["quiet_adapted"]["packets"]:,} gói | {_lg_ph["quiet_adapted"]["alerts"]:,} cảnh báo ({_pct(_lg_ph["quiet_adapted"]["alert_rate"],2)})', f'Lat p50/p95/max = {_lg_ph["quiet_adapted"]["lat_p50_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_p95_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_max_s"]:.2f}s'],
@@ -895,7 +898,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         col_widths_cm=[5.2, 6.2, 6.4],
         font_size=7.6,
         highlight_rows={1, 2, 5, 6, 8},
-        meta_note=f'Bảng 1.7b | Nguồn: outputs/rpi4_group_c/live_30min_v853_fp32/LIVE_CAPTURE_REPORT.json & LIVE_30MIN_PHASE_AUDIT.json ({pi_gc_live["started_at_utc"][:19]}Z→{pi_gc_live["finished_at_utc"][:19]}Z, Pi 4 4GB, lặp=1, ±1.5s pha tấn công, EE={pi_gc_live["early_exit_rate"]*100:.2f}%, ref_updates={pi_gc_live["reference_updates"]}, rollbacks={pi_gc_live["rollbacks"]}). Diễn giải trung thực: trên 1 nhân ARM64 (~934–1,026 pkt/s offline), IDS xử lý connect_flood, mqtt_malformed_fuzz và publish_flood với 0 queue drop mới; riêng bão udp_flood_portscan (đỉnh 1,699 pkt/s) làm đầy hàng đợi Python giới hạn 32,768 và xả tải có kiểm soát 122,418 gói trong khi kernel drop=0 và mosquitto duy trì ổn định.',
+        meta_note=f'Bảng 1.7b | Nguồn: outputs/rpi4_group_c/live_30min_v853_fp32/LIVE_CAPTURE_REPORT.json, LIVE_30MIN_PHASE_AUDIT.json & RPI4_GROUP_C_METHODOLOGY_AUDIT.json ({pi_gc_live["started_at_utc"][:19]}Z→{pi_gc_live["finished_at_utc"][:19]}Z, Pi 4 4GB, lặp=1, ±1.5s pha tấn công, EE={pi_gc_live["early_exit_rate"]*100:.2f}%, ref_updates={pi_gc_live["reference_updates"]}, rollbacks={pi_gc_live["rollbacks"]}). Diễn giải trung thực (MAJOR-01): (1) Tỷ lệ mất 37.78% (122,418/324,040) và độ trễ p95=24.55s / max=25.61s cho thấy hệ thống chưa đáp ứng đầy đủ yêu cầu thời gian thực dưới bão tải cao. (2) Bộ đếm cũ 1,699 pkt/s là peak_dequeue_rate (sau hàng đợi), còn theo timestamp gốc của riêng các gói đã xử lý đạt tới 6,495 pkt/s (tốc độ đến thực gồm gói rơi = NOT_MEASURED; đã sửa bộ đếm pre-queue trong rpi4_live_capture_eval.py). (3) Các tỷ lệ 96.41%–99.70% chỉ là tỷ lệ cảnh báo trên gói đã xử lý (chưa phải Recall toàn luồng) và 9.62% chưa phải FPR có nhãn độc lập; chưa quy toàn bộ việc mất gói cho riêng 1 nhân ARM64 khi chưa phân rã chi phí xử lý và hàng đợi.',
     )
 
     add_h2(doc, '1.5. Mô tả đầy đủ t3_blind và Bảng 1 tổng hợp 8 tập dữ liệu')
@@ -1439,13 +1442,12 @@ def build_report(out_path: Path, root_copy: Path = None):
             dis_s,
         ])
     for _tlbl, _tr in (('t3_blind (V8.5.3 FP32, Pi 4)', _pi_t3_fp), ('t3_blind (V8.5.3 Q8_0, Pi 4)', _pi_t3_q8)):
-        _tpe = _tr['per_exit_scorer']
         pe_rows.append([
             _tlbl,
-            f'{_pct(_tpe["exit_1"]["fpr"], 3)} ({_tpe["exit_1"]["fp"]:,}/{_tpe["exit_1"]["fp"]+_tpe["exit_1"]["tn"]:,})',
-            f'{_pct(_tpe["exit_2"]["fpr"], 3)} ({_tpe["exit_2"]["fp"]:,}/{_tpe["exit_2"]["fp"]+_tpe["exit_2"]["tn"]:,})',
-            f'{_pct(_tpe["exit_3"]["fpr"], 3)} ({_tpe["exit_3"]["fp"]:,}/{_tpe["exit_3"]["fp"]+_tpe["exit_3"]["tn"]:,})',
-            f'Tổng: F1={_pct(_tr["f1"],3)} / FPR={_pct(_tr["fpr"],3)} ({_tr["throughput_pkt_s"]:.1f} pkt/s)',
+            'Cần chạy lại Pi 4 (canonical)',
+            'Cần chạy lại Pi 4 (canonical)',
+            'Cần chạy lại Pi 4 (canonical)',
+            f'Tổng OK: F1={_pct(_tr["f1"],3)} / FPR={_pct(_tr["fpr"],3)} ({_tr["throughput_pkt_s"]:.1f} pkt/s)',
         ])
     add_styled_table(
         doc,
@@ -1454,8 +1456,8 @@ def build_report(out_path: Path, root_copy: Path = None):
         col_widths_cm=[3.8, 3.6, 3.6, 3.4, 3.4],
         font_size=7.6,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
-        highlight_rows={0, 1, 2, len(pe_rows) - 2},
-        meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (26/12/2026, PC, n=1), RPI4_V853_BENCHMARK.json (26/12/2026, admin@Ras4 aarch64, n=1), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (thực nghiệm Exit-1 = 0.000%–0.62%, trên Pi 4 t3_blind = 0.108% [41/37,906]; trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm (do Bảng 4.4 cho Exit-1 Holdout = 2.446%).',
+        highlight_rows={0, 1, 2},
+        meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (PC, canonical exit_bucket_utils.py), RPI4_V853_BENCHMARK.json (tổng F1/FPR/MCC Pi 4), RPI4_GROUP_C_METHODOLOGY_AUDIT.json (MAJOR-02), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Đính chính MAJOR-02: bản v1 eval_rpi4_v853_benchmark.py thiếu nhánh diversity_* và mqtt_quality_predecoder nên trên t4_blind_8h FP32 báo Exit-2 FPR=100.00% (TN=0) thay vì canonical 10.149% (TN=11,412); Q8_0 v1=100.00% thay vì canonical 96.772% (TN=43). Cả hai script đã dùng chung exit_bucket_utils.py. Vì lượt chạy Pi 4 gốc không bật --keep-csv nên per-exit t3_blind cần chạy lại trên Pi 4; tổng TP/FP/TN/FN, F1, FPR, MCC và engine_exits không bị ảnh hưởng. Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm.',
     )
 
     add_callout(

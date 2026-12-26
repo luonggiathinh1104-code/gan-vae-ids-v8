@@ -1,0 +1,189 @@
+{
+  "schema": "rpi4_group_c_methodology_audit_v1",
+  "generated_at_utc": "2026-12-26T16:31:57Z",
+  "exit_bucket_schema_fixed": "canonical_v1",
+  "original_receipt_immutable": "RPI4_V853_BENCHMARK.json",
+  "major_01_live_rate_audit": {
+    "reader_packets": 324040,
+    "packets_emitted": 201622,
+    "queue_dropped_packets": 122418,
+    "processed_pct": 62.2213,
+    "queue_drop_pct": 37.7787,
+    "peak_dequeue_rate_1s": 1699,
+    "processed_pkt_ts_peak_1s": 6495,
+    "processed_pkt_ts_top5_seconds": [
+      {
+        "epoch_sec": 1798300904,
+        "packets": 6495
+      },
+      {
+        "epoch_sec": 1798300903,
+        "packets": 6481
+      },
+      {
+        "epoch_sec": 1798300901,
+        "packets": 6443
+      },
+      {
+        "epoch_sec": 1798300905,
+        "packets": 6437
+      },
+      {
+        "epoch_sec": 1798300902,
+        "packets": 6427
+      }
+    ],
+    "emitted_wall_top5_seconds": [
+      {
+        "epoch_sec": 1798300939,
+        "packets": 2048
+      },
+      {
+        "epoch_sec": 1798300901,
+        "packets": 1536
+      },
+      {
+        "epoch_sec": 1798300903,
+        "packets": 1536
+      },
+      {
+        "epoch_sec": 1798300905,
+        "packets": 1536
+      },
+      {
+        "epoch_sec": 1798300908,
+        "packets": 1536
+      }
+    ],
+    "true_arrival_peak_1s_including_drops": "NOT_MEASURED",
+    "code_fix": "rpi4_live_capture_eval.py now records reader_arrival_rates pre-queue (including dropped packets), processed_pkt_ts_rates, and renamed dequeue_rates."
+  },
+  "major_02_exit_bucket_audit": {
+    "live_predictions_rows_checked": 201622,
+    "live_predictions_scorer_diff": {
+      "by_scorer": {
+        "diversity_early_normal": 224,
+        "diversity_full_normal": 481,
+        "diversity_mqtt_recheck": 101
+      },
+      "total_shifted": 806
+    },
+    "t4_blind_8h_comparison": {
+      "fp32": {
+        "overall_cm_exact_match": true,
+        "engine_exits_exact_match": true,
+        "pc_canonical": {
+          "exit_1": {
+            "tp": 90190,
+            "fp": 0,
+            "tn": 202759,
+            "fn": 0,
+            "scored_packets": 292949,
+            "fpr": 0.0
+          },
+          "exit_2": {
+            "tp": 135402,
+            "fp": 1289,
+            "tn": 11412,
+            "fn": 0,
+            "scored_packets": 148103,
+            "fpr": 0.10148807180536966
+          },
+          "exit_3": {
+            "tp": 472185,
+            "fp": 7217,
+            "tn": 316565,
+            "fn": 428,
+            "scored_packets": 796395,
+            "fpr": 0.02228968874119006
+          }
+        },
+        "pi_v1_legacy": {
+          "exit_1": {
+            "tp": 90190,
+            "fp": 0,
+            "tn": 202759,
+            "fn": 0,
+            "scored_packets": 292949,
+            "fpr": 0.0
+          },
+          "exit_2": {
+            "tp": 135402,
+            "fp": 1289,
+            "tn": 0,
+            "fn": 0,
+            "scored_packets": 136691,
+            "fpr": 1.0
+          },
+          "exit_3": {
+            "tp": 472185,
+            "fp": 7217,
+            "tn": 327977,
+            "fn": 428,
+            "scored_packets": 807807,
+            "fpr": 0.02153081499072179
+          }
+        }
+      },
+      "int8_ptq_mixed": {
+        "overall_cm_exact_match": true,
+        "engine_exits_exact_match": true,
+        "pc_canonical": {
+          "exit_1": {
+            "tp": 90190,
+            "fp": 0,
+            "tn": 202706,
+            "fn": 0,
+            "scored_packets": 292896,
+            "fpr": 0.0
+          },
+          "exit_2": {
+            "tp": 135402,
+            "fp": 1289,
+            "tn": 43,
+            "fn": 0,
+            "scored_packets": 136734,
+            "fpr": 0.9677177177177178
+          },
+          "exit_3": {
+            "tp": 472185,
+            "fp": 18577,
+            "tn": 316627,
+            "fn": 428,
+            "scored_packets": 807817,
+            "fpr": 0.05541998305509481
+          }
+        },
+        "pi_v1_legacy": {
+          "exit_1": {
+            "tp": 90190,
+            "fp": 0,
+            "tn": 202706,
+            "fn": 0,
+            "scored_packets": 292896,
+            "fpr": 0.0
+          },
+          "exit_2": {
+            "tp": 135402,
+            "fp": 1289,
+            "tn": 0,
+            "fn": 0,
+            "scored_packets": 136691,
+            "fpr": 1.0
+          },
+          "exit_3": {
+            "tp": 472185,
+            "fp": 18577,
+            "tn": 316670,
+            "fn": 428,
+            "scored_packets": 807860,
+            "fpr": 0.05541287468642523
+          }
+        }
+      }
+    },
+    "t3_blind_status": "OVERALL_VERIFIED_PER_EXIT_NEEDS_PI4_CANONICAL_RERUN",
+    "t3_blind_note": "Original Pi 4 run omitted --keep-csv so t3_blind/*/predictions.csv is not retained on disk. Overall TP/FP/TN/FN, F1, FPR, MCC, throughput, RSS, and engine_exits are unaffected; only per_exit_scorer FPR requires a canonical Pi 4 rerun with exit_bucket_utils.py.",
+    "code_fix": "Both eval_rpi4_v853_benchmark.py and eval_v853_unified_suite.py now import canonical_exit_bucket from exit_bucket_utils.py."
+  }
+}

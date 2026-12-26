@@ -38,15 +38,7 @@ DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'v853_unified_suite'
 if str(EDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(EDGE_ROOT))
 from t4_feature_extract import load_4ds_specs
-
-
-def _exit_bucket(scorer: str) -> int:
-    s = scorer or ''
-    if s.startswith('eefp_exit1') or s == 'mqtt_quality_predecoder':
-        return 0
-    if s.startswith('eefp_exit2') or s.startswith('diversity_'):
-        return 1
-    return 2
+from exit_bucket_utils import canonical_exit_bucket as _exit_bucket
 
 
 def _metrics_from_counts(tp: int, fp: int, tn: int, fn: int) -> dict:

@@ -32,6 +32,9 @@ import numpy as np
 
 EDGE_ROOT = Path(__file__).resolve().parent
 RUN_V8 = EDGE_ROOT / 'run_v8_edge.py'
+if str(EDGE_ROOT) not in sys.path:
+    sys.path.insert(0, str(EDGE_ROOT))
+from exit_bucket_utils import EXIT_BUCKET_SCHEMA, canonical_exit_bucket as _exit_bucket
 
 
 def _sha256(path: Path) -> str:
@@ -61,15 +64,6 @@ def _read_rpi4_telemetry() -> dict:
         except Exception:
             pass
     return {'temp_c': temp_c, 'throttled': throttled}
-
-
-def _exit_bucket(scorer: str) -> int:
-    s = (scorer or '').lower()
-    if s.startswith('eefp_exit1'):
-        return 0
-    if s.startswith('eefp_exit2') or s in ('diversity_exit', 'quality_exit', 'benign_protocol'):
-        return 1
-    return 2
 
 
 def _metrics_from_counts(tp: int, fp: int, tn: int, fn: int) -> dict:
@@ -295,7 +289,8 @@ def main() -> int:
         }
 
     report = {
-        'schema': 'rpi4_v853_benchmark_v1',
+        'schema': 'rpi4_v853_benchmark_v2',
+        'exit_bucket_schema': EXIT_BUCKET_SCHEMA,
         'created_at_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'hardware_host': f'{platform.node()} ({platform.machine()})',
         'ort_threads': int(args.ort_threads),

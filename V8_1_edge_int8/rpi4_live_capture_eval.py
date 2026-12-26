@@ -232,6 +232,20 @@ def _render_markdown(report: dict) -> str:
         f'| Peak RSS (MB) | {report["peak_rss_mb"]:.2f} |',
         '',
     ]
+    rwl = report.get('real_wall_clock_latency_s')
+    if rwl and rwl.get('all_packets'):
+        ap_l = rwl['all_packets']
+        al_l = rwl.get('alert_packets')
+        lines.extend([
+            '## 2b. Độ trễ đầu cuối theo đồng hồ tường thực (`emitted_wall_epoch − packet_epoch`)',
+            '',
+            '| Tập gói | Số lượng | p50 (s) | p95 (s) | p99 (s) | max (s) |',
+            '|---|---:|---:|---:|---:|---:|',
+            f'| Mọi gói | {ap_l["count"]:,} | {ap_l["p50_s"]:.4f} | {ap_l["p95_s"]:.4f} | {ap_l["p99_s"]:.4f} | {ap_l["max_s"]:.4f} |',
+        ])
+        if al_l and al_l.get('count', 0) > 0:
+            lines.append(f'| Gói cảnh báo (`operational_attack=1`) | {al_l["count"]:,} | {al_l["p50_s"]:.4f} | {al_l["p95_s"]:.4f} | {al_l["p99_s"]:.4f} | {al_l["max_s"]:.4f} |')
+        lines.append('')
     if td.get('raw_stderr_tail'):
         lines.extend(['## 3. Log `tcpdump` stderr', '', '```text', *td['raw_stderr_tail'], '```', ''])
     return '\n'.join(lines)
@@ -320,7 +334,7 @@ def main() -> int:
     f_csv = (out_dir / 'live_predictions.csv').open('w', encoding='utf-8', newline='')
     writer = csv.writer(f_csv)
     writer.writerow([
-        'global_packet_index', 'epoch_time', 'window', 'source_attack', 'operational_attack',
+        'global_packet_index', 'epoch_time', 'emitted_wall_epoch', 'window', 'source_attack', 'operational_attack',
         'score', 'session_id', 'protocol_status', 'scorer',
     ])
     f_win = (out_dir / 'live_windows.jsonl').open('w', encoding='utf-8')
@@ -368,12 +382,15 @@ def main() -> int:
     rollbacks = 0
     peak_rss = _rss_mb()
     per_sec_counts = defaultdict(int)
+    wall_lat_all = []
+    wall_lat_alerts = []
     t_start = time.monotonic()
 
     def emit_window(event):
         nonlocal total_alerts, total_ee, total_emitted, windows_flushed, ref_updates, rollbacks, peak_rss
         if event is None:
             return
+        emit_wall_epoch = time.time()
         r = event['result']
         items = event['packets']
         n = len(items)
@@ -392,9 +409,16 @@ def main() -> int:
 
         for j, item in enumerate(items):
             o = r['session_records'][j]
+            pkt_ep = float(item['metadata']['epoch_time'])
+            atk_bit = int(r['attack'][j])
+            if not args.stdin_pcap:
+                dt_wall = max(0.0, emit_wall_epoch - pkt_ep)
+                wall_lat_all.append(dt_wall)
+                if atk_bit == 1:
+                    wall_lat_alerts.append(dt_wall)
             writer.writerow([
-                item['packet_index'], item['metadata']['epoch_time'], r['window'],
-                int(r['source_attack'][j]), int(r['attack'][j]), round(float(r['score'][j]), 5),
+                item['packet_index'], pkt_ep, round(emit_wall_epoch, 6), r['window'],
+                int(r['source_attack'][j]), atk_bit, round(float(r['score'][j]), 5),
                 o['session_id'] or '', o['status'], o['scorer'],
             ])
         f_win.write(json.dumps({
@@ -515,6 +539,26 @@ def main() -> int:
     if hasattr(engine, 'rollbacks'):
         tr_rollbacks = int(getattr(engine, 'rollbacks'))
 
+    def _lat_stats(arr: list):
+        if not arr:
+            return None
+        a = np.asarray(arr, dtype=np.float64)
+        return {
+            'count': int(len(a)),
+            'p50_s': round(float(np.percentile(a, 50)), 6),
+            'p95_s': round(float(np.percentile(a, 95)), 6),
+            'p99_s': round(float(np.percentile(a, 99)), 6),
+            'max_s': round(float(a.max()), 6),
+        }
+
+    real_wall_latency = (
+        None if args.stdin_pcap else {
+            'definition': 'emitted_wall_epoch (time.time() right after window scoring) minus packet epoch_time from live tcpdump.',
+            'all_packets': _lat_stats(wall_lat_all),
+            'alert_packets': _lat_stats(wall_lat_alerts),
+        }
+    )
+
     report = {
         'started_at_utc': started_utc,
         'finished_at_utc': finished_utc,
@@ -543,6 +587,7 @@ def main() -> int:
         'rollbacks': tr_rollbacks,
         'peak_rss_mb': round(float(peak_rss), 2),
         'arrival_rates': arr_rates,
+        'real_wall_clock_latency_s': real_wall_latency,
         'tcpdump_stats': td_stats,
         'mosquitto_before': mosq_before,
         'mosquitto_after': mosq_after,

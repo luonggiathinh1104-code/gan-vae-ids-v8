@@ -46,6 +46,7 @@ def main():
         'Bảng P.9', '99.364%', '1.577%', '0-overlap', 'LOCK_v2.json', '33.03%', '28.23%', '18.81%', '8.598%', '25.475%',
         'source_nominal=113/113', 'warming_up=501/630', 'adapted=937/14,786', '90.45s',
         '65.30%', 'chưa tách riêng tác động của việc dùng chung giao diện Wi-Fi',
+        '368.0ms', '2,208.1ms', '10,000.0ms', 'chưa loại bỏ hoàn toàn tầng giao thức',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'
@@ -59,6 +60,8 @@ def main():
         'bỏ qua tấn công khởi phát ngay trong W1–W5 nên Flow Recall thấp ở Edge',
         '355 warm-up + 1,196',
         'tranh chấp trên cùng card Wi-Fi',
+        'TẮT toàn bộ cổng giao thức',
+        'trễ tối đa 25.3ms',
     ):
         assert banned not in combined, f'Found banned overclaim/contradiction phrase: {banned}'
     import re

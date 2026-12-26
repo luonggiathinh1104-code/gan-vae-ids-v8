@@ -1037,7 +1037,7 @@ def build_report(out_path: Path, report_scope: str = 'T0 – T6') -> Path:
             f"Báo cáo trung thực Overall Packet FPR={e13_ov['fpr']*100:.3f}%. Với biên ±1.5s, FPR trong đợt tấn công là {e13_v8['benign_during_burst']['fpr']*100:.3f}% (870/3,924), "
             f"cao hơn mức {e13_v8['benign_quiet_gap']['fpr']*100:.3f}% (1,637/18,731) ngoài đợt (biên gốc tol=0s: 25.475% vs 8.598%). "
             f"Tuy vậy, 65.30% tổng số báo giả (1,637/2,507) xảy ra ngoài đợt; thí nghiệm chưa tách riêng tác động của việc dùng chung giao diện Wi-Fi (phân rã theo adaptation_state tại Bảng P.9); "
-            f"tầng gộp cảnh báo CausalSocFlowCorrelator v2 triệt tiêu sạch báo giả phụ còn FPR=0.00% (0/92, Flow F1=100.00%, MCC=+1.000; online=2.17%, trễ tối đa 25.3ms). "
+            f"tầng gộp cảnh báo CausalSocFlowCorrelator v2 triệt tiêu sạch báo giả phụ còn FPR=0.00% (0/92, Flow F1=100.00%, MCC=+1.000; online=2.17% [2/92]; khoảng cách timestamp gói kích hoạt trong luồng p50=0.031ms, p95=0.041ms, max=25.3ms — khi tính đến lúc bộ đệm xuất dự đoán emitted_at theo đồng hồ phát lại PCAP, độ trễ đạt trung vị 368.0ms, p95=2,208.1ms, tối đa 10,000.0ms; 96.82% đoạn chờ >25.3ms; độ trễ thực tế trên Pi 4 cần đo riêng). "
             f"Đặc trưng trên cùng EN10MB: tcp.window p50 benign={e13_fp['tcp.window']['benign_p10_p50_p90'][1]:.0f} vs attack={e13_fp['tcp.window']['attack_p10_p50_p90'][1]:.0f}."
         )
         add_meta_note(doc, 'Máy đo: PC Windows (ORT CPU, ort_threads=1) | Nguồn PCAP: Pi 4 wlan0 EN10MB (0 loopback) | Nguồn: outputs/exp_1_3_eval/EXP_1_3_REPORT.json.')
@@ -1531,8 +1531,8 @@ def build_report(out_path: Path, report_scope: str = 'T0 – T6') -> Path:
             )
         add_table_comment(
             doc,
-            'Đối chứng tách biến trực tiếp trả lời 2 câu hỏi phản biện cốt lõi: (1) Khi TẮT toàn bộ cổng giao thức, feature_view tái lắp ráp và FP overrides (observe_neural_at), '
-            'lõi GAN-VAE + Conformal EEFP + TargetReference AT tự đạt F1=96.88%/MCC=0.9282 (V8.5.2+T3) và F1=97.07%/MCC=0.9329 (V8.5.3); cổng giao thức đóng góp bổ sung +1.49 đpt F1 (+0.034 MCC) và kéo Macro-Recall(8) lên 99.89%–99.95%. '
+            'Đối chứng tách biến trả lời 2 câu hỏi phản biện cốt lõi: (1) Khi tắt bước ép cảnh báo cuối và một số override phiên (chế độ observe — lưu ý: tín hiệu hành vi/lỗi giao thức behavior_bad, pre_error vẫn đi vào EEFP và tầng thích nghi AT, chưa loại bỏ hoàn toàn tầng giao thức; ngoài ra V8.5.3 dùng cửa sổ 512/10s còn V8.5.2 & Control B dùng 1000/30s), '
+            'hệ thống tích hợp đạt F1=96.88%/MCC=0.9282 (V8.5.2+T3) và F1=97.07%/MCC=0.9329 (V8.5.3); bật đủ cổng guard đóng góp bổ sung +1.49 đpt F1 (+0.034 MCC) và kéo Macro-Recall(8) lên 99.89%–99.95%. Vì vậy, Bảng 3D so sánh các cấu hình hệ thống tích hợp (chưa cô lập tuyệt đối riêng kiến trúc mạng GAN-VAE). '
             + _ctrl_b_note
         )
         add_meta_note(doc, f'Máy đo: PC Windows x86_64 | ort_threads=1 | Nguồn: outputs/{sc_ctrl_p.parent.name}/SCIENTIFIC_CONTROLS_REPORT.json | Không dùng nhãn tấn công khi thích nghi.')

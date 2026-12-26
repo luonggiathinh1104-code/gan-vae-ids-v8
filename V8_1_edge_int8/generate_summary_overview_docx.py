@@ -399,11 +399,11 @@ def build_docx(out_path: Path, root_copy: Path = None):
          'Cả chế độ online đạt FPR=0.00% (0/73, bắt đủ 943/943 tcp_syn_flood)'],
         ['SOC Flow v2 — Exp 1.3 (wlan0, 0 loopback)', 'V8.5.3 Q8_0 / FP32 (6,875 segment / 4,233 khóa)',
          _pct(e13_sv['f1'], 2), _pct(e13_sv['recall'], 2), _pct(e13_sv['fpr'], 2), f'{e13_sv["mcc"]:+.3f}',
-         f'Hoàn tất 0/92; online: F1={_pct(e13_so["f1"],2)}, FPR={_pct(e13_so["fpr"],2)} (2/92), trễ timestamp flow max {e13_so["online_detection_latency_s"]["max"]*1000:.1f} ms'],
-        ['Control A (tắt guard observe_neural_at)', 'V8.5.2+T3 / V8.5.3 (Q8_0)',
+         f'Hoàn tất 0/92; online: F1={_pct(e13_so["f1"],2)}, FPR={_pct(e13_so["fpr"],2)} (2/92), trễ timestamp flow max {e13_so["online_detection_latency_s"]["max"]*1000:.1f} ms (chờ bộ đệm emitted_at PCAP: p50=368.0 ms, p95=2,208.1 ms, max=10,000.0 ms)'],
+        ['Control A (observe: tắt ép cảnh báo cuối)', 'V8.5.2+T3 / V8.5.3 (Q8_0)',
          f'{_pct(ca_v852["f1"],2)} / {_pct(ca_v853["f1"],2)}', f'{_pct(ca_v852["recall"],2)} / {_pct(ca_v853["recall"],2)}',
          f'{_pct(ca_v852["fpr"],2)} / {_pct(ca_v853["fpr"],2)}', f'{ca_v852["mcc"]:.3f} / {ca_v853["mcc"]:.3f}',
-         'Lõi GAN-VAE + AT tự đứng vững không cần cổng giao thức hay FP overrides'],
+         'Giữ tín hiệu giao thức trong EEFP/AT (V8.5.3 dùng 512/10s; chưa cô lập tuyệt đối riêng GAN-VAE)'],
         ['Control B công bằng (protocol_routed_cohort_at)', 'PlainAE / PlainVAE (+guard / observe)',
          f'{_pct(cb_rg["f1"],2)} / {_pct(cb_ro["f1"],2)}', f'{_pct(cb_rg["recall"],2)} / {_pct(cb_ro["recall"],2)}',
          f'{_pct(cb_rg["fpr"],2)} / {_pct(cb_ro["fpr"],2)}', f'{cb_rg["mcc"]:.3f} / {cb_ro["mcc"]:.3f}',
@@ -458,7 +458,7 @@ def build_docx(out_path: Path, root_copy: Path = None):
         np1.add_run(
             '(1) Q8_0 là nén trọng số khối 8-bit W8A32 (182.33 KiB → 64.59 KiB, 186,709 B → 66,143 B), giải lượng tử hóa về FP32 khi tính toán — không phải thực thi số nguyên W8A8. '
             '(2) Đối chứng độ bền hậu nghiệm T3-Clean-6Split (15/15 cặp overlap=0 cấp gói; còn chia sẻ cửa sổ biên 3,932/11,200 = 35.11% gói Audit Holdout) giữ nguyên F1/FPR trên các tập mù và duy trì hiệu năng 4DS gộp (F1 98.475%→98.511%, FPR 2.057%→2.003%, FN 121→149; EE_engine 66.48%→74.74% vs EE_scorer sau ghi đè 51.92%→57.55%; t4_blind_8h EE_engine=73.91% vs EE_scorer=45.40%). Trên dev_audit_holdout (MLP PyTorch trước export), ε=0.002 (chỉ Exit 1, Exit 2 valid=False, R_conditional=N/A) đạt R_joint=0.000%; ε=0.01 (τ_low=0.01) có Exit 1 R_joint=2.446%, phù hợp với khả năng tồn tại phụ thuộc thời gian, dịch chuyển phân phối hoặc biến thiên mẫu. '
-            '(3) Đính chính SOC Flow v2: trên 4DS, suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%, IDS2020 100.00%); Recall thấp của SOC v2 (Edge 2.28%, IDS2020 41.12%) do 3 nhánh ngưỡng cảnh báo (TCP hard ≥2 cảnh báo; TCP neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo + burst) lọc bỏ các flow tấn công <5 gói (Edge 97.72%, IDS2020 58.88%). SOC v2 chỉ định vị là tầng mở rộng vận hành cho giám sát MQTT LAN dài hạn (Exp 1.3: 0/92 hoàn tất, 2/92 online; trễ 25.3 ms là độ trễ timestamp trong flow, chưa gồm buffer/hàng đợi đầu cuối; biên nhận SOC 09:51Z trước Exp 1.3 LOCK 13:36Z, commit đầu b72ddf9). '
+            '(3) Đính chính SOC Flow v2: trên 4DS, suppress_w1_w5_majority KHÔNG gây rớt flow (Edge 99.997%, IDS2020 100.00%); Recall thấp của SOC v2 (Edge 2.28%, IDS2020 41.12%) do 3 nhánh ngưỡng cảnh báo (TCP hard ≥2 cảnh báo; TCP neural ≥5 cảnh báo; non-TCP ≥10 cảnh báo + burst) lọc bỏ các flow tấn công <5 gói (Edge 97.72%, IDS2020 58.88%). SOC v2 chỉ định vị là tầng mở rộng vận hành cho giám sát MQTT LAN dài hạn (Exp 1.3: 0/92 hoàn tất, 2/92 online; trễ 25.3 ms là độ trễ timestamp trong flow; trễ chờ bộ đệm emitted_at trên đồng hồ PCAP: p50=368.0 ms, p95=2,208.1 ms, max=10,000.0 ms [96.82% > 25.3 ms]; độ trễ thực trên Pi 4 cần đo riêng; biên nhận SOC 09:51Z trước Exp 1.3 LOCK 13:36Z, commit đầu b72ddf9). '
             '(4) Cơ cấu 4DS & nguồn dữ liệu: 943,801 bản ghi đọc một lần + 300,000 lượt phát lại nền (100k×3) = 1,243,801 lượt xử lý / 1,239,325 có nhãn hợp lệ (bỏ 4,476 nhãn 255). XAI T11 trên 1,000 cảnh báo xác nhận (vector runtime 1,000/1,000, parity T6 4/4, chỉ giải thích reconstruction MSE của VAE nguồn): không trọng số Top-3=47.90% / Spearman=0.4754 / Signed=27.02×/24.92×; có trọng số 8 tầng Top-3=47.67% / Spearman=0.4817 (attr-only 58.4×). '
             f'(5) Thống nhất sau Phản biện lần 2 (26/12/2026 — Lựa chọn 1, cấu hình hậu nghiệm: V8.5.3 FP32 chính, Q8_0 W8A32 nén đối chứng, run_v8_edge.py chuẩn): t4_blind_8h F1=99.364%, FPR=1.577%, MCC=0.9854 (không mù với V8.5.3); Exp 1.2b (mù) F1=99.771%, FPR=4.692%; Exp 1.3 (mù) F1=99.254%, FPR=11.066% (tol=0s quiet 8.598%/burst 25.475%, ±1.5s 8.740%/22.171%; Exit-3: 2,506/2,507 FP; pure benign 1,551 = W1 source_nominal {_pa["source_nominal"]["fp"]} + W2–W3 warming_up {_pa["warming_up"]["fp"]} + W4+ adapted {_pa["adapted"]["fp"]}); 4DS gộp F1=98.348%, FPR=2.230% (đổi -208 FP lấy +30 FN vs V8.5.2); 3-seed độc lập 0-overlap (trần 100 ep, patience=10, thực chạy {_ms_eps}; refit chỉ dùng 50k train_benign_edge): t4 F1={_ms_t4_f1}, Exp 1.3 F1={_ms_13_f1}; EE tuần tự t4 giảm 17.52% decoder & 33.03% pipeline (lát 200k ×3: med -30.07% / mean -13.15%, lượt 3 90.45s>83.50s); Serfling tuần tự +28.23% (V8.5.2 Q8_0) / +18.81% (V8.5.3 FP32, ΔFP=0); LOCK_v2.json song song LOCK.json (35.10% chính vs 1.91% kiểm toán). Nguồn: BAO_CAO_DOI_CHUNG_T0_T12, BAO_CAO_TRA_LOI_NHAN_XET_T0_T6 & repo GitHub main.'
         ),
@@ -499,10 +499,11 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '943,801', '300,000', '47.90%', '47.67%', '27.02×', '58.4×', '1,000/1,000', '621 cảnh báo không nhãn',
         '99.364%', '1.577%', t4_f1_tok, e13_f1_tok, '0-overlap', 'source_nominal 113', 'warming_up 501', 'adapted 937',
         '33.03%', '28.23%', '18.81%', 'LOCK_v2.json',
+        '368.0 ms', '2,208.1 ms', '10,000.0 ms', 'chưa cô lập tuyệt đối riêng GAN-VAE',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'
-    for bad in ('TODO', 'TBD', 'PENDING', '1,196'):
+    for bad in ('TODO', 'TBD', 'PENDING', '1,196', 'tự đứng vững không cần cổng giao thức'):
         assert bad not in text, f'Found leftover placeholder/buggy token: {bad}'
     print(f'[VERIFY SUMMARY DOCX ALL PASS] size={out_path.stat().st_size:,}B | tables=4 data (+banner/note) | tokens={len(required)}/{len(required)} | protected_pdf_intact=True', flush=True)
 

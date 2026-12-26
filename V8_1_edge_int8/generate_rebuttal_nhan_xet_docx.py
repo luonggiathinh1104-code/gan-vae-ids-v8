@@ -735,7 +735,7 @@ def build_report(out_path: Path, root_copy: Path = None):
             font_size=7.4,
             alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 7,
             highlight_rows={3, 4},
-            meta_note='Bảng 1.4b | Nguồn: exp_1_3_eval/EXP_1_3_REPORT.json (194,883 gói; 4,233 flow 5-tuple khóa LOCK.json, tách thành 6,875 segment đánh giá idle-split 30s; bất biến khi quét time_tolerance 0.9s–2.0s). V8.5.3 đạt PR-AUC=0.9856, ROC-AUC=0.9431, Macro-Recall(8)=99.907%, Q8_0=FP32 (ΔFP=ΔFN=0), Flow SOC v2 hoàn tất FPR=0.00% (0/92), online=2.17% (2/92; độ trễ phát hiện theo timestamp gói trong flow max 25.3 ms, chưa gồm thời gian chờ buffer/hàng đợi đầu cuối). Báo cáo trung thực Overall Packet FPR=11.066%. Với biên thời gian ±1.5s, FPR trong đợt tấn công đạt 22.171% (870/3,924), cao hơn mức 8.740% (1,637/18,731) ngoài đợt (biên gốc tol=0s: 25.475% vs 8.598%). Do số gói bình thường ngoài đợt lớn hơn, phần lớn báo giả (~65–66%, gồm 1,551 FP ở cửa sổ thuần benign và 937 FP ở trạng thái adapted) vẫn xảy ra ngoài đợt tấn công; thí nghiệm hiện tại chưa tách riêng ảnh hưởng của việc dùng chung giao diện Wi-Fi (chi tiết tại Bảng 1.4c).',
+            meta_note='Bảng 1.4b | Nguồn: exp_1_3_eval/EXP_1_3_REPORT.json (194,883 gói; 4,233 flow 5-tuple khóa LOCK.json, tách thành 6,875 segment đánh giá idle-split 30s; bất biến khi quét time_tolerance 0.9s–2.0s). V8.5.3 đạt PR-AUC=0.9856, ROC-AUC=0.9431, Macro-Recall(8)=99.907%, Q8_0=FP32 (ΔFP=ΔFN=0), Flow SOC v2 hoàn tất FPR=0.00% (0/92), online=2.17% (2/92; khoảng cách timestamp gói kích hoạt trong luồng p50=0.031 ms, p95=0.041 ms, max=25.285 ms; khi tính đến lúc bộ đệm xuất dự đoán emitted_at theo đồng hồ phát lại PCAP: trung vị 368.0 ms, p95=2,208.1 ms, tối đa 10,000.0 ms; 6,567/6,783 = 96.82% đoạn chờ >25.3 ms; độ trễ đầu cuối trên Pi 4 cần đo riêng). Báo cáo trung thực Overall Packet FPR=11.066%. Với biên thời gian ±1.5s, FPR trong đợt tấn công đạt 22.171% (870/3,924), cao hơn mức 8.740% (1,637/18,731) ngoài đợt (biên gốc tol=0s: 25.475% vs 8.598%). Do số gói bình thường ngoài đợt lớn hơn, phần lớn báo giả (~65–66%, gồm 1,551 FP ở cửa sổ thuần benign và 937 FP ở trạng thái adapted) vẫn xảy ra ngoài đợt tấn công; thí nghiệm hiện tại chưa tách riêng ảnh hưởng của việc dùng chung giao diện Wi-Fi (chi tiết tại Bảng 1.4c).',
         )
         add_styled_table(
             doc,
@@ -1211,7 +1211,7 @@ def build_report(out_path: Path, root_copy: Path = None):
     add_h2(doc, '3.1. Tách đóng góp của GAN-VAE khỏi cơ chế thích nghi AT (Control A & Control B)')
     ctrl_rows = []
     for name, d in sci['control_a_rows']:
-        mode_lbl = 'Observe (chỉ neural+AT)' if d.get('session_mode') == 'observe_neural_at' else 'Full (+session guard)'
+        mode_lbl = 'Observe (tắt ép cảnh báo cuối; giữ tín hiệu giao thức trong EEFP/AT)' if d.get('session_mode') == 'observe_neural_at' else 'Full (+session guard)'
         ctrl_rows.append(['Control A — Proposed', f'{name} | {mode_lbl}', _pct(d['f1'], 2), _pct(d['fpr'], 2), f'{d["mcc"]:.4f}', _pct(d['macro_recall_8'], 2)])
     for mk, mlbl in [('ae_q8_0', 'PlainAE (Q8_0)'), ('vae_q8_0', 'PlainVAE (Q8_0)')]:
         md_b = sci['control_b']['models'][mk]
@@ -1226,13 +1226,13 @@ def build_report(out_path: Path, root_copy: Path = None):
             ctrl_rows.append(['Control B — Fair Routed', f'{mlbl} + protocol_routed_cohort_at_plus_guard', _pct(rgd['f1'], 2), _pct(rgd['fpr'], 2), f'{rgd["mcc"]:.4f}', _pct(rgd['macro_recall_8'], 2)])
     add_styled_table(
         doc,
-        ['Nhóm thí nghiệm đối chứng', 'Cấu hình (cùng cửa sổ nhân quả 1000/30s)', 'F1', 'FPR', 'MCC', 'Macro-Rec\n(8 loại)'],
+        ['Nhóm thí nghiệm đối chứng', 'Cấu hình (V8.5.2 & Control B: 1000/30s; V8.5.3: 512/10s)', 'F1', 'FPR', 'MCC', 'Macro-Rec\n(8 loại)'],
         ctrl_rows,
         col_widths_cm=[3.5, 6.9, 1.8, 1.8, 1.9, 1.9],
         font_size=7.6,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.RIGHT] * 4,
         highlight_rows={0, 1, 2, 3},
-        meta_note='Bảng 3.1 | Nguồn: scientific_controls_eval_v2/SCIENTIFIC_CONTROLS_REPORT.json (1,237,447 gói t4_blind_8h). Bản Global cũ áp ngưỡng MQTT tăng ~65.7× cho cả phi-MQTT khiến UDP flood còn 16.68% (F1=69.47% +guard). Bản công bằng protocol_routed_cohort_at_* chỉ áp ngưỡng thích nghi cho gói MQTT và giữ init_thr cho phi-MQTT: PlainAE/PlainVAE hồi phục lên F1=71.72%/MCC=0.5625 (observe) và F1=92.66%/MCC=0.8437/MacRec=94.91% (+guard, FPR=3.95%). Dù vậy, GAN-VAE vẫn vượt rõ rệt ở cả 2 chế độ (+25.16–25.35 đpt F1 khi observe; +5.70–5.90 đpt F1 và MacRec 99.89%–99.95% khi +guard).',
+        meta_note='Bảng 3.1 | Nguồn: scientific_controls_eval_v2/SCIENTIFIC_CONTROLS_REPORT.json (1,237,447 gói t4_blind_8h). Lưu ý ranh giới tách biến: chế độ observe tắt bước ép cảnh báo cuối và một số override phiên nhưng vẫn truyền tín hiệu giao thức (behavior_bad, pre_error) vào EEFP và tầng thích nghi AT (chẩn đoán trên 32,768 gói đầu tệp hỗn hợp T4: 23,240 gói mang cờ giao thức thoát Exit-1 cảnh báo). Vì V8.5.3 dùng cửa sổ 512/10s còn V8.5.2 & Control B dùng 1000/30s, bảng này so sánh các cấu hình hệ thống tích hợp — chưa cô lập tuyệt đối đóng góp riêng của mạng GAN-VAE khi loại hoàn toàn tín hiệu giao thức. Bản Global cũ áp ngưỡng MQTT tăng ~65.7× cho cả phi-MQTT khiến UDP flood còn 16.68% (F1=69.47% +guard); bản công bằng protocol_routed_cohort_at_* đưa PlainAE/PlainVAE lên F1=71.72%/MCC=0.5625 (observe) và F1=92.66%/MCC=0.8437/MacRec=94.91% (+guard, FPR=3.95%).',
     )
 
     add_h2(doc, '3.2 & 3.3. Kết quả ngay sau khi huấn luyện (ngưỡng tĩnh) và so sánh ngưỡng động trên t4_blind_8h')

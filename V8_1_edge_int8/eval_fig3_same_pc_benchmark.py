@@ -121,7 +121,10 @@ def _plot_fig3(rows: list, out_png: Path, out_pdf: Path, host_label: str):
     ax.grid(axis='x', which='both', linestyle='--', alpha=0.35)
     for i, v in enumerate(ppts):
         if v is None:
-            ax.text(140, i, 'N/A (trivial)', va='center', fontsize=7.3, color='#64748B', style='italic')
+            if rows[i]['group'] == 'Trivial':
+                ax.text(140, i, 'N/A (trivial)', va='center', fontsize=7.3, color='#64748B', style='italic')
+            else:
+                ax.text(140, i, 'NOT MEASURED (AT cost unbenchmarked)', va='center', fontsize=6.9, color='#64748B', style='italic')
         else:
             ax.text(v * 1.15, i, f'{v:,.0f}', va='center', fontsize=7.4, color='#0F172A', fontweight='bold' if rows[i]['group'] == 'Proposed' else 'normal')
 
@@ -140,8 +143,8 @@ def _plot_fig3(rows: list, out_png: Path, out_pdf: Path, host_label: str):
     )
     fig.suptitle(
         f'So sánh tổng hợp trên tập t4_blind_8h (1,237,447 gói) — CÙNG máy PC ({host_label}, ort_threads=1)\n'
-        'Phương pháp đo C: Baselines = X.npy mmap (n=3 med) | No-AT & Proposed = full PCAP outer subprocess (n=1)',
-        fontsize=10.8, fontweight='bold', color='#0F172A', y=0.98,
+        'Phương pháp đo C: 11 Baselines = extract + X.npy mmap (n=5 med, bỏ 1 warm-up) | 4 Unsup+AT = NOT MEASURED | No-AT & Proposed = full PCAP subprocess (n=1)',
+        fontsize=9.6, fontweight='bold', color='#0F172A', y=0.98,
     )
     plt.tight_layout(rect=[0.0, 0.06, 1.0, 0.925])
     out_png.parent.mkdir(parents=True, exist_ok=True)
@@ -215,17 +218,34 @@ def main():
         sup = r['supervision']
         grp = 'Unsup' if sup == 'unsupervised_benign_only' else ('Unsup+AT(+25%)' if sup == 'unsupervised_benign_only_adaptive' else 'Sup (Dev)')
         ov = r['overall']
-        rows.append({
-            'label': r['display_name'],
-            'group': grp,
-            'f1': float(ov['f1']),
-            'fpr': float(ov['fpr']),
-            'mcc': float(ov['mcc']),
-            'throughput_pkt_s': float(r['end_to_end_pkt_s_median']),
-            'measurement_method': 'mmap_npy_n3_median',
-            'n_repeats': 3,
-            'source': 't4_blind8h_pc_v3_normauc',
-        })
+        if sup == 'unsupervised_benign_only_adaptive':
+            rows.append({
+                'label': r['display_name'],
+                'group': grp,
+                'f1': float(ov['f1']),
+                'fpr': float(ov['fpr']),
+                'mcc': float(ov['mcc']),
+                'throughput_pkt_s': None,
+                'measurement_method': 'NOT_MEASURED_AT_COST_UNBENCHMARKED',
+                'n_repeats': 0,
+                'base_model_throughput_ref_pkt_s': float(r['end_to_end_pkt_s_median']),
+                'throughput_note': 'AT rolling update cost not separately benchmarked in t4_eval_baselines.py; omitted from Panel C rather than reusing base model speed.',
+                'source': 't4_blind8h_pc_v3_normauc',
+            })
+        else:
+            n_rep = int(r.get('repeats', 5))
+            rows.append({
+                'label': r['display_name'],
+                'group': grp,
+                'f1': float(ov['f1']),
+                'fpr': float(ov['fpr']),
+                'mcc': float(ov['mcc']),
+                'throughput_pkt_s': float(r['end_to_end_pkt_s_median']),
+                'measurement_method': f'mmap_npy_n{n_rep}_median',
+                'n_repeats': n_rep,
+                'warmup_discarded': bool(r.get('warmup_discarded', True)),
+                'source': 't4_blind8h_pc_v3_normauc',
+            })
 
     # No-AT (V8.5.3 FP32 --fixed)
     s_noat = suite['t4_blind_8h']['configs']['v853_fp32_no_at']
@@ -321,12 +341,15 @@ def main():
     _plot_fig3(rows, out_png, out_pdf, f'{platform.node()} {host_label}')
 
     rep = {
-        'schema': 'fig3_same_pc_bench_v2_unified_method',
+        'schema': 'fig3_same_pc_bench_v3_exact_repeats_and_at_note',
         'created_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'hardware_host': f'{platform.node()} ({platform.processor()})',
         'ort_threads': 1,
         'same_host_guaranteed': True,
+        'baseline_measurement_method': 'mmap_npy_n5_median_1warmup_discarded',
+        'adaptive_baseline_throughput_status': 'NOT_MEASURED_AT_COST_UNBENCHMARKED',
         'proposed_measurement_method': 'outer_subprocess_pcap_n1',
+        'method_comparison_note': 'Compare throughput directly only within groups sharing the same measurement_method.',
         'part_a_inprocess_reference': part_a_ref,
         'extra_sequential_runs': {
             'v852_t3_fp32': {'wall_seconds': w_v852_fp, 'throughput_pkt_s': p_v852_fp},

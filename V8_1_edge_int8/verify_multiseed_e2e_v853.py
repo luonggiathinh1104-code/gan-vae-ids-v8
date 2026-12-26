@@ -45,6 +45,10 @@ def main():
     assert d['benign_refit_packets'] == 50000, f'Unexpected benign_refit_packets: {d["benign_refit_packets"]}'
     assert d['refit_vs_dev_packet_overlap'] == 0
     assert set(d['refit_pcaps']).isdisjoint(set(d['dev_pcaps']))
+    oa = d['overlap_audit']
+    assert oa['exact_ts_and_bytes_overlap'] == 0, f'Exact overlap != 0: {oa}'
+    assert oa['refit_packets'] == 50000 and oa['dev_packets'] == 140000, f'Overlap audit counts mismatch: {oa}'
+    assert oa['min_time_delta_seconds_among_same_bytes'] is not None and oa['min_time_delta_seconds_among_same_bytes'] > 600.0, f'Suspicious min_dt: {oa}'
     for r in d['per_seed']:
         assert r['refit_groups']['diversity'] >= 1 and r['refit_groups']['quality_exit'] >= 1
         _check_counts(r['t4_blind_8h'], 1237447, f'seed{r["seed"]}:t4')

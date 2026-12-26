@@ -1,10 +1,13 @@
 {
-  "schema": "fig3_same_pc_bench_v2_unified_method",
-  "created_at_utc": "2026-12-26T11:35:48Z",
+  "schema": "fig3_same_pc_bench_v3_exact_repeats_and_at_note",
+  "created_at_utc": "2026-12-26T12:57:21Z",
   "hardware_host": "ThinhLuong (AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD)",
   "ort_threads": 1,
   "same_host_guaranteed": true,
+  "baseline_measurement_method": "mmap_npy_n5_median_1warmup_discarded",
+  "adaptive_baseline_throughput_status": "NOT_MEASURED_AT_COST_UNBENCHMARKED",
   "proposed_measurement_method": "outer_subprocess_pcap_n1",
+  "method_comparison_note": "Compare throughput directly only within groups sharing the same measurement_method.",
   "part_a_inprocess_reference": {
     "v853_fp32_with_ee_inprocess_pps": 3610.7,
     "v853_q8_0_with_ee_inprocess_pps": 3452.68,
@@ -32,8 +35,9 @@
       "fpr": 0.9708739304431034,
       "mcc": -0.29957535455042633,
       "throughput_pkt_s": 47971.474315552165,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -43,8 +47,9 @@
       "fpr": 0.9983217182637851,
       "mcc": 0.021340267068716886,
       "throughput_pkt_s": 48569.21542489802,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -54,8 +59,9 @@
       "fpr": 1.0,
       "mcc": -0.01722135218567176,
       "throughput_pkt_s": 47258.32390876067,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -65,8 +71,9 @@
       "fpr": 1.0,
       "mcc": -0.01722135218567176,
       "throughput_pkt_s": 47717.49796852609,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -76,8 +83,9 @@
       "fpr": 1.0,
       "mcc": -0.01720320794180069,
       "throughput_pkt_s": 47293.24106000697,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -87,8 +95,9 @@
       "fpr": 1.0,
       "mcc": -0.01720320794180069,
       "throughput_pkt_s": 47272.10724448739,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -98,8 +107,9 @@
       "fpr": 0.03152944318135457,
       "mcc": 0.5325947418749885,
       "throughput_pkt_s": 44773.1143658304,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -109,8 +119,9 @@
       "fpr": 1.0,
       "mcc": -0.07086859507976359,
       "throughput_pkt_s": 42094.57077744781,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -120,8 +131,9 @@
       "fpr": 0.24351775269730475,
       "mcc": -0.1319441535614051,
       "throughput_pkt_s": 49449.50513151401,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -131,8 +143,9 @@
       "fpr": 0.02071982523616484,
       "mcc": 0.39042229853643845,
       "throughput_pkt_s": 43101.851292132684,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -142,8 +155,9 @@
       "fpr": 0.8281828937656933,
       "mcc": -0.44226695065723537,
       "throughput_pkt_s": 34238.723077277915,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "measurement_method": "mmap_npy_n5_median",
+      "n_repeats": 5,
+      "warmup_discarded": true,
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -152,9 +166,11 @@
       "f1": 0.6171581136612232,
       "fpr": 0.9758216162687624,
       "mcc": -0.28192130639453916,
-      "throughput_pkt_s": 47717.49796852609,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "throughput_pkt_s": null,
+      "measurement_method": "NOT_MEASURED_AT_COST_UNBENCHMARKED",
+      "n_repeats": 0,
+      "base_model_throughput_ref_pkt_s": 47717.49796852609,
+      "throughput_note": "AT rolling update cost not separately benchmarked in t4_eval_baselines.py; omitted from Panel C rather than reusing base model speed.",
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -163,9 +179,11 @@
       "f1": 0.6174825569580238,
       "fpr": 0.9760849488726768,
       "mcc": -0.281754370175966,
-      "throughput_pkt_s": 47272.10724448739,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "throughput_pkt_s": null,
+      "measurement_method": "NOT_MEASURED_AT_COST_UNBENCHMARKED",
+      "n_repeats": 0,
+      "base_model_throughput_ref_pkt_s": 47272.10724448739,
+      "throughput_note": "AT rolling update cost not separately benchmarked in t4_eval_baselines.py; omitted from Panel C rather than reusing base model speed.",
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -174,9 +192,11 @@
       "f1": 0.2079757372394657,
       "fpr": 0.1472121978629261,
       "mcc": -0.025894738658536677,
-      "throughput_pkt_s": 44773.1143658304,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "throughput_pkt_s": null,
+      "measurement_method": "NOT_MEASURED_AT_COST_UNBENCHMARKED",
+      "n_repeats": 0,
+      "base_model_throughput_ref_pkt_s": 44773.1143658304,
+      "throughput_note": "AT rolling update cost not separately benchmarked in t4_eval_baselines.py; omitted from Panel C rather than reusing base model speed.",
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {
@@ -185,9 +205,11 @@
       "f1": 0.695352129913318,
       "fpr": 0.9984051687368566,
       "mcc": -0.15267019977469087,
-      "throughput_pkt_s": 42094.57077744781,
-      "measurement_method": "mmap_npy_n3_median",
-      "n_repeats": 3,
+      "throughput_pkt_s": null,
+      "measurement_method": "NOT_MEASURED_AT_COST_UNBENCHMARKED",
+      "n_repeats": 0,
+      "base_model_throughput_ref_pkt_s": 42094.57077744781,
+      "throughput_note": "AT rolling update cost not separately benchmarked in t4_eval_baselines.py; omitted from Panel C rather than reusing base model speed.",
       "source": "t4_blind8h_pc_v3_normauc"
     },
     {

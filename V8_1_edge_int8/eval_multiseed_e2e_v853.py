@@ -196,6 +196,54 @@ def _score_csv(pred_csv: Path, y_true: np.ndarray, pkt_tids: np.ndarray = None, 
     return out
 
 
+def _audit_refit_vs_dev_overlap(benign_dir: Path, dev_dir: Path, dev_names: list) -> dict:
+    """Programmatically verify exact (timestamp, SHA-256(bytes)) overlap between refit & dev PCAPs."""
+    refit_pcaps = sorted(benign_dir.glob('*.pcap'))
+    refit_exact = set()
+    refit_by_hash = {}
+    refit_count = 0
+    for fp in refit_pcaps:
+        with fp.open('rb') as f:
+            _, pkts, _ = open_capture(f)
+            for ts, pkt in pkts:
+                t = float(ts)
+                h = hashlib.sha256(bytes(pkt)).hexdigest()
+                refit_exact.add((round(t, 6), h))
+                refit_by_hash.setdefault(h, []).append(t)
+                refit_count += 1
+
+    dev_exact_hits = 0
+    shared_hashes = set()
+    min_dt = None
+    dev_count = 0
+    for nm in dev_names:
+        fp = dev_dir / nm
+        with fp.open('rb') as f:
+            _, pkts, _ = open_capture(f)
+            for ts, pkt in pkts:
+                t = float(ts)
+                h = hashlib.sha256(bytes(pkt)).hexdigest()
+                if (round(t, 6), h) in refit_exact:
+                    dev_exact_hits += 1
+                if h in refit_by_hash:
+                    shared_hashes.add(h)
+                    dt = min(abs(t - tr) for tr in refit_by_hash[h])
+                    if min_dt is None or dt < min_dt:
+                        min_dt = dt
+                dev_count += 1
+
+    return {
+        'definition': 'Exact overlap counts identical (timestamp_rounded_1us, SHA-256(raw_bytes)) packet records.',
+        'refit_pcaps_count': len(refit_pcaps),
+        'dev_pcaps_count': len(dev_names),
+        'refit_packets': int(refit_count),
+        'dev_packets': int(dev_count),
+        'exact_ts_and_bytes_overlap': int(dev_exact_hits),
+        'payload_only_unique_hashes': int(len(shared_hashes)),
+        'min_time_delta_seconds_among_same_bytes': round(float(min_dt), 3) if min_dt is not None else None,
+    }
+
+
 def _collect_benign_raw_for_refit() -> tuple:
     """Strictly benign source PCAPs ONLY (`train_benign_edge`, 0 overlap with `dev_unlabeled` T3 pool)."""
     pcaps = sorted(BENIGN_DIR.glob('*.pcap'))
@@ -712,17 +760,32 @@ def main():
     p.add_argument('--out', type=Path, default=DEFAULT_OUT)
     p.add_argument('--keep-artifacts', action='store_true')
     p.add_argument('--reuse-stage1', action='store_true', help='Reuse completed Steps 1-3 artifacts if already present on disk')
+    p.add_argument('--refresh-overlap-audit', action='store_true', help='Recompute programmatic refit-vs-dev PCAP overlap audit and update existing JSON/MD (no retraining)')
     args = p.parse_args()
 
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
+    if args.refresh_overlap_audit:
+        jp = out / 'MULTISEED_E2E_V853.json'
+        mp = out / 'MULTISEED_E2E_V853.md'
+        rep = json.loads(jp.read_text(encoding='utf-8'))
+        oa = _audit_refit_vs_dev_overlap(BENIGN_DIR, DEV_DIR, DEV_PCAP_NAMES)
+        rep['overlap_audit'] = oa
+        rep['refit_vs_dev_packet_overlap'] = int(oa['exact_ts_and_bytes_overlap'])
+        jp.write_text(json.dumps(rep, indent=2), encoding='utf-8')
+        mp.write_text(_render_md(rep), encoding='utf-8')
+        print(f'[OVERLAP AUDIT] exact={oa["exact_ts_and_bytes_overlap"]} | payload_hashes={oa["payload_only_unique_hashes"]} | min_dt={oa["min_time_delta_seconds_among_same_bytes"]}s | refit={oa["refit_packets"]:,} | dev={oa["dev_packets"]:,}', flush=True)
+        return
     t_all = time.perf_counter()
 
     ref_div = load_portable(EDGE_ROOT / 'runtime' / 'artifacts' / 'diversity.pkl')
     ref_qe = load_portable(EDGE_ROOT / 'runtime' / 'artifacts' / 'quality_exit.pkl')
     t4_spec, e13_spec = _load_eval_specs()
 
-    print('[MULTISEED] Extracting benign-only refit pool (train_benign_edge ONLY, 0 dev overlap)...', flush=True)
+    print('[MULTISEED] Computing programmatic refit-vs-dev overlap audit...', flush=True)
+    overlap_audit = _audit_refit_vs_dev_overlap(BENIGN_DIR, DEV_DIR, DEV_PCAP_NAMES)
+    assert overlap_audit['exact_ts_and_bytes_overlap'] == 0, f'Unexpected overlap: {overlap_audit}'
+    print(f'[MULTISEED] Extracting benign-only refit pool (train_benign_edge ONLY, exact_overlap={overlap_audit["exact_ts_and_bytes_overlap"]})...', flush=True)
     X_ben_raw, refit_pcap_names = _collect_benign_raw_for_refit()
     print(f'[MULTISEED] Benign refit pool: {len(X_ben_raw):,} packets from {len(refit_pcap_names)} PCAPs (0 overlap with dev_unlabeled)', flush=True)
 
@@ -878,7 +941,8 @@ def main():
         'refit_source': 'train_benign_edge_only',
         'refit_pcaps': refit_pcap_names,
         'dev_pcaps': list(DEV_PCAP_NAMES),
-        'refit_vs_dev_packet_overlap': 0,
+        'refit_vs_dev_packet_overlap': int(overlap_audit['exact_ts_and_bytes_overlap']),
+        'overlap_audit': overlap_audit,
         't3_calibration_mode': 'clean_6split_delta_0_025_per_exit',
         'evaluation_profile': 'V8.5.3 FP32 (canonical run_v8_edge.py, 512/10s, --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream)',
         'note': (

@@ -20,7 +20,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 >   python run_pipeline.py --stage quick
 >   python run_pipeline.py --stage verify-all
 >   ```
-> - **Dữ liệu & khóa nhãn:** `t4_blind_8h` giữ nguyên `LOCK.json` gốc bất biến (`tol=0.25s`, Flow FPR `35.10%`) và kèm `LOCK_v2.json` (`tol=1.50s`, kiểm toán độ nhạy lệch đồng hồ `134` flow / `1,206` gói, Flow FPR `1.91%`). `V8_1_edge_int8/t4_baselines/models_v2/` thay thế hoàn toàn `models` v1 (IF lỗi ngưỡng `0.0729`). PCAP thô của `Exp 1.1b/1.2b/1.3` và `t3_blind` được lưu ngoài repo để nhẹ dung lượng (xem `datasets/DATASET_MANIFEST.json`); toàn bộ `LOCK.json`, `LOCK_v2.json` và 15+ biên nhận JSON/MD đã có đủ trong `reports/receipts/`.
+> - **Dữ liệu & khóa nhãn:** `t4_blind_8h` giữ nguyên `LOCK.json` gốc bất biến (`tol=0.25s`, Flow FPR `35.10%`) và kèm `LOCK_v2.json` (`tol=1.50s`, kiểm toán độ nhạy lệch đồng hồ `134` flow / `1,206` gói, Flow FPR `1.91%`). `V8_1_edge_int8/t4_baselines/models_v2/` thay thế hoàn toàn `models` v1 (IF lỗi ngưỡng `0.0729`). PCAP thô của **`Exp 1.3`** (`exp_1_3_wlan0.pcap`, `194,883` gói) **đã có sẵn trong `datasets/exp_1_3/`**; chỉ PCAP thô của `Exp 1.1b/1.2b` và `t3_blind` được lưu ngoài repo để nhẹ dung lượng (xem `datasets/DATASET_MANIFEST.json`); toàn bộ `LOCK.json`, `LOCK_v2.json` và 15+ biên nhận JSON/MD đã có đủ trong `reports/receipts/`.
 > - **Ghi chú:** Các nhánh/mô hình đối chứng yếu hơn (`V8.5.2` chưa bật `--at-v2`, 11 baseline `T4`, các script `eval_*`) và toàn bộ lịch sử commit Git được giữ lại **có chủ đích** để tái lập bảng so sánh khoa học và chứng minh mốc đóng băng kiểm thử mù.
 
 ---

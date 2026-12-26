@@ -735,7 +735,7 @@ def build_report(out_path: Path, root_copy: Path = None):
             font_size=7.4,
             alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 7,
             highlight_rows={3, 4},
-            meta_note='Bảng 1.4b | Nguồn: exp_1_3_eval/EXP_1_3_REPORT.json (194,883 gói; 4,233 flow 5-tuple khóa LOCK.json, tách thành 6,875 segment đánh giá idle-split 30s; bất biến khi quét time_tolerance 0.9s–2.0s). V8.5.3 đạt PR-AUC=0.9856, ROC-AUC=0.9431, Macro-Recall(8)=99.907%, Q8_0=FP32 (ΔFP=ΔFN=0), Flow SOC v2 hoàn tất FPR=0.00% (0/92), online=2.17% (2/92; độ trễ phát hiện theo timestamp gói trong flow max 25.3 ms, chưa gồm thời gian chờ buffer/hàng đợi đầu cuối). Báo cáo trung thực Overall Packet FPR=11.066% do báo giả phụ khi bão flood chạy cùng card Wi-Fi (Burst FPR=22.171% vs Quiet-Gap FPR=8.740%).',
+            meta_note='Bảng 1.4b | Nguồn: exp_1_3_eval/EXP_1_3_REPORT.json (194,883 gói; 4,233 flow 5-tuple khóa LOCK.json, tách thành 6,875 segment đánh giá idle-split 30s; bất biến khi quét time_tolerance 0.9s–2.0s). V8.5.3 đạt PR-AUC=0.9856, ROC-AUC=0.9431, Macro-Recall(8)=99.907%, Q8_0=FP32 (ΔFP=ΔFN=0), Flow SOC v2 hoàn tất FPR=0.00% (0/92), online=2.17% (2/92; độ trễ phát hiện theo timestamp gói trong flow max 25.3 ms, chưa gồm thời gian chờ buffer/hàng đợi đầu cuối). Báo cáo trung thực Overall Packet FPR=11.066%. Với biên thời gian ±1.5s, FPR trong đợt tấn công đạt 22.171% (870/3,924), cao hơn mức 8.740% (1,637/18,731) ngoài đợt (biên gốc tol=0s: 25.475% vs 8.598%). Do số gói bình thường ngoài đợt lớn hơn, phần lớn báo giả (~65–66%, gồm 1,551 FP ở cửa sổ thuần benign và 937 FP ở trạng thái adapted) vẫn xảy ra ngoài đợt tấn công; thí nghiệm hiện tại chưa tách riêng ảnh hưởng của việc dùng chung giao diện Wi-Fi (chi tiết tại Bảng 1.4c).',
         )
         add_styled_table(
             doc,
@@ -1164,7 +1164,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         font_size=7.9,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER, WD_ALIGN_PARAGRAPH.CENTER],
         highlight_rows={len(ms_rows) - 2, len(ms_rows) - 1},
-        meta_note=f'Bảng 2.7 | Nguồn: REVIEW_FIXES_RESULTS.json & MULTISEED_E2E_V853.json (PC, 26/12/2026, n=3 seed độc lập). Hai dòng cuối: trần 100 epoch, early stopping patience=10 (thực chạy {_eps_run} epoch, best {_eps_best}); refit Diversity/Quality CHỈ dùng 50,000 gói train_benign_edge (0 gói chồng lấn với 140,000 gói dev_unlabeled của T3 Conformal 6-split).',
+        meta_note=f'Bảng 2.7 | Nguồn: REVIEW_FIXES_RESULTS.json & MULTISEED_E2E_V853.json (PC, 26/12/2026, n=3 seed độc lập). Hai dòng cuối: trần 100 epoch, early stopping patience=10 (thực chạy {_eps_run} epoch, best {_eps_best}); refit Diversity/Quality CHỈ dùng 50,000 gói train_benign_edge (0 bản ghi trùng đồng thời timestamp & SHA-256 bytes với 140,000 gói dev_unlabeled; 19 hash nội dung IoT lặp ở thời điểm khác nhau cách tối thiểu 905.96s).',
     )
 
     mcn_rows = []
@@ -1294,7 +1294,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         font_size=7.1,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.RIGHT] * 8,
         highlight_rows={11, 12},
-        meta_note='Bảng 3.1b | Nguồn: t4_4ds_pc_v3_normauc/T4_BENCHMARK_REPORT.json, T4_MODELS_MANIFEST.json (models_v2, 24/12/2026, PC, n=3) & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py chuẩn, n=1). Tách riêng 4DS của Isolation Forest v2: Edge F1=68.46%/FPR=3.81%, IDS2020 F1=4.62%/FPR=9.54%, GothX F1=0.16%/FPR=27.11%, MQTTset F1=0.00%/FPR=0.00% (ngưỡng IF huấn luyện hẹp trên Edge nên rơi gần 0 ngoài miền). Đối chứng V8.5.3 FP32 4DS gộp (1,243,801 lượt / 1,239,325 có nhãn): F1=98.348%, FPR=2.230%, MCC=0.9725; V8.5.2+T3 Q8_0 chuẩn hóa khớp Table2 (IDS2020 FP=11,859 / 8.337%).',
+        meta_note='Bảng 3.1b | Nguồn: t4_4ds_pc_v3_normauc/T4_BENCHMARK_REPORT.json, T4_MODELS_MANIFEST.json (models_v2, 24/12/2026, PC, n=5 lượt sau khi bỏ 1 warm-up) & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py chuẩn, n=1). Tách riêng 4DS của Isolation Forest v2: Edge F1=68.46%/FPR=3.81%, IDS2020 F1=4.62%/FPR=9.54%, GothX F1=0.16%/FPR=27.11%, MQTTset F1=0.00%/FPR=0.00% (ngưỡng IF huấn luyện hẹp trên Edge nên rơi gần 0 ngoài miền). Đối chứng V8.5.3 FP32 4DS gộp (1,243,801 lượt / 1,239,325 có nhãn): F1=98.348%, FPR=2.230%, MCC=0.9725; V8.5.2+T3 Q8_0 chuẩn hóa khớp Table2 (IDS2020 FP=11,859 / 8.337%).',
     )
     add_para(doc, 'Bảng 3.2 dưới đây tiếp nối trực tiếp với đánh giá lệch miền và so sánh các cơ chế ngưỡng động trên tập khóa chính t4_blind_8h:', bold_prefix='Chuyển sang Bảng 3.2 (Ngưỡng động): ', size_pt=9.0)
     t4_rows = []
@@ -1331,11 +1331,11 @@ def build_report(out_path: Path, root_copy: Path = None):
         font_size=7.5,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 5,
         highlight_rows=hl_idx,
-        meta_note='Bảng 3.2 | Nguồn: t4_blind8h_pc_v3_normauc/T4_BENCHMARK_REPORT.json (24/12/2026, PC, n=3), REVIEW_FIXES_RESULTS.json, REVIEW_ROUND2_DIAGNOSTICS.json & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py, n=1). Bản chính tham chiếu: V8.5.3 FP32 (F1=99.364%, FPR=1.577%, MCC=0.9854 — lựa chọn cấu hình hậu nghiệm; t4_blind_8h không mù đối với V8.5.3). (*KitNET dùng 71 đặc trưng chung.)',
+        meta_note='Bảng 3.2 | Nguồn: t4_blind8h_pc_v3_normauc/T4_BENCHMARK_REPORT.json (24/12/2026, PC, 11 baseline gốc n=5 lượt sau khi bỏ 1 warm-up; 4 biến thể Unsup+AT(+25%) dùng lại điểm số gốc và chưa đo riêng chi phí cập nhật AT nên ghi NOT MEASURED ở Hình 3C), REVIEW_FIXES_RESULTS.json, REVIEW_ROUND2_DIAGNOSTICS.json & V853_UNIFIED_SUITE.json (26/12/2026, run_v8_edge.py, n=1). Bản chính tham chiếu: V8.5.3 FP32 (F1=99.364%, FPR=1.577%, MCC=0.9854 — lựa chọn cấu hình hậu nghiệm; t4_blind_8h không mù đối với V8.5.3). (*KitNET dùng 71 đặc trưng chung.)',
     )
     add_figure(
         doc, img_t4_b8, 15.6,
-        'Hình 3. So sánh tổng hợp trên tập t4_blind_8h (1,237,447 gói) — CÙNG máy PC (ort_threads=1), màu tách biệt theo nhóm. Phương pháp đo Panel C thống nhất: Baselines = X.npy mmap (n=3 median); No-AT & toàn bộ Proposed = full PCAP outer subprocess (n=1; tham chiếu Part A in-process: FP32 3,610.7 vs Q8_0 3,452.7 pkt/s, không suy diễn lợi thế tốc độ do nén).',
+        'Hình 3. So sánh tổng hợp trên tập t4_blind_8h (1,237,447 gói) — CÙNG máy PC (ort_threads=1), màu tách biệt theo nhóm. Phương pháp đo Panel C: 11 Baselines = extract + X.npy mmap (n=5 median, bỏ 1 warm-up); 4 dòng Unsup+AT(+25%) ghi NOT MEASURED do chưa đo riêng chi phí cập nhật AT; No-AT & toàn bộ Proposed = full PCAP outer subprocess (n=1; chỉ so tốc độ trực tiếp trong cùng nhóm phương pháp đo; tham chiếu Part A in-process: FP32 3,610.7 vs Q8_0 3,452.7 pkt/s, không suy diễn lợi thế tốc độ do nén).',
     )
 
     add_h2(doc, '3.4 & 3.5. Sửa lỗi Isolation Forest (models v1 → models_v2) & đồng bộ diễn giải')

@@ -130,6 +130,8 @@ def main():
         '8.598%',
         '25.475%',
         '0-overlap',
+        'n=5',
+        'chưa tách riêng ảnh hưởng của việc dùng chung giao diện Wi-Fi',
         '90.45s',
         '33.03%',
         '20.96%',
@@ -216,6 +218,8 @@ def main():
         'suppress_w1_w5 bỏ lọt flow tấn công trong W1–W5',
         'Warmup=355',
         '1,196/2,507',
+        'do báo giả phụ khi bão flood chạy cùng card Wi-Fi',
+        'Baselines = X.npy mmap (n=3',
         'W8A8',  # only check it isn't wrongly claimed as W8A8 execution
         'TODO',
         'TBD',

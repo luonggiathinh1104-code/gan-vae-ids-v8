@@ -415,5 +415,15 @@
         "max": 1.179201
       }
     }
+  },
+  "overlap_audit": {
+    "definition": "Exact overlap counts identical (timestamp_rounded_1us, SHA-256(raw_bytes)) packet records.",
+    "refit_pcaps_count": 10,
+    "dev_pcaps_count": 9,
+    "refit_packets": 50000,
+    "dev_packets": 140000,
+    "exact_ts_and_bytes_overlap": 0,
+    "payload_only_unique_hashes": 19,
+    "min_time_delta_seconds_among_same_bytes": 905.958
   }
 }

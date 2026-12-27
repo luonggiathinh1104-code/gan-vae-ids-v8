@@ -1,0 +1,852 @@
+{
+  "schema": "v853_pure_ai_3tier_v1",
+  "exit_bucket_schema": "canonical_v1",
+  "created_at_utc": "2026-12-27T12:05:13Z",
+  "hardware_host": "ThinhLuong (AMD64)",
+  "flags_fixed": "--precision fp32 --ort-threads 1 --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream --max-packets 512 --max-buffer-seconds 10.0",
+  "limit_per_file": 0,
+  "datasets": {
+    "exp_1_3": {
+      "tiers": {
+        "tier1_full": {
+          "scored_packets": 194883,
+          "tp": 172146,
+          "fp": 2507,
+          "tn": 20148,
+          "fn": 82,
+          "precision": 0.9856458234327495,
+          "recall": 0.9995238869405672,
+          "f1": 0.9925363453172702,
+          "fpr": 0.11065989847715736,
+          "balanced_accuracy": 0.9444319942317049,
+          "mcc": 0.9340782456134975,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 24788,
+              "share_all": 0.127194265277115,
+              "scored_packets": 24788,
+              "tp": 22820,
+              "fp": 1,
+              "tn": 1967,
+              "fn": 0,
+              "precision": 0.9999561807107489,
+              "recall": 1.0,
+              "f1": 0.9999780898753314,
+              "fpr": 0.0005081300813008131,
+              "balanced_accuracy": 0.9997459349593496,
+              "mcc": 0.9997239983592207
+            },
+            "exit_2": {
+              "total_packets_all": 34015,
+              "share_all": 0.17454062180898283,
+              "scored_packets": 34015,
+              "tp": 33876,
+              "fp": 0,
+              "tn": 139,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_3": {
+              "total_packets_all": 136080,
+              "share_all": 0.6982651129139021,
+              "scored_packets": 136080,
+              "tp": 115450,
+              "fp": 2506,
+              "tn": 18042,
+              "fn": 82,
+              "precision": 0.9787547899216658,
+              "recall": 0.999290239933525,
+              "f1": 0.9889159185911053,
+              "fpr": 0.12195834144442282,
+              "balanced_accuracy": 0.938665949244551,
+              "mcc": 0.9245125247807167
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 12674,
+              "recall": 0.9983458054352107
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 9034,
+              "recall": 0.998783858485351
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10437,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 2165,
+              "recall": 0.9986162361623616
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14766,
+              "recall": 0.9968271113211369
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 2891,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.9990716264255075,
+          "engine_exits": {
+            "exit_1": 85695,
+            "exit_2": 37928,
+            "exit_3": 71260
+          },
+          "ee_engine_rate": 0.6343447093897364,
+          "ee_scorer_rate": 0.3017348870860978,
+          "decoder_forward_rows_total": 11361,
+          "reference_updates": 6,
+          "rollbacks": 0,
+          "windows_total": 412,
+          "windows_pure_ai_true": 0,
+          "windows_strict_pure_ai_true": 0,
+          "scorer_counts": {
+            "mqtt_behavior_context": 76600,
+            "unverified_source_union": 39618,
+            "eefp_exit2_attack": 33876,
+            "eefp_exit1_attack": 22821,
+            "mqtt_protocol_target_reference": 18701,
+            "eefp_exit1_normal": 1967,
+            "physical_reference": 1161,
+            "diversity_mqtt_recheck": 129,
+            "eefp_exit2_normal": 10
+          },
+          "wall_seconds": 54.877,
+          "throughput_pkt_s": 3551.25,
+          "peak_rss_mb": 222.71,
+          "predictions_csv_sha256": "121ad7a0a50dda0fcc52462d262eb2fc884c72d1568f530922fe961f8863b08e"
+        },
+        "tier2_pure_ai": {
+          "scored_packets": 194883,
+          "tp": 161247,
+          "fp": 2388,
+          "tn": 20267,
+          "fn": 10981,
+          "precision": 0.9854065450545422,
+          "recall": 0.9362414938337552,
+          "f1": 0.9601950795413606,
+          "fpr": 0.1054071948797175,
+          "balanced_accuracy": 0.9154171494770189,
+          "mcc": 0.7257701731026794,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 9208,
+              "share_all": 0.0472488621377955,
+              "scored_packets": 9208,
+              "tp": 965,
+              "fp": 76,
+              "tn": 8167,
+              "fn": 0,
+              "precision": 0.9269932756964457,
+              "recall": 1.0,
+              "f1": 0.9621136590229312,
+              "fpr": 0.009219944195074608,
+              "balanced_accuracy": 0.9953900279024627,
+              "mcc": 0.9583561182698814
+            },
+            "exit_2": {
+              "total_packets_all": 56703,
+              "share_all": 0.2909591908991549,
+              "scored_packets": 56703,
+              "tp": 56695,
+              "fp": 0,
+              "tn": 8,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_3": {
+              "total_packets_all": 128972,
+              "share_all": 0.6617919469630497,
+              "scored_packets": 128972,
+              "tp": 103587,
+              "fp": 2312,
+              "tn": 12092,
+              "fn": 10981,
+              "precision": 0.9781678769393479,
+              "recall": 0.9041529921094895,
+              "f1": 0.9397052620120018,
+              "fpr": 0.1605109691752291,
+              "balanced_accuracy": 0.8718210114671302,
+              "mcc": 0.6111378517500506
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 8609,
+              "recall": 0.6781410003938558
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 5041,
+              "recall": 0.5573244886677723
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10429,
+              "recall": 0.9992334962153876
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 1084,
+              "recall": 0.5
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14763,
+              "recall": 0.9966245865118477
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 1142,
+              "recall": 0.39501902455897614
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.76579282454348,
+          "engine_exits": {
+            "exit_1": 13519,
+            "exit_2": 56711,
+            "exit_3": 124653
+          },
+          "ee_engine_rate": 0.360370068194763,
+          "ee_scorer_rate": 0.3382080530369504,
+          "decoder_forward_rows_total": 12686,
+          "reference_updates": 23,
+          "rollbacks": 2,
+          "windows_total": 412,
+          "windows_pure_ai_true": 412,
+          "windows_strict_pure_ai_true": 0,
+          "scorer_counts": {
+            "unverified_source_union": 76957,
+            "eefp_exit2_attack": 56695,
+            "physical_reference": 39482,
+            "mqtt_protocol_target_reference": 12533,
+            "eefp_exit1_normal": 8167,
+            "eefp_exit1_attack": 1041,
+            "eefp_exit2_normal": 8
+          },
+          "wall_seconds": 54.836,
+          "throughput_pkt_s": 3553.89,
+          "peak_rss_mb": 224.17,
+          "predictions_csv_sha256": "b256ba3248adcbbdb1523b210cbccefa710b32b75d7652cfe087d7ce31ea1b2a"
+        },
+        "tier3_strict_pure_ai": {
+          "scored_packets": 194883,
+          "tp": 161247,
+          "fp": 2388,
+          "tn": 20267,
+          "fn": 10981,
+          "precision": 0.9854065450545422,
+          "recall": 0.9362414938337552,
+          "f1": 0.9601950795413606,
+          "fpr": 0.1054071948797175,
+          "balanced_accuracy": 0.9154171494770189,
+          "mcc": 0.7257701731026794,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 9208,
+              "share_all": 0.0472488621377955,
+              "scored_packets": 9208,
+              "tp": 965,
+              "fp": 76,
+              "tn": 8167,
+              "fn": 0,
+              "precision": 0.9269932756964457,
+              "recall": 1.0,
+              "f1": 0.9621136590229312,
+              "fpr": 0.009219944195074608,
+              "balanced_accuracy": 0.9953900279024627,
+              "mcc": 0.9583561182698814
+            },
+            "exit_2": {
+              "total_packets_all": 56703,
+              "share_all": 0.2909591908991549,
+              "scored_packets": 56703,
+              "tp": 56695,
+              "fp": 0,
+              "tn": 8,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_3": {
+              "total_packets_all": 128972,
+              "share_all": 0.6617919469630497,
+              "scored_packets": 128972,
+              "tp": 103587,
+              "fp": 2312,
+              "tn": 12092,
+              "fn": 10981,
+              "precision": 0.9781678769393479,
+              "recall": 0.9041529921094895,
+              "f1": 0.9397052620120018,
+              "fpr": 0.1605109691752291,
+              "balanced_accuracy": 0.8718210114671302,
+              "mcc": 0.6111378517500506
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 8609,
+              "recall": 0.6781410003938558
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 5041,
+              "recall": 0.5573244886677723
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10429,
+              "recall": 0.9992334962153876
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 1084,
+              "recall": 0.5
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14763,
+              "recall": 0.9966245865118477
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 1142,
+              "recall": 0.39501902455897614
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.76579282454348,
+          "engine_exits": {
+            "exit_1": 13519,
+            "exit_2": 56711,
+            "exit_3": 124653
+          },
+          "ee_engine_rate": 0.360370068194763,
+          "ee_scorer_rate": 0.3382080530369504,
+          "decoder_forward_rows_total": 12686,
+          "reference_updates": 23,
+          "rollbacks": 2,
+          "windows_total": 412,
+          "windows_pure_ai_true": 412,
+          "windows_strict_pure_ai_true": 412,
+          "scorer_counts": {
+            "unverified_source_union": 76957,
+            "eefp_exit2_attack": 56695,
+            "physical_reference": 39482,
+            "mqtt_protocol_target_reference": 12533,
+            "eefp_exit1_normal": 8167,
+            "eefp_exit1_attack": 1041,
+            "eefp_exit2_normal": 8
+          },
+          "wall_seconds": 55.228,
+          "throughput_pkt_s": 3528.73,
+          "peak_rss_mb": 224.03,
+          "predictions_csv_sha256": "b256ba3248adcbbdb1523b210cbccefa710b32b75d7652cfe087d7ce31ea1b2a"
+        }
+      },
+      "deltas_vs_full": {
+        "tier2_pure_ai": {
+          "delta_f1_pp": -3.2341,
+          "delta_recall_pp": -6.3282,
+          "delta_fpr_pp": -0.5253,
+          "delta_fp": -119,
+          "delta_fn": 10899,
+          "delta_decoder_rows": 1325,
+          "delta_wall_s": -0.041
+        },
+        "tier3_strict_pure_ai": {
+          "delta_f1_pp": -3.2341,
+          "delta_recall_pp": -6.3282,
+          "delta_fpr_pp": -0.5253,
+          "delta_fp": -119,
+          "delta_fn": 10899,
+          "delta_decoder_rows": 1325,
+          "delta_wall_s": 0.351
+        }
+      }
+    },
+    "t4_blind_8h": {
+      "tiers": {
+        "tier1_full": {
+          "scored_packets": 1237447,
+          "tp": 697777,
+          "fp": 8506,
+          "tn": 530736,
+          "fn": 428,
+          "precision": 0.987956668927328,
+          "recall": 0.9993869995201983,
+          "f1": 0.9936389630954483,
+          "fpr": 0.015773993865463003,
+          "balanced_accuracy": 0.9918065028273677,
+          "mcc": 0.9853803607499003,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 292949,
+              "share_all": 0.23673660366868238,
+              "scored_packets": 292949,
+              "tp": 90190,
+              "fp": 0,
+              "tn": 202759,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_2": {
+              "total_packets_all": 148103,
+              "share_all": 0.11968431779300447,
+              "scored_packets": 148103,
+              "tp": 135402,
+              "fp": 1289,
+              "tn": 11412,
+              "fn": 0,
+              "precision": 0.9905699716879678,
+              "recall": 1.0,
+              "f1": 0.9952626491677478,
+              "fpr": 0.10148807180536966,
+              "balanced_accuracy": 0.9492559640973152,
+              "mcc": 0.9434187486334243
+            },
+            "exit_3": {
+              "total_packets_all": 796395,
+              "share_all": 0.6435790785383132,
+              "scored_packets": 796395,
+              "tp": 472185,
+              "fp": 7217,
+              "tn": 316565,
+              "fn": 428,
+              "precision": 0.9849458283444792,
+              "recall": 0.9990943964723781,
+              "f1": 0.991969664343524,
+              "fpr": 0.02228968874119006,
+              "balanced_accuracy": 0.9884023538655939,
+              "mcc": 0.980194293208341
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 62861,
+              "recall": 0.9981105112734201
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 40378,
+              "recall": 0.9986891246815562
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 8593,
+              "recall": 0.9981414798466721
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 68243,
+              "recall": 0.9964954806302294
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.9989295745539848,
+          "engine_exits": {
+            "exit_1": 583490,
+            "exit_2": 148375,
+            "exit_3": 505582
+          },
+          "ee_engine_rate": 0.5914313905969306,
+          "ee_scorer_rate": 0.35642092146168686,
+          "decoder_forward_rows_total": 148930,
+          "reference_updates": 103,
+          "rollbacks": 0,
+          "windows_total": 4157,
+          "windows_pure_ai_true": 0,
+          "windows_strict_pure_ai_true": 0,
+          "scorer_counts": {
+            "mqtt_protocol_target_reference": 316785,
+            "mqtt_behavior_context": 314043,
+            "eefp_exit1_normal": 202759,
+            "unverified_source_union": 160669,
+            "eefp_exit2_attack": 136691,
+            "eefp_exit1_attack": 90190,
+            "diversity_full_normal": 8429,
+            "midstream_reference": 3471,
+            "diversity_early_normal": 2940,
+            "physical_reference": 1427,
+            "diversity_mqtt_recheck": 43
+          },
+          "wall_seconds": 370.733,
+          "throughput_pkt_s": 3337.84,
+          "peak_rss_mb": 247.7,
+          "predictions_csv_sha256": "7e4cefd88f7c49e56f47ec6e7e55a08188d31caafe334f3bdc0d5bbc4d2e32db"
+        },
+        "tier2_pure_ai": {
+          "scored_packets": 1237447,
+          "tp": 649739,
+          "fp": 8532,
+          "tn": 530710,
+          "fn": 48466,
+          "precision": 0.9870387727850688,
+          "recall": 0.9305848568830072,
+          "f1": 0.9579808267894161,
+          "fpr": 0.015822209694348735,
+          "balanced_accuracy": 0.9573813235943291,
+          "mcc": 0.909042347752978,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 207629,
+              "share_all": 0.1677881961813314,
+              "scored_packets": 207629,
+              "tp": 4537,
+              "fp": 0,
+              "tn": 203092,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_2": {
+              "total_packets_all": 238250,
+              "share_all": 0.1925334984043761,
+              "scored_packets": 238250,
+              "tp": 225592,
+              "fp": 1289,
+              "tn": 11369,
+              "fn": 0,
+              "precision": 0.9943186075519765,
+              "recall": 1.0,
+              "f1": 0.9971512112324934,
+              "fpr": 0.10183283299099384,
+              "balanced_accuracy": 0.9490835835045031,
+              "mcc": 0.9450208076276938
+            },
+            "exit_3": {
+              "total_packets_all": 791568,
+              "share_all": 0.6396783054142925,
+              "scored_packets": 791568,
+              "tp": 419610,
+              "fp": 7243,
+              "tn": 316249,
+              "fn": 48466,
+              "precision": 0.9830316291557046,
+              "recall": 0.8964569856177202,
+              "f1": 0.9377503690236879,
+              "fpr": 0.022390043648683737,
+              "balanced_accuracy": 0.9370334709845183,
+              "mcc": 0.8620226411950825
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 42244,
+              "recall": 0.6707526198793268
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 22720,
+              "recall": 0.5619450421706117
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46590,
+              "recall": 0.9951725905673274
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 4327,
+              "recall": 0.5026135439656174
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 68137,
+              "recall": 0.9949476512419141
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 3634,
+              "recall": 0.41300147744061827
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.767304115658177,
+          "engine_exits": {
+            "exit_1": 268120,
+            "exit_2": 238368,
+            "exit_3": 730959
+          },
+          "ee_engine_rate": 0.4093007619720279,
+          "ee_scorer_rate": 0.3603216945857075,
+          "decoder_forward_rows_total": 146761,
+          "reference_updates": 154,
+          "rollbacks": 2,
+          "windows_total": 4157,
+          "windows_pure_ai_true": 4157,
+          "windows_strict_pure_ai_true": 0,
+          "scorer_counts": {
+            "unverified_source_union": 328828,
+            "mqtt_protocol_target_reference": 316452,
+            "eefp_exit2_attack": 226881,
+            "eefp_exit1_normal": 203092,
+            "physical_reference": 142774,
+            "diversity_early_normal": 11369,
+            "eefp_exit1_attack": 4537,
+            "midstream_reference": 3514
+          },
+          "wall_seconds": 356.709,
+          "throughput_pkt_s": 3469.06,
+          "peak_rss_mb": 238.69,
+          "predictions_csv_sha256": "cd5bddce6aafd411039d1db6aa49cd7ee619c1a4a8b5cae0d4779b42a011dd0f"
+        },
+        "tier3_strict_pure_ai": {
+          "scored_packets": 1237447,
+          "tp": 649739,
+          "fp": 8532,
+          "tn": 530710,
+          "fn": 48466,
+          "precision": 0.9870387727850688,
+          "recall": 0.9305848568830072,
+          "f1": 0.9579808267894161,
+          "fpr": 0.015822209694348735,
+          "balanced_accuracy": 0.9573813235943291,
+          "mcc": 0.909042347752978,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_exit_scorer": {
+            "exit_1": {
+              "total_packets_all": 207629,
+              "share_all": 0.1677881961813314,
+              "scored_packets": 207629,
+              "tp": 4537,
+              "fp": 0,
+              "tn": 203092,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "fpr": 0.0,
+              "balanced_accuracy": 1.0,
+              "mcc": 1.0
+            },
+            "exit_2": {
+              "total_packets_all": 238250,
+              "share_all": 0.1925334984043761,
+              "scored_packets": 238250,
+              "tp": 225592,
+              "fp": 1289,
+              "tn": 11369,
+              "fn": 0,
+              "precision": 0.9943186075519765,
+              "recall": 1.0,
+              "f1": 0.9971512112324934,
+              "fpr": 0.10183283299099384,
+              "balanced_accuracy": 0.9490835835045031,
+              "mcc": 0.9450208076276938
+            },
+            "exit_3": {
+              "total_packets_all": 791568,
+              "share_all": 0.6396783054142925,
+              "scored_packets": 791568,
+              "tp": 419610,
+              "fp": 7243,
+              "tn": 316249,
+              "fn": 48466,
+              "precision": 0.9830316291557046,
+              "recall": 0.8964569856177202,
+              "f1": 0.9377503690236879,
+              "fpr": 0.022390043648683737,
+              "balanced_accuracy": 0.9370334709845183,
+              "mcc": 0.8620226411950825
+            }
+          },
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 42244,
+              "recall": 0.6707526198793268
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 22720,
+              "recall": 0.5619450421706117
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46590,
+              "recall": 0.9951725905673274
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 4327,
+              "recall": 0.5026135439656174
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 68137,
+              "recall": 0.9949476512419141
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 3634,
+              "recall": 0.41300147744061827
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.767304115658177,
+          "engine_exits": {
+            "exit_1": 268120,
+            "exit_2": 238368,
+            "exit_3": 730959
+          },
+          "ee_engine_rate": 0.4093007619720279,
+          "ee_scorer_rate": 0.3603216945857075,
+          "decoder_forward_rows_total": 146761,
+          "reference_updates": 154,
+          "rollbacks": 2,
+          "windows_total": 4157,
+          "windows_pure_ai_true": 4157,
+          "windows_strict_pure_ai_true": 4157,
+          "scorer_counts": {
+            "unverified_source_union": 328828,
+            "mqtt_protocol_target_reference": 316452,
+            "eefp_exit2_attack": 226881,
+            "eefp_exit1_normal": 203092,
+            "physical_reference": 142774,
+            "diversity_early_normal": 11369,
+            "eefp_exit1_attack": 4537,
+            "midstream_reference": 3514
+          },
+          "wall_seconds": 356.037,
+          "throughput_pkt_s": 3475.62,
+          "peak_rss_mb": 240.93,
+          "predictions_csv_sha256": "cd5bddce6aafd411039d1db6aa49cd7ee619c1a4a8b5cae0d4779b42a011dd0f"
+        }
+      },
+      "deltas_vs_full": {
+        "tier2_pure_ai": {
+          "delta_f1_pp": -3.5658,
+          "delta_recall_pp": -6.8802,
+          "delta_fpr_pp": 0.0048,
+          "delta_fp": 26,
+          "delta_fn": 48038,
+          "delta_decoder_rows": -2169,
+          "delta_wall_s": -14.024
+        },
+        "tier3_strict_pure_ai": {
+          "delta_f1_pp": -3.5658,
+          "delta_recall_pp": -6.8802,
+          "delta_fpr_pp": 0.0048,
+          "delta_fp": 26,
+          "delta_fn": 48038,
+          "delta_decoder_rows": -2169,
+          "delta_wall_s": -14.696
+        }
+      }
+    }
+  }
+}

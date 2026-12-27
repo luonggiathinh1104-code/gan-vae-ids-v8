@@ -61,11 +61,18 @@ class MidstreamIDS:
         # Bounded context weight: at least twice the source-calibrated repeat
         # support, still requiring THIS packet's own frozen-source score to
         # cross its conditional class cutoff. Never assign a connection label.
-        weight=np.asarray([1.10 if support_count.get(sid,0)>=2*self.control_calibration.minimum_support_sessions else 1. for sid in self.control_sids])
-        controls,eligible=self.control_calibration.score(raw,self.original.base.last_source_score,contextual,a['scalar_threshold'],weight)
-        control_use=eligible&(controls>score)
-        newly_positive=control_use&(controls>a['scalar_threshold'])&~pred
-        score[control_use]=controls[control_use];pred|=score>a['scalar_threshold']
+        if getattr(self.source, 'pure_ai', True):
+            weight=np.ones(len(ids))
+            controls=np.zeros(len(ids))
+            eligible=np.zeros(len(ids),bool)
+            control_use=np.zeros(len(ids),bool)
+            newly_positive=np.zeros(len(ids),bool)
+        else:
+            weight=np.asarray([1.10 if support_count.get(sid,0)>=2*self.control_calibration.minimum_support_sessions else 1. for sid in self.control_sids])
+            controls,eligible=self.control_calibration.score(raw,self.original.base.last_source_score,contextual,a['scalar_threshold'],weight)
+            control_use=eligible&(controls>score)
+            newly_positive=control_use&(controls>a['scalar_threshold'])&~pred
+            score[control_use]=controls[control_use];pred|=score>a['scalar_threshold']
         self.last_routed_mask=use
         self.last_scorer_kind=np.where(use,'midstream_reference',self.original.last_scorer_kind).astype('<U32')
         self.last_scorer_generation=np.where(use,self.extended.last_scorer_generation,self.original.last_scorer_generation)
@@ -79,13 +86,15 @@ class MidstreamIDS:
         qsids={sid for _,sids in qgroups.items() if len(sids)>=self.control_calibration.minimum_support_sessions for sid in sids}
         physical=np.asarray(raw) if self.physical_for_close is None else self.physical_for_close;self.physical_for_close=None
         close=(physical[:,6]>0)&(physical[:,12]==0)&(physical[:,14]>0)&(physical[:,15]==0)&(physical[:,16]==0)&(physical[:,17]>0)&(physical[:,18]>0)&self.own&np.asarray([s in qsids for s in self.control_sids])
-        ci=np.flatnonzero(close);close_used=np.zeros(len(ids),bool)
+        strict_pure=bool(getattr(self.source, 'strict_pure_ai', False))
+        ci=np.empty(0,dtype=int) if strict_pure else np.flatnonzero(close)
+        close_used=np.zeros(len(ids),bool)
         if len(ci):
             view=physical[ci].copy();view[:,17]=0
             cs=self.source.predict(view)['score'];accepted=cs<=self.control_calibration.profile['classes']['fin']['cut'];chosen_close=ci[accepted]
             score[chosen_close]=cs[accepted];pred[chosen_close]=False;close_used[chosen_close]=True
             self.last_scorer_kind[chosen_close]='empty_push_source';self.last_scorer_generation[chosen_close]=0
-        protocol_mask=np.zeros(len(ids),bool) if self.protocol_mask is None or not self.adaptation else self.protocol_mask&~self.own
+        protocol_mask=np.zeros(len(ids),bool) if (strict_pure or self.protocol_mask is None or not self.adaptation) else self.protocol_mask&~self.own
         self.protocol_mask=None
         protocol_scoring_generation=self.protocol_reference.generation
         ps,pu=self.protocol_reference.predict(self.source,raw,protocol_mask)

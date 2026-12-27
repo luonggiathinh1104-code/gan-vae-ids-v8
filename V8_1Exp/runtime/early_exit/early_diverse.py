@@ -52,6 +52,7 @@ class EarlyDiverseIDS:
         self.eefp_guards = (None, None, None)
         self.online_refs = None
         self.eefp = None
+        self.pure_ai = True
         self.collect_eefp_records = False
         self.collected_windows = []
 
@@ -165,6 +166,7 @@ class EarlyDiverseIDS:
                 protocol_error=proto_err,
                 media_eligible=media_elig,
                 online_refs=online_refs,
+                pure_ai=bool(getattr(self, 'pure_ai', True)),
             )
 
         if use_eefp:
@@ -208,7 +210,10 @@ class EarlyDiverseIDS:
                 self.exit_frozen_until = self.window + 3
 
         # Clear MQTT rows NOT exited by EEFP still go through R743 for reference updates
-        late = gate['accepted'] & mqtt & (np.asarray(types) != 98 if types is not None else True) & (~exit1_total_mask)
+        if getattr(self, 'pure_ai', True):
+            late = np.zeros(n, bool)
+        else:
+            late = gate['accepted'] & mqtt & (np.asarray(types) != 98 if types is not None else True) & (~exit1_total_mask)
         gate['accepted'][pre_mask] = True
         gate['early'][pre_mask] = True
         gate['score'][pre_mask] = pre_score[pre_mask]
@@ -348,12 +353,15 @@ class EarlyDiverseIDS:
             routed[ix] = f.last_routed_mask
             self.generation = f.generation
 
-        suppressed = late & pred
-        score[late] = gate['score'][late] * tau
-        pred[late] = False
-        kinds[late] = 'diversity_mqtt_recheck'
-        generation[late] = 1
-        routed[late] = True
+        if getattr(self, 'pure_ai', True):
+            suppressed = np.zeros(n, bool)
+        else:
+            suppressed = late & pred
+            score[late] = gate['score'][late] * tau
+            pred[late] = False
+            kinds[late] = 'diversity_mqtt_recheck'
+            generation[late] = 1
+            routed[late] = True
 
         # Optional data collection for supervised EEFP training (records exact Exit 1, Exit 2, Exit 3 decisions)
         if self.collect_eefp_records and exit1_signals is not None:

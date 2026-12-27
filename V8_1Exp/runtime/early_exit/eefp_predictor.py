@@ -79,6 +79,7 @@ def extract_exit1_signals(
     protocol_error,
     media_eligible=None,
     online_refs=None,
+    pure_ai=True,
 ):
     """Compute Exit 1 encoder-only prediction and feature matrix (ZERO decoder calls)."""
     raw = np.asarray(raw, dtype=np.float32)
@@ -162,8 +163,15 @@ def extract_exit1_signals(
             online_ref_normal[idx_a] |= (r_score <= 0.90)
 
     score_1 = np.maximum(maha_norm, est_rec_norm).astype(np.float64)
-    definite_attack = unsupported | beh_bad | proto_err
-    score_1[definite_attack] = np.maximum(score_1[definite_attack], tau + 1.0)
+    if pure_ai:
+        beh_bad = np.zeros(n, dtype=bool)
+        proto_err = np.zeros(n, dtype=bool)
+        unsupported_feat = np.zeros(n, dtype=bool)
+        definite_attack = np.zeros(n, dtype=bool)
+    else:
+        unsupported_feat = unsupported
+        definite_attack = unsupported | beh_bad | proto_err
+        score_1[definite_attack] = np.maximum(score_1[definite_attack], tau + 1.0)
     definite_normal = (pre_m | div_enc_normal | online_ref_normal) & (~definite_attack)
     div_proxy = np.clip(np.maximum(div_support, div_upper_ratio), 0.0, 1.0)
     online_proxy = np.clip(online_ref_score, 0.0, 1.0)
@@ -199,7 +207,7 @@ def extract_exit1_signals(
         (physical[:, 17] > 0).astype(np.float32),
         (physical[:, 18] > 0).astype(np.float32),
         (physical[:, 19] > 0).astype(np.float32),
-        unsupported.astype(np.float32),
+        unsupported_feat.astype(np.float32),
         pre_m.astype(np.float32),
         pre_s_clip.astype(np.float32),
         perm.astype(np.float32),
@@ -230,6 +238,7 @@ def extract_exit1_signals(
         online_ref_normal=online_ref_normal,
         online_ref_active=online_ref_active,
         online_ref_score=online_ref_score,
+        pure_ai=bool(pure_ai),
     )
 
 
@@ -250,7 +259,8 @@ def extract_exit2_signals(exit1_signals, src_channels, source, div_accepted, div
     near_norm = ch_norm[:, 2]
 
     score_src = ch_norm.max(axis=1)
-    score_src[unsup] = np.maximum(score_src[unsup], tau + 1.0)
+    if not bool(exit1_signals.get('pure_ai', True)):
+        score_src[unsup] = np.maximum(score_src[unsup], tau + 1.0)
     src_attack = score_src > tau
 
     div_ok = np.asarray(div_accepted, dtype=bool) & (~def_atk)

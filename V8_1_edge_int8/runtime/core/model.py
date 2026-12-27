@@ -36,6 +36,7 @@ class BenignIDS:
         self._row_cache = {}
         self.embedding_hits = 0
         self.embedding_misses = 0
+        self.pure_ai = True
 
     def begin_window(self):
         self._embedding_cache.clear()
@@ -143,7 +144,8 @@ class BenignIDS:
         b = self.bundle
         score = (self.channels(raw) / b['divisors']).max(1)
         unsupported = (np.abs(raw[:, b['constant_indices']] - b['constant_values']) > 1e-6).any(1)
-        score[unsupported] = np.maximum(score[unsupported], b['threshold'] + 1.0)
+        if not getattr(self, 'pure_ai', True):
+            score[unsupported] = np.maximum(score[unsupported], b['threshold'] + 1.0)
         return dict(attack=score > b['threshold'], score=score, unsupported=unsupported)
 
 

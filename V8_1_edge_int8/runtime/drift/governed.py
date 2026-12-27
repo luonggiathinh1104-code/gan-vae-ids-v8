@@ -103,7 +103,8 @@ class _GovernedMixin:
                 if j == 42:
                     violations[ping, k] = False
         hard = violations.any(1) | (raw[:, 0] > g['frame_cap']) | (raw[:, 12] > g['payload_cap']) | (raw[:, 36] > g['mqtt_length_cap']) | (raw[:, 13] > 65535)
-        score[hard] = np.maximum(score[hard], b['threshold'] + 1.)
+        if not getattr(self.source, 'pure_ai', True):
+            score[hard] = np.maximum(score[hard], b['threshold'] + 1.)
         return score, state['divisors']
 
     def predict(self, raw, ids, core_allowed=None):
@@ -174,7 +175,8 @@ class _GovernedMixin:
                 other = [i for i in b['constant_indices'] if i != 42]
                 hard[ping] = (np.abs(raw[ping][:, other] - b['constant_values'][np.asarray(b['constant_indices']) != 42]) > 1e-6).any(1)
             hard |= (raw[:, 0] > g['frame_cap']) | (raw[:, 12] > g['payload_cap']) | (raw[:, 36] > g['mqtt_length_cap']) | (raw[:, 13] > 65535)
-            score[hard] = np.maximum(score[hard], b['threshold'] + 1.)
+            if not getattr(self.source, 'pure_ai', True):
+                score[hard] = np.maximum(score[hard], b['threshold'] + 1.)
             pred = score > b['threshold']
             div = state['divisors']
 

@@ -81,7 +81,8 @@ class FinalIDS:
         source_score = (self.source.channels(raw) / b['divisors']).max(1)
         violations = np.abs(raw[:, b['constant_indices']] - b['constant_values']) > 1e-6
         source_bad = violations.any(1)
-        source_score[source_bad] = np.maximum(source_score[source_bad], b['threshold'] + 1.)
+        if not getattr(self.source, 'pure_ai', True):
+            source_score[source_bad] = np.maximum(source_score[source_bad], b['threshold'] + 1.)
         source_pred = source_score > b['threshold']
         self.last_source_score = source_score.copy()
 
@@ -210,7 +211,8 @@ class FinalIDS:
 
         if use:
             score = (self._channels(self.active, x, mu, rec) / self.active['divisors']).max(1)
-            score[bad | ~envelope] = np.maximum(score[bad | ~envelope], b['threshold'] + 1.)
+            if not getattr(self.source, 'pure_ai', True):
+                score[bad | ~envelope] = np.maximum(score[bad | ~envelope], b['threshold'] + 1.)
             pred = score > b['threshold']
             div = self.active['divisors']
         else:

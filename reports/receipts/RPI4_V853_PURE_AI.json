@@ -1,0 +1,290 @@
+{
+  "schema": "rpi4_v853_pure_ai_v1",
+  "exit_bucket_schema": "canonical_v1",
+  "created_at_utc": "2026-12-27T13:10:57Z",
+  "hardware_host": "Ras4 (aarch64)",
+  "mode": "default_pure_ai_zero_attack_rules",
+  "limit_per_file": 0,
+  "datasets": {
+    "t3_blind": {
+      "scored_packets": 1069467,
+      "tp": 900858,
+      "fp": 6680,
+      "tn": 108129,
+      "fn": 53800,
+      "precision": 0.9926394266686354,
+      "recall": 0.9436447397916322,
+      "f1": 0.9675222157066173,
+      "fpr": 0.05818359187868547,
+      "balanced_accuracy": 0.9427305739564733,
+      "mcc": 0.7646921977123856,
+      "total_packets": 1069467,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 45270,
+          "share_all": 0.042329496842819836,
+          "scored_packets": 45270,
+          "tp": 6791,
+          "fp": 508,
+          "tn": 37971,
+          "fn": 0,
+          "precision": 0.9304014248527196,
+          "recall": 1.0,
+          "f1": 0.9639460610361958,
+          "fpr": 0.013202006289144728,
+          "balanced_accuracy": 0.9933989968554277,
+          "mcc": 0.9581848774586169
+        },
+        "exit_2": {
+          "total_packets_all": 330399,
+          "share_all": 0.3089380036971688,
+          "scored_packets": 330399,
+          "tp": 328921,
+          "fp": 1008,
+          "tn": 470,
+          "fn": 0,
+          "precision": 0.996944797213946,
+          "recall": 1.0,
+          "f1": 0.9984700614707445,
+          "fpr": 0.6820027063599459,
+          "balanced_accuracy": 0.6589986468200271,
+          "mcc": 0.5630503951002676
+        },
+        "exit_3": {
+          "total_packets_all": 693798,
+          "share_all": 0.6487324994600114,
+          "scored_packets": 693798,
+          "tp": 565146,
+          "fp": 5164,
+          "tn": 69688,
+          "fn": 53800,
+          "precision": 0.9909452753765496,
+          "recall": 0.9130780391181137,
+          "f1": 0.9504194218906611,
+          "fpr": 0.06898947255918346,
+          "balanced_accuracy": 0.9220442832794651,
+          "mcc": 0.6846178694471912
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62480,
+          "detected": 41696,
+          "recall": 0.6673495518565941
+        },
+        "mqtt_bruteforce": {
+          "total": 44122,
+          "detected": 25151,
+          "recall": 0.5700330900684466
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 63690,
+          "detected": 62904,
+          "recall": 0.9876589731512011
+        },
+        "publish_flood": {
+          "total": 160573,
+          "detected": 160573,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 11176,
+          "detected": 5620,
+          "recall": 0.5028632784538296
+        },
+        "subscribe_wildcard": {
+          "total": 60636,
+          "detected": 59761,
+          "recall": 0.9855696286034699
+        },
+        "tcp_syn_flood": {
+          "total": 13140,
+          "detected": 6312,
+          "recall": 0.480365296803653
+        },
+        "udp_flood_portscan": {
+          "total": 538841,
+          "detected": 538841,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.7742299773671493,
+      "engine_exits": {
+        "exit_1": 61832,
+        "exit_2": 330399,
+        "exit_3": 677236
+      },
+      "ee_engine_rate": 0.3667537193761004,
+      "decoder_forward_rows_total": 73333,
+      "reference_updates": 86,
+      "rollbacks": 0,
+      "windows_total": 2469,
+      "windows_pure_ai_true": 2469,
+      "forbidden_rule_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 405155,
+        "eefp_exit2_attack": 329929,
+        "physical_reference": 216374,
+        "mqtt_protocol_target_reference": 68500,
+        "eefp_exit1_normal": 37971,
+        "eefp_exit1_attack": 7299,
+        "midstream_reference": 3769,
+        "diversity_early_normal": 470
+      },
+      "throughput_pkt_s": 989.11,
+      "peak_rss_mb": 246.38,
+      "predictions_csv_sha256": "f865291fa1f35de32344cc1aca1bb80fe19c1b68ce1179142015b45c46d74c1b",
+      "wall_seconds": 1081.246,
+      "cpu_total_s": 1076.189,
+      "wait4_peak_rss_mb": 246.23,
+      "telemetry_before": {
+        "temp_c": 41.3,
+        "throttled": "0x0"
+      },
+      "telemetry_after": {
+        "temp_c": 44.8,
+        "throttled": "0x0"
+      }
+    },
+    "t4_blind_8h": {
+      "scored_packets": 1237447,
+      "tp": 649739,
+      "fp": 8532,
+      "tn": 530710,
+      "fn": 48466,
+      "precision": 0.9870387727850688,
+      "recall": 0.9305848568830072,
+      "f1": 0.9579808267894161,
+      "fpr": 0.015822209694348735,
+      "balanced_accuracy": 0.9573813235943291,
+      "mcc": 0.909042347752978,
+      "total_packets": 1237447,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 207629,
+          "share_all": 0.1677881961813314,
+          "scored_packets": 207629,
+          "tp": 4537,
+          "fp": 0,
+          "tn": 203092,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "exit_2": {
+          "total_packets_all": 238250,
+          "share_all": 0.1925334984043761,
+          "scored_packets": 238250,
+          "tp": 225592,
+          "fp": 1289,
+          "tn": 11369,
+          "fn": 0,
+          "precision": 0.9943186075519765,
+          "recall": 1.0,
+          "f1": 0.9971512112324934,
+          "fpr": 0.10183283299099384,
+          "balanced_accuracy": 0.9490835835045031,
+          "mcc": 0.9450208076276938
+        },
+        "exit_3": {
+          "total_packets_all": 791568,
+          "share_all": 0.6396783054142925,
+          "scored_packets": 791568,
+          "tp": 419610,
+          "fp": 7243,
+          "tn": 316249,
+          "fn": 48466,
+          "precision": 0.9830316291557046,
+          "recall": 0.8964569856177202,
+          "f1": 0.9377503690236879,
+          "fpr": 0.022390043648683737,
+          "balanced_accuracy": 0.9370334709845183,
+          "mcc": 0.8620226411950825
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62980,
+          "detected": 42244,
+          "recall": 0.6707526198793268
+        },
+        "mqtt_bruteforce": {
+          "total": 40431,
+          "detected": 22720,
+          "recall": 0.5619450421706117
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 46816,
+          "detected": 46590,
+          "recall": 0.9951725905673274
+        },
+        "publish_flood": {
+          "total": 92498,
+          "detected": 92498,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 8609,
+          "detected": 4327,
+          "recall": 0.5026135439656174
+        },
+        "subscribe_wildcard": {
+          "total": 68483,
+          "detected": 68137,
+          "recall": 0.9949476512419141
+        },
+        "tcp_syn_flood": {
+          "total": 8799,
+          "detected": 3634,
+          "recall": 0.41300147744061827
+        },
+        "udp_flood_portscan": {
+          "total": 369589,
+          "detected": 369589,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.767304115658177,
+      "engine_exits": {
+        "exit_1": 268120,
+        "exit_2": 238368,
+        "exit_3": 730959
+      },
+      "ee_engine_rate": 0.4093007619720279,
+      "decoder_forward_rows_total": 146761,
+      "reference_updates": 154,
+      "rollbacks": 2,
+      "windows_total": 4157,
+      "windows_pure_ai_true": 4157,
+      "forbidden_rule_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 328828,
+        "mqtt_protocol_target_reference": 316452,
+        "eefp_exit2_attack": 226881,
+        "eefp_exit1_normal": 203092,
+        "physical_reference": 142774,
+        "diversity_early_normal": 11369,
+        "eefp_exit1_attack": 4537,
+        "midstream_reference": 3514
+      },
+      "throughput_pkt_s": 930.09,
+      "peak_rss_mb": 244.63,
+      "predictions_csv_sha256": "c4bc8a2647b54a2302429180770f68c84f2ad2a1e8965850846137c175dc25f9",
+      "wall_seconds": 1330.459,
+      "cpu_total_s": 1321.8065,
+      "wait4_peak_rss_mb": 244.51,
+      "telemetry_before": {
+        "temp_c": 39.9,
+        "throttled": "0x0"
+      },
+      "telemetry_after": {
+        "temp_c": 45.2,
+        "throttled": "0x0"
+      }
+    }
+  }
+}

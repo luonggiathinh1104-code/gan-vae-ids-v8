@@ -4,15 +4,19 @@
 
 Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
 
-> **Bản khuyên dùng (Recommended — Lựa chọn 1 thống nhất sau Phản biện lần 2, 26/12/2026)**
+> **Bản khuyên dùng (Recommended — Pure-AI mặc định theo chỉ đạo GVHD 27/12/2026: `0` luật phát hiện tấn công)**
 >
-> - **Cấu hình chính (`V8.5.3 FP32`, `182.33 KiB`):** `t4_blind_8h F1=99.364%, FPR=1.577%, MCC=0.9854` (không mù với V8.5.3); `Exp 1.1b FPR=7.101%`, `Exp 1.2b F1=99.771%/FPR=4.692%`, `Exp 1.3 F1=99.254%/FPR=11.066%` (mù); `4DS` gộp `F1=98.348%, FPR=2.230%`:
+> - **Cấu hình chính mặc định (`V8.5.3 FP32 Pure-AI`, `182.33 KiB`, `0` luật tấn công):**
+>   - PC: `4DS` gộp `F1=97.934%, Recall=99.441%, FPR=2.435%, MCC=0.9655`; `Exp 1.1b FPR=7.731%`; `Exp 1.2b F1=96.762%`; `Exp 1.3 F1=96.020%`; `t4_blind_8h F1=95.798%, FPR=1.582%`.
+>   - Raspberry Pi 4 (`Ras4`, `aarch64`): `t3_blind F1=96.752%, FPR=5.818%, 989.1 pkt/s`; `t4_blind_8h F1=95.798%, FPR=1.582%, 930.1 pkt/s` *(khớp chính xác số nguyên `TP/FP/TN/FN/Decoder` với PC)*.
+>   - `Strict Pure-AI` (`--strict-pure-ai`, tắt thêm cả 4 nhánh phụ giảm báo giả): `4DS` gộp `F1=97.859%, FPR=2.539%` (`6/8` tập trùng SHA-256 tuyệt đối; chỉ `gothx_v1` +746 FP và `edge` +28 FP, `ΔFN=0` trên mọi tập).
+>   - Dùng `--legacy-attack-rules` **chỉ** khi muốn tái lập số liệu lịch sử trước ngày 27/12/2026.
 >   ```bash
 >   python V8_1_edge_int8/run_v8_edge.py --precision fp32 --ort-threads 1 \
->     --conformal-eefp --adaptive-behavior --at-v2 \
+>     --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream \
 >     --max-packets 512 --max-buffer-seconds 10.0 \
 >     --pcap datasets/eval_4ds/gothx_v1/00_mqttset_repro_normal.pcap \
->     --out outputs/demo_v853_fp32
+>     --out outputs/demo_v853_fp32_pure_ai
 >   ```
 > - **Đối chứng nén trọng số (`V8.5.3 Q8_0 W8A32`, `64.59 KiB`):** đổi `--precision fp32` → `--precision int8_ptq_mixed`.
 > - **Tái lập nhanh & kiểm định toàn bộ báo cáo T0–T12 + Phản biện lần 2:**
@@ -40,7 +44,7 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 | `V8_1Exp/` | Mô-đun giải thích XAI (`FeatureExplainer`) & gom cụm không gian ẩn (`OnlineLatentClusterer`) |
 | `T2_mqtt_testbed/` | Bộ công cụ thu/gán nhãn/khóa SHA-256 `LOCK.json` trên Raspberry Pi 4 + bằng chứng `t4_blind_8h_eval_rpi4/` & `t3_locked_receipt_20261217/` |
 | `results/` | Gói tái lập T12 (`Table1..Table16` CSV gồm đối chứng tách biến `observe` vs `guard`, `Protocol-Cohort AT`, chẩn đoán vòng 2 `Q8_0` vs `FP32` / `pre-guard AUC` / `SOC False Alerts/h` / `time_tolerance`, `Figure1..Figure9` PNG/PDF 300 DPI, `ALGORITHM_PSEUDOCODE.md`, `RESULTS_MANIFEST.json`, `35` tệp) |
-| `reports/` | Đủ 3 báo cáo Word mới nhất (`BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx`, `BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx`, `BANG_KET_QUA_TONG_QUAT_GANVAE_IDS_V8.docx`) + `receipts/` (`T3_CLEAN_LTT_ABLATION`, `eefp_conformal_clean.pkl`, `SOC_FLOW_LENGTH_ABLATION`, `T11_SHAP_CONFIRMED_ALERTS`, `EXP_1_3`, `SOC_v2`, `PYSPY`, `LIVE_CAPTURE`, `Control v2`, `v3_normauc`) |
+| `reports/` | Đủ 4 báo cáo Word mới nhất (`BAO_CAO_TRA_LOI_NHAN_XET_LAN2_GANVAE_IDS_V8.docx` gồm Mục 7 Pure-AI 27/12/2026, `BAO_CAO_DOI_CHUNG_T0_T12_GANVAE_IDS_V8.docx`, `BAO_CAO_TRA_LOI_NHAN_XET_T0_T6_GANVAE_IDS_V8.docx`, `BANG_KET_QUA_TONG_QUAT_GANVAE_IDS_V8.docx`) + `receipts/` (`V853_PURE_AI_FULL_SUITE`, `V853_STRICT_PURE_AI_FULL_SUITE`, `V853_PURE_AI_3TIER`, `RPI4_V853_PURE_AI`, `RPI4_EXIT2_REDUCED_AB`, `T3_CLEAN_LTT_ABLATION`, `eefp_conformal_clean.pkl`, `SOC_FLOW_LENGTH_ABLATION`, `T11_SHAP_CONFIRMED_ALERTS`, `EXP_1_3`, `SOC_v2`, `PYSPY`, `LIVE_CAPTURE`, `Control v2`, `v3_normauc`) |
 
 ---
 
@@ -118,7 +122,17 @@ python V8_1_edge_int8/run_v8_edge.py --precision int8_ptq_mixed --ort-threads 1 
 
 > **Phạm vi tái lập trong clone GitHub tối giản:** Mọi script `verify_*.py`, `verify_t12_results_bundle.py --dir results`, và suy luận `run_v8_edge.py` trên `datasets/exp_1_3/exp_1_3_wlan0.pcap` đều chạy độc lập ngay trong repo này. Các script tổng hợp quy mô đầy đủ (`eval_v853_unified_suite.py`, `eval_multiseed_e2e_v853.py`) cần thêm cây dữ liệu/nhãn ngoài Git (hoặc biến môi trường `GAN_VAE_GH_ROOT` trỏ về thư mục datasets của repo nghiên cứu).
 
-### Cập nhật kiểm chứng mới nhất (24/12/2026)
+### Cập nhật kiểm chứng mới nhất (27/12/2026 — Pure-AI mặc định & Pi 4 Exit-2 A/B)
+
+- **Chuyển sang `Pure-AI` mặc định (`0` luật phát hiện tấn công, theo chỉ đạo GVHD 27/12/2026):**
+  - Toàn bộ runtime (`V8_1_edge_int8/runtime/`, `V8_1Exp/runtime/`, Pi 4) đặt `pure_ai=True` làm mặc định; giữ `--legacy-attack-rules` chỉ để đối chiếu lịch sử và `--strict-pure-ai` để tắt thêm 4 nhánh phụ giảm báo giả.
+  - **PC (`V853_PURE_AI_FULL_SUITE.json`, 87/87 PASS):** `4DS` gộp **`F1=97.934% / Recall=99.441% / FPR=2.435%`** (`mqtt_ids2020_260k 95.562%`, `gothx_v1 97.768%`, `mqttset 98.046%`, `edge 99.367%`); `exp_1_1b FPR=7.731%`; `exp_1_2b F1=96.762%`; `exp_1_3 F1=96.020%`; `t4_blind_8h F1=95.798%`.
+  - **Strict Pure-AI (`V853_STRICT_PURE_AI_FULL_SUITE.json`, 94/94 PASS):** `4DS` gộp **`F1=97.859% / FPR=2.539%`** (`ΔFP=+774, ΔFN=0` — chỉ `gothx_v1 +746` và `edge +28`; 6/8 tập trùng SHA-256 tuyệt đối).
+  - **Raspberry Pi 4 (`RPI4_V853_PURE_AI.json`, 34/34 PASS, `throttled=0x0`):** `t3_blind` **`F1=96.752% / FPR=5.818% / 989.1 pkt/s / 246.38 MB`**, `t4_blind_8h` **`F1=95.798% / FPR=1.582% / 930.1 pkt/s / 244.63 MB`** (khớp chính xác PC).
+  - **Đối chứng Pi 4 `Full` vs `Reduced (--disable-eefp-exit2)` (`RPI4_EXIT2_REDUCED_AB.json`, 132/132 PASS):** `0` khác biệt phân loại, `ΔFP=ΔFN=ΔDecoder=0`, nhưng `Reduced` chậm hơn trên Pi 4 (`+19.80s / -1.91%` trên `t3_blind`, `+6.26s / -0.47%` trên `t4_blind_8h`) → giữ `EEFP Exit-2`.
+  - **Giới hạn trung thực:** dưới `Pure-AI`, 4 kịch bản bắt tay ngắn (`connect_flood`, `mqtt_bruteforce`, `slowite_dos`, `tcp_syn_flood`) giảm Recall xuống `39.50%–67.81%`, kéo `Macro-Recall(8)` xuống `~76.6%–79.0%` (`V853_PURE_AI_3TIER.json`).
+
+### Cập nhật kiểm chứng trước đó (24–26/12/2026)
 
 - **Pi 4 Phase 1 (`py-spy --native`, 100 Hz, `t3_blind`):** `ONNX Neural & Early-Exit = 14.84%` (`non-neural = 85.16%`: `Protocol 33.98%`, `AT 21.80%`, `I/O 15.76%`, `Features 7.63%`, `PCAP Parse 6.00%`, `253.39 MB` RSS).
 - **Pi 4 Phase 2 (`live capture wlan0`, 180.26s, song song `mosquitto`):** `2,267/2,267` gói, **`0` kernel drop**, **`0` queue drop**, `165.46 MB` RSS, `throttled=0x0`.

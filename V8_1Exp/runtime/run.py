@@ -85,6 +85,10 @@ def main():
     p.add_argument('--disable-early-exit', action='store_true')
     p.add_argument('--disable-eefp', action='store_true')
     p.add_argument('--disable-eefp-exit2', action='store_true')
+    p.add_argument('--pure-ai', action='store_true',
+                   help='Default (backward-compatible alias): disable attack-detection rule overrides')
+    p.add_argument('--legacy-attack-rules', action='store_true',
+                   help='Opt-in legacy comparison only: re-enable attack-detection rule overrides')
     p.add_argument('--disable-xai', action='store_true')
     p.add_argument('--no-explanations-jsonl', action='store_true')
     p.add_argument('--xai-top-k', type=int, default=3)
@@ -106,6 +110,7 @@ def main():
                                         'temporal', 'temporal_balanced'], default='bounded_routed')
     p.add_argument('--freeze-marker', type=Path, default=PROJECT / '.project_checks/FREEZE_REQUESTED.json')
     a = p.parse_args()
+    pure_ai_enabled = not bool(a.legacy_attack_rules)
 
     if a.precision is not None:
         os.environ['V8_PRECISION'] = a.precision
@@ -163,6 +168,8 @@ def main():
             early_exit=not a.disable_early_exit,
             eefp_enabled=not a.disable_eefp,
             eefp_exit2_enabled=not a.disable_eefp_exit2,
+            pure_ai=bool(pure_ai_enabled),
+            legacy_attack_rules=bool(a.legacy_attack_rules),
             xai_enabled=not a.disable_xai,
             write_explanations=not a.no_explanations_jsonl,
             xai_top_k=a.xai_top_k,
@@ -214,6 +221,7 @@ def main():
                 xai_enabled=not a.disable_xai, xai_top_k=a.xai_top_k,
                 xai_sim_threshold=a.xai_sim_threshold, xai_max_clusters=a.xai_max_clusters,
                 write_explanations=not a.no_explanations_jsonl,
+                pure_ai=bool(pure_ai_enabled),
             ),
             cursor=dict(file_index=0, byte_offset=None, next_local_packet=0, first_timestamp=None, clock_base=0.),
             next_id=0,

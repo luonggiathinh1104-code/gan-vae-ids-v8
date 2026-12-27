@@ -6,12 +6,13 @@ from runtime.protocol.reassembled_view import ReassembledInspector
 
 
 class SessionBuffer(PacketBuffer):
-    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,xai_enabled=True,xai_top_k=3,xai_sim_threshold=0.78,xai_max_clusters=32,write_explanations=True):
+    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,xai_enabled=True,xai_top_k=3,xai_sim_threshold=0.78,xai_max_clusters=32,write_explanations=True,pure_ai=True):
         if engine is None:
             from runtime.controller import build_engine
             engine=build_engine(session_mode=session_mode)
         super().__init__(engine,max_packets=max_packets,max_wait_seconds=max_wait_seconds)
         self.adaptive_flush_seconds=None if adaptive_flush_seconds is None else float(adaptive_flush_seconds)
+        self.pure_ai=bool(pure_ai)
         from runtime.protocol.mqtt_behavior import ContextInspector,BehaviorScorer
         self.inspector=ContextInspector();self.behavior_scorer=BehaviorScorer();self.session_mode=session_mode
         self.event_serial=0
@@ -23,6 +24,13 @@ class SessionBuffer(PacketBuffer):
         self.target_reference=TargetReference()
         from runtime.drift.media_target import MediaTarget
         self.media_target=MediaTarget()
+        if hasattr(self,'engine') and self.engine is not None:
+            self.engine.pure_ai=self.pure_ai
+            if hasattr(self.engine,'source') and self.engine.source is not None:
+                self.engine.source.pure_ai=self.pure_ai
+            fb=getattr(self.engine,'fallback',None)
+            if fb is not None and hasattr(fb,'source') and fb.source is not None:
+                fb.source.pure_ai=self.pure_ai
         from runtime.core.model import count_decoder_rows
         decoder=self.engine.source.vae.decoder
         decoder.measured_forward_rows=0
@@ -73,8 +81,13 @@ class SessionBuffer(PacketBuffer):
         if not self.pending:return None
         decoder_before=self.engine.source.vae.decoder.measured_forward_rows
         batch=self.pending;ids=[p[3] for p in batch]
-        behavior_scores=self.behavior_scorer.score_pending(self.inspector,ids)
-        behavior_bad=behavior_scores>1.
+        pure_ai=bool(getattr(self,'pure_ai',True))
+        if pure_ai:
+            behavior_scores=np.zeros(len(ids),dtype=np.float64)
+            behavior_bad=np.zeros(len(ids),dtype=bool)
+        else:
+            behavior_scores=self.behavior_scorer.score_pending(self.inspector,ids)
+            behavior_bad=behavior_scores>1.
         observations=[self.inspector.records.get(pid,{}) for pid in ids]
         allowed=[self.inspector.core_allowed(pid,now) and not behavior_bad[j] for j,pid in enumerate(ids)]
         physical=window_features([p[0] for p in batch],[p[1] for p in batch],[p[2] for p in batch])
@@ -135,7 +148,7 @@ class SessionBuffer(PacketBuffer):
                 row=self.inspector.behavior_sessions.get(sid,{})
                 age=now-row.get('first',now)
                 sustained=(not row.get('closed',True) or row.get('disconnect',False)) and row.get('publish',False) and age>=1. and row.get('message_count',0)>=3 and row.get('message_count',0)/max(age,1.)<=20 and row.get('client_messages',0)>=1 and row.get('server_messages',0)>=1 and (row.get('accepted',False) or (row.get('ping_requests',0)>=1 and row.get('ping_responses',0)>=1))
-                mqtt=physical[j,26]>0 and (bool(cohort[j]) or sustained) and self.inspector.core_allowed(pid,now)
+                mqtt=(not pure_ai) and physical[j,26]>0 and (bool(cohort[j]) or sustained) and self.inspector.core_allowed(pid,now)
                 # MQTT gets a late model recheck, never bypassing R743 updates.
                 link_context=o.get('link_context_ok',False)
                 permit.append(not behavior_bad[j] and not o.get('error') and rate and not own[j] and ((o.get('status') in ('not_plain_mqtt','opaque_tls') and (tcp_service or media or link_context)) or mqtt))
@@ -150,7 +163,10 @@ class SessionBuffer(PacketBuffer):
         self.engine.predecoder_quality=(pre_mask.copy(),ss)
         if hasattr(self.engine,'set_eefp_guards'):
             media_elig=np.asarray([bool(self.media_target.records.get(pid) and self.media_target.eligible(self.media_target.records[pid],now,self.inspector.media_envelope)) for pid in ids],bool)
-            self.engine.set_eefp_guards(behavior_bad,pre_error,media_elig)
+            if pure_ai:
+                self.engine.set_eefp_guards(np.zeros(len(ids),bool),np.zeros(len(ids),bool),media_elig)
+            else:
+                self.engine.set_eefp_guards(behavior_bad,pre_error,media_elig)
         if hasattr(self.engine,'set_online_refs'):
             adapt_on=bool(self.engine.fallback.adaptation)
             hard_pre=pre_error|behavior_bad
@@ -183,13 +199,13 @@ class SessionBuffer(PacketBuffer):
         result['attack'][sq]=False
         result['score'][sq]=np.minimum(result['score'][sq],ss[sq]*result['scalar_threshold'])
         result.update(session_quality_accepted=int(sq.sum()),session_quality_removed=int(sq_removed.sum()),session_quality_is_early_exit=False)
-        if self.session_mode=='guard':
+        if self.session_mode=='guard' and not pure_ai:
             result['attack'] |= error | behavior_bad
             result['score'][behavior_bad]=np.maximum(result['score'][behavior_bad],result['scalar_threshold']*behavior_scores[behavior_bad])
             result['score'][error]=np.maximum(result['score'][error],result['scalar_threshold']+1.)
         if getattr(self.engine,'collect_eefp_records',False) and getattr(self.engine,'collected_windows',None):
             self.engine.collected_windows[-1]['y3']=np.asarray(result['attack'],dtype=np.uint8)
-        result.update(mqtt_behavior_alerts=int(behavior_bad.sum()),mqtt_behavior_method='benign_context_nearest_at_buffer_flush',mqtt_behavior_confirmed_attack=False)
+        result.update(pure_ai=pure_ai,mqtt_behavior_alerts=int(behavior_bad.sum()),mqtt_behavior_method='disabled_pure_ai' if pure_ai else 'benign_context_nearest_at_buffer_flush',mqtt_behavior_confirmed_attack=False)
         records=[]
         routed=getattr(self.engine,'last_routed_mask',np.zeros(len(ids),bool))
         kinds=getattr(self.engine,'last_scorer_kind',np.asarray(['r5_reference']*len(ids)))

@@ -61,11 +61,18 @@ class MidstreamIDS:
         # Bounded context weight: at least twice the source-calibrated repeat
         # support, still requiring THIS packet's own frozen-source score to
         # cross its conditional class cutoff. Never assign a connection label.
-        weight=np.asarray([1.10 if support_count.get(sid,0)>=2*self.control_calibration.minimum_support_sessions else 1. for sid in self.control_sids])
-        controls,eligible=self.control_calibration.score(raw,self.original.base.last_source_score,contextual,a['scalar_threshold'],weight)
-        control_use=eligible&(controls>score)
-        newly_positive=control_use&(controls>a['scalar_threshold'])&~pred
-        score[control_use]=controls[control_use];pred|=score>a['scalar_threshold']
+        if getattr(self.source, 'pure_ai', True):
+            weight=np.ones(len(ids))
+            controls=np.zeros(len(ids))
+            eligible=np.zeros(len(ids),bool)
+            control_use=np.zeros(len(ids),bool)
+            newly_positive=np.zeros(len(ids),bool)
+        else:
+            weight=np.asarray([1.10 if support_count.get(sid,0)>=2*self.control_calibration.minimum_support_sessions else 1. for sid in self.control_sids])
+            controls,eligible=self.control_calibration.score(raw,self.original.base.last_source_score,contextual,a['scalar_threshold'],weight)
+            control_use=eligible&(controls>score)
+            newly_positive=control_use&(controls>a['scalar_threshold'])&~pred
+            score[control_use]=controls[control_use];pred|=score>a['scalar_threshold']
         self.last_routed_mask=use
         self.last_scorer_kind=np.where(use,'midstream_reference',self.original.last_scorer_kind).astype('<U32')
         self.last_scorer_generation=np.where(use,self.extended.last_scorer_generation,self.original.last_scorer_generation)

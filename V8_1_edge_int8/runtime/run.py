@@ -95,6 +95,12 @@ def main():
                    help='V8.2 Adaptive Behavior Gate: exempt protocol-qualified, CONNACK-accepted, rate-bounded, wildcard-free MQTT sessions from frozen offline BehaviorScorer hard-veto so online TargetReference adapts to unseen QoS 1/2 & SUBSCRIBE domains')
     p.add_argument('--at-v2', action='store_true',
                    help='V8.5.3 Adaptive-AT v2 (opt-in): retry-safe cold-start fit, 3-window disjoint bootstrap -> 6-window upgrade (uniform windowing recommended: --max-packets 512 --max-buffer-seconds 10.0), and purity-guarded single-gateway/NAT session-diversity fallback')
+    p.add_argument('--pure-ai', action='store_true',
+                   help='Default (kept as backward-compatible alias): disable all rule-based attack-detection overrides so 100%% of attack verdicts come from GAN-VAE + Online Adaptation + Early-Exit')
+    p.add_argument('--legacy-attack-rules', action='store_true',
+                   help='Opt-in legacy comparison only: re-enable rule-based attack-detection overrides (protocol_error, burst_session_anomaly, BehaviorScorer, ControlCalibration, constant/envelope unsupported clamping)')
+    p.add_argument('--strict-pure-ai', action='store_true',
+                   help='Implies Pure-AI and additionally disables all 4 benign FP-suppression helpers (SessionQuality, ProtocolProfiles, empty_push_source, ProtocolReference RTP) for strict GAN-VAE + AT + EEFP ablation')
     p.add_argument('--continuous-stream', action='store_true',
                    help='Keep live TCP/MQTT session state across consecutive rotated PCAP files and only call finish_input() after the last file')
     p.add_argument('--eefp-model', type=Path, default=None)
@@ -119,6 +125,11 @@ def main():
                                         'temporal', 'temporal_balanced'], default=None)
     p.add_argument('--freeze-marker', type=Path, default=PROJECT / '.project_checks/FREEZE_REQUESTED.json')
     a = p.parse_args()
+    if a.strict_pure_ai and a.legacy_attack_rules:
+        p.error('--strict-pure-ai cannot be combined with --legacy-attack-rules')
+    pure_ai_enabled = not bool(a.legacy_attack_rules)
+    if a.strict_pure_ai:
+        pure_ai_enabled = True
 
     cfg = load_config(a.config)
     rt_cfg = cfg['runtime']
@@ -207,6 +218,9 @@ def main():
             realtime_profile=bool(a.realtime_profile),
             adaptive_behavior=bool(a.adaptive_behavior),
             at_v2=bool(a.at_v2),
+            pure_ai=bool(pure_ai_enabled),
+            strict_pure_ai=bool(a.strict_pure_ai),
+            legacy_attack_rules=bool(a.legacy_attack_rules),
             continuous_stream=bool(a.continuous_stream),
             conformal_eefp=bool(a.conformal_eefp),
             conformal_alpha=a.conformal_alpha,
@@ -261,6 +275,8 @@ def main():
                 adaptive_flush_seconds=a.adaptive_flush_seconds,
                 adaptive_behavior=bool(a.adaptive_behavior),
                 at_v2=bool(a.at_v2),
+                pure_ai=bool(pure_ai_enabled),
+                strict_pure_ai=bool(a.strict_pure_ai),
             ),
             cursor=dict(file_index=0, byte_offset=None, next_local_packet=0, first_timestamp=None, clock_base=0.),
             next_id=0,

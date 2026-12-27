@@ -122,6 +122,29 @@ def main():
     assert m2['t4_blind_8h_comparison']['fp32']['overall_cm_exact_match'] is True
     assert m2['t4_blind_8h_comparison']['int8_ptq_mixed']['overall_cm_exact_match'] is True
     assert m2['t3_blind_status'] == 'VERIFIED_CANONICAL_ON_PI4'
+    m1_v2 = ma['major_01_v2_prequeue_rerun']
+    assert m1_v2['status'] == 'MEASURED_PREQUEUE_ON_PI4'
+
+    # Regression guard 5: live 31-min v2 receipt with true pre-queue reader_arrival_rates
+    l2_p = _resolve(
+        'outputs/rpi4_group_c/live_30min_v853_fp32_v2/LIVE_CAPTURE_REPORT.json',
+        'reports/receipts/LIVE_CAPTURE_30MIN_V2_REPORT.json',
+    )
+    a2_p = _resolve(
+        'outputs/rpi4_group_c/live_30min_v853_fp32_v2/LIVE_30MIN_PHASE_AUDIT.json',
+        'reports/receipts/LIVE_30MIN_V2_PHASE_AUDIT.json',
+    )
+    l2 = json.loads(l2_p.read_text(encoding='utf-8'))
+    a2 = json.loads(a2_p.read_text(encoding='utf-8'))
+    assert l2['elapsed_seconds'] >= 1800.0
+    assert l2['packets_ingested'] == l2['packets_emitted']
+    assert l2['reader_packets'] == l2['packets_ingested'] + l2['queue_dropped_packets']
+    assert l2['telemetry_after']['throttled'] == '0x0'
+    assert l2['mosquitto_after']['running'] is True
+    assert l2['reader_arrival_rates']['pkt_ts_peak_1s'] >= l2['processed_pkt_ts_rates']['peak_1s_pkt_s']
+    assert l2['reader_arrival_rates']['wall_peak_1s'] > l2['dequeue_rates']['peak_dequeue_rate_1s']
+    for atk in ('connect_flood', 'mqtt_malformed_fuzz', 'udp_flood_portscan', 'publish_flood'):
+        assert a2['phases'][atk]['alert_rate'] > 0.90
 
     # Regression guard 4: canonical t3_blind v2 Pi 4 rerun receipt matches v1 predictions SHA-256 bit-for-bit
     t3v2_p = _resolve(

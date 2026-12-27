@@ -1,6 +1,6 @@
 {
   "schema": "rpi4_group_c_methodology_audit_v1",
-  "generated_at_utc": "2026-12-27T04:27:27Z",
+  "generated_at_utc": "2026-12-27T05:35:37Z",
   "exit_bucket_schema_fixed": "canonical_v1",
   "original_receipt_immutable": "RPI4_V853_BENCHMARK.json",
   "major_01_live_rate_audit": {
@@ -57,6 +57,25 @@
     ],
     "true_arrival_peak_1s_including_drops": "NOT_MEASURED",
     "code_fix": "rpi4_live_capture_eval.py now records reader_arrival_rates pre-queue (including dropped packets), processed_pkt_ts_rates, and renamed dequeue_rates."
+  },
+  "major_01_v2_prequeue_rerun": {
+    "status": "MEASURED_PREQUEUE_ON_PI4",
+    "started_at_utc": "2026-12-27T05:02:16.380598+00:00",
+    "elapsed_seconds": 1860.269,
+    "reader_packets": 322538,
+    "packets_emitted": 203607,
+    "queue_dropped_packets": 118931,
+    "queue_drop_pct": 36.8735,
+    "kernel_dropped_packets": 0,
+    "reader_arrival_pkt_ts_peak_1s": 6459,
+    "reader_arrival_wall_peak_1s": 6943,
+    "processed_pkt_ts_peak_1s": 6276,
+    "peak_dequeue_rate_1s": 1686,
+    "wall_clock_p50_s": 6.056942,
+    "wall_clock_p95_s": 27.583305,
+    "wall_clock_max_s": 28.6965,
+    "clock_offset_pi_minus_pc_s": -3.308,
+    "quiet_adapted_alert_rate_aligned": 0.074959
   },
   "major_02_exit_bucket_audit": {
     "live_predictions_rows_checked": 201622,

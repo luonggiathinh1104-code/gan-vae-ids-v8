@@ -71,6 +71,16 @@ def main() -> int:
         default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 't3_canonical_v2' / 'RPI4_V853_BENCHMARK.json',
     )
     ap.add_argument(
+        '--live-v2-json',
+        type=Path,
+        default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_CAPTURE_REPORT.json',
+    )
+    ap.add_argument(
+        '--live-v2-audit-json',
+        type=Path,
+        default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_30MIN_PHASE_AUDIT.json',
+    )
+    ap.add_argument(
         '--out',
         type=Path,
         default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 'RPI4_GROUP_C_METHODOLOGY_AUDIT.json',
@@ -81,6 +91,8 @@ def main() -> int:
     pi_bench = json.loads(args.pi_bench_json.read_text(encoding='utf-8'))
     pc_uni = json.loads(args.pc_unified_json.read_text(encoding='utf-8'))
     t3_can = json.loads(args.t3_canonical_json.read_text(encoding='utf-8'))
+    live_v2 = json.loads(args.live_v2_json.read_text(encoding='utf-8'))
+    live_v2_aud = json.loads(args.live_v2_audit_json.read_text(encoding='utf-8'))
     assert t3_can.get('exit_bucket_schema') == EXIT_BUCKET_SCHEMA, (
         f'Expected exit_bucket_schema={EXIT_BUCKET_SCHEMA}, got {t3_can.get("exit_bucket_schema")}'
     )
@@ -182,6 +194,25 @@ def main() -> int:
             'emitted_wall_top5_seconds': top5_wall,
             'true_arrival_peak_1s_including_drops': 'NOT_MEASURED',
             'code_fix': 'rpi4_live_capture_eval.py now records reader_arrival_rates pre-queue (including dropped packets), processed_pkt_ts_rates, and renamed dequeue_rates.',
+        },
+        'major_01_v2_prequeue_rerun': {
+            'status': 'MEASURED_PREQUEUE_ON_PI4',
+            'started_at_utc': live_v2['started_at_utc'],
+            'elapsed_seconds': float(live_v2['elapsed_seconds']),
+            'reader_packets': int(live_v2['reader_packets']),
+            'packets_emitted': int(live_v2['packets_emitted']),
+            'queue_dropped_packets': int(live_v2['queue_dropped_packets']),
+            'queue_drop_pct': float(live_v2['queue_drop_pct']),
+            'kernel_dropped_packets': int(live_v2['tcpdump_stats']['packets_dropped_by_kernel']),
+            'reader_arrival_pkt_ts_peak_1s': int(live_v2['reader_arrival_rates']['pkt_ts_peak_1s']),
+            'reader_arrival_wall_peak_1s': int(live_v2['reader_arrival_rates']['wall_peak_1s']),
+            'processed_pkt_ts_peak_1s': int(live_v2['processed_pkt_ts_rates']['peak_1s_pkt_s']),
+            'peak_dequeue_rate_1s': int(live_v2['dequeue_rates']['peak_dequeue_rate_1s']),
+            'wall_clock_p50_s': float(live_v2['real_wall_clock_latency_s']['all_packets']['p50_s']),
+            'wall_clock_p95_s': float(live_v2['real_wall_clock_latency_s']['all_packets']['p95_s']),
+            'wall_clock_max_s': float(live_v2['real_wall_clock_latency_s']['all_packets']['max_s']),
+            'clock_offset_pi_minus_pc_s': float(live_v2_aud['clock_offset_pi_minus_pc_s']),
+            'quiet_adapted_alert_rate_aligned': float(live_v2_aud['phases']['quiet_adapted']['alert_rate']),
         },
         'major_02_exit_bucket_audit': {
             'live_predictions_rows_checked': n_rows,

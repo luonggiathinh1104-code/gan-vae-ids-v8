@@ -178,7 +178,8 @@ def build_docx(out_path: Path, root_copy: Path = None):
     liv = _jload(OUT_DIR / 'rpi4_phase1_2' / 'live_capture_wlan0' / 'LIVE_CAPTURE_REPORT.json')
     pi_gc_b = _jload(OUT_DIR / 'rpi4_group_c' / 'v853_bench' / 'RPI4_V853_BENCHMARK.json')
     pi_gc_t3v2 = _jload(OUT_DIR / 'rpi4_group_c' / 't3_canonical_v2' / 'RPI4_V853_BENCHMARK.json')
-    pi_gc_l = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_CAPTURE_REPORT.json')
+    pi_gc_l = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_CAPTURE_REPORT.json')
+    p14_ood = _jload(OUT_DIR / 'p14_isolation_forest_ood' / 'P14_ISOLATION_FOREST_OOD.json')
     _gt4f = pi_gc_b['datasets']['t4_blind_8h']['configs']['fp32']
     _gt4q = pi_gc_b['datasets']['t4_blind_8h']['configs']['int8_ptq_mixed']
     _gt3f = pi_gc_t3v2['datasets']['t3_blind']['configs']['fp32']
@@ -285,7 +286,9 @@ def build_docx(out_path: Path, root_copy: Path = None):
         ['Phân rã CPU thật (py-spy --native, 100 Hz)',
          f'ONNX Neural & Early-Exit: {pys["buckets_pct"]["ONNX Neural & Early-Exit"]:.2f}%  |  Non-neural: {100.0 - pys["buckets_pct"]["ONNX Neural & Early-Exit"]:.2f}% (Protocol {pys["buckets_pct"]["Protocol & Session Inspection"]:.2f}%, AT {pys["buckets_pct"]["Online Drift Adaptation (AT)"]:.2f}%, I/O {pys["buckets_pct"]["I/O & Orchestration"]:.2f}%, Features {pys["buckets_pct"]["Window Feature Extraction"]:.2f}%, PCAP {pys["buckets_pct"]["PCAP Read & Parsing"]:.2f}%)  |  RSS: {pys["peak_rss_mb"]:.2f} MB'],
         ['Chạy trực tiếp trên Pi 4 (live capture wlan0)',
-         f'Phiên ngắn 180.26s ({liv["packets_ingested"]:,}/{liv["packets_emitted"]:,} gói, 0 drop, 621 cảnh báo không nhãn, {liv["peak_rss_mb"]:.2f} MB)  |  Phiên 31 phút (1,860.2s, 4 tấn công, V8.5.3 FP32): tcpdump={pi_gc_l["tcpdump_stats"]["packets_captured"]:,} ({pi_gc_l["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop), xử lý={pi_gc_l["packets_emitted"]:,} (62.22%), queue_drop={pi_gc_l["queue_dropped_packets"]:,} (37.78%; peak_dequeue_rate=1,699 vs pkt_ts_peak=6,495 pkt/s, đến thực=NOT_MEASURED), wall-clock p50={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p50_s"]:.2f}s / p95={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p95_s"]:.2f}s / max={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s, {pi_gc_l["peak_rss_mb"]:.2f} MB RSS — chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao'],
+         f'Phiên ngắn 180.26s ({liv["packets_ingested"]:,}/{liv["packets_emitted"]:,} gói, 0 drop, 621 cảnh báo không nhãn, {liv["peak_rss_mb"]:.2f} MB)  |  Phiên 31 phút v2 pre-queue ({pi_gc_l["elapsed_seconds"]:.1f}s, 4 tấn công, V8.5.3 FP32): tcpdump={pi_gc_l["reader_packets"]:,} ({pi_gc_l["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop), xử lý={pi_gc_l["packets_emitted"]:,} (63.13%), queue_drop={pi_gc_l["queue_dropped_packets"]:,} ({pi_gc_l["queue_drop_pct"]:.2f}%; reader_arrival={pi_gc_l["reader_arrival_rates"]["pkt_ts_peak_1s"]:,} ts / {pi_gc_l["reader_arrival_rates"]["wall_peak_1s"]:,} wall pkt/s vs dequeue={pi_gc_l["dequeue_rates"]["peak_dequeue_rate_1s"]:,} pkt/s), wall-clock p50={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p50_s"]:.2f}s / p95={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p95_s"]:.2f}s / max={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s, {pi_gc_l["peak_rss_mb"]:.2f} MB RSS — chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao'],
+        ['Phân tích IF v2 ngoài miền (P1.4, OOD)',
+         f'Oracle tĩnh @ FPR≤5%: Edge 82.28%, IDS2020 0.00%, GothX 0.06%, MQTTset 69.62% (lệch flow.mqtt_publish_count 18.66σ), t4_blind_8h 68.99% (5/8 tấn công có score p50 thấp hơn benign p50; chỉ udp_flood 100%)'],
         ['Benchmark V8.5.3 thật trên Pi 4 (aarch64)',
          f't4_blind_8h: FP32 {_gt4f["f1"]*100:.3f}%/{_gt4f["fpr"]*100:.3f}% ({_gt4f["throughput_pkt_s"]:.1f} pkt/s, khớp số nguyên PC; canonical Exit-2=10.149%) & Q8_0 {_gt4q["throughput_pkt_s"]:.1f} pkt/s  |  t3_blind v2 (SHA trùng khít v1, exit_bucket_utils.py): FP32 {_gt3f["f1"]*100:.3f}%/{_gt3f["fpr"]*100:.3f}% ({_gt3f["throughput_pkt_s"]:.1f} pkt/s, Exit-1=0.108%, Exit-2=63.717% [TN=574], Exit-3=7.120%) & Q8_0 {_gt3q["f1"]*100:.3f}%/{_gt3q["fpr"]*100:.3f}% ({_gt3q["throughput_pkt_s"]:.1f} pkt/s, Exit-2=90.095% [TN=104])'],
         ['Hạng mục chưa đo (thiếu phần cứng)',
@@ -509,7 +512,7 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '99.364%', '1.577%', t4_f1_tok, e13_f1_tok, '0-overlap', 'source_nominal 113', 'warming_up 501', 'adapted 937',
         '33.03%', '28.23%', '18.81%', 'LOCK_v2.json',
         '368.0 ms', '2,208.1 ms', '10,000.0 ms', 'chưa cô lập tuyệt đối riêng GAN-VAE',
-        '933.8', '99.640%', '5.585%', '122,418', '1,699', '6,495', '37.78%', '25.61s', '10.149%', '63.717%', '90.095%', 'exit_bucket_utils.py',
+        '933.8', '99.640%', '5.585%', '118,931', '6,459', '6,943', '1,686', '36.87%', '28.70s', '10.149%', '63.717%', '90.095%', '18.66σ', 'exit_bucket_utils.py',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'

@@ -376,6 +376,9 @@ def build_report(out_path: Path, root_copy: Path = None):
     pi_gc_audit = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_30MIN_PHASE_AUDIT.json')
     pi_gc_ma = _jload(OUT_DIR / 'rpi4_group_c' / 'RPI4_GROUP_C_METHODOLOGY_AUDIT.json')
     pi_gc_t3v2 = _jload(OUT_DIR / 'rpi4_group_c' / 't3_canonical_v2' / 'RPI4_V853_BENCHMARK.json')
+    pi_gc_l2 = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_CAPTURE_REPORT.json')
+    pi_gc_a2 = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_30MIN_PHASE_AUDIT.json')
+    p14_ood = _jload(OUT_DIR / 'p14_isolation_forest_ood' / 'P14_ISOLATION_FOREST_OOD.json')
     _ma1 = pi_gc_ma['major_01_live_rate_audit']
     _ma2 = pi_gc_ma['major_02_exit_bucket_audit']
     _pi_t4_fp = pi_gc_bench['datasets']['t4_blind_8h']['configs']['fp32']
@@ -465,8 +468,8 @@ def build_report(out_path: Path, root_copy: Path = None):
          f'Đã điền đầy đủ trên cả t3_blind (89.26%, Always-Attack F1=94.33%) và t4_blind_8h (56.42%, Always-Attack F1=72.14%): V8.5.3 FP32 F1={_pct(v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["f1"],3)}, FPR={_pct(v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["fpr"],3)}, MCC={v853_uni["t4_blind_8h"]["configs"]["v853_fp32"]["mcc"]:.4f}.',
          'Bảng 2.1, 3.2 | V853_UNIFIED_SUITE.json', 'ĐẠT'),
         ('P1.4', 'Ưu tiên 1', 'Giải thích ROC-AUC < 0.5 & kiểm tra lại Isolation Forest (mục 2.3, 3.4)',
-         f'Đã chứng minh đảo chiều điểm do lệch miền; đã sửa IF sang models_v2 (Edge F1={_pct(if_v2_edge["f1"],2)}, FPR={_pct(if_v2_edge["fpr"],2)}), đồng thời bổ sung tách từng tập 4DS (IDS2020 4.62%, GothX 0.16%, MQTTset 0.00%) và giải thích thất bại ngoài miền.',
-         'Bảng 2.3, Hình 2, Bảng 3.1b, 3.3 | models_v2', 'ĐẠT MỘT PHẦN'),
+         f'Đã chứng minh đảo chiều điểm do lệch miền; sửa IF sang models_v2 (Edge F1={_pct(if_v2_edge["f1"],2)}, FPR={_pct(if_v2_edge["fpr"],2)}) VÀ hoàn tất phân tích OOD định lượng trên cả 5 tập (Bảng 3.3b, P14_ISOLATION_FOREST_OOD.json): oracle tĩnh @ FPR≤5% vẫn chỉ đạt 0.00% (IDS2020) và 0.06% (GothX); trên t4_blind_8h 5/8 tấn công có score p50 thấp hơn benign p50 (chỉ udp_flood đạt 100%). Chứng minh sụp đổ OOD là lỗi biểu diễn/dịch chuyển miền (benign mqtt_publish_count lệch 18.66σ trên MQTTset), không chỉ do ngưỡng.',
+         'Bảng 2.3, Hình 2, Bảng 3.3, 3.3b | P14_ISOLATION_FOREST_OOD.json', 'ĐẠT'),
         ('P1.5', 'Ưu tiên 1', 'Thêm nhóm baseline có hiệu chỉnh ngưỡng không nhãn (mục 3.1)',
          '3 tầng đối chứng công bằng trên t4_blind_8h (SCIENTIFIC_CONTROLS_REPORT_v2.json): Protocol-Routed Cohort AT đưa PlainAE/PlainVAE lên F1=71.72%/MCC=0.5625 (observe) và F1=92.66%/MCC=0.8437 (+guard, FPR=3.95%) vs V8.5.3 FP32 F1=99.364%/MCC=0.9854.',
          'Bảng 3.1, 3.2 | SCIENTIFIC_CONTROLS_REPORT_v2.json', 'ĐẠT'),
@@ -499,8 +502,8 @@ def build_report(out_path: Path, root_copy: Path = None):
          'NOT_MEASURED — chưa có cảm biến INA219 hoặc đồng hồ USB có ghi log trên admin@Ras4. Không ước lượng hay bịa số.',
          'Mục 6 (dòng T5.2)', 'CHƯA LÀM (THIẾU THIẾT BỊ)'),
         ('P2.8', 'Ưu tiên 2', 'Tốc độ gói đỉnh khi flood & phiên chạy trực tiếp (mục 3.3)',
-         f'Đã đạt yêu cầu lần 1 (180.26s, {live_rep["tcpdump_stats"]["packets_captured"]:,} gói, 0 drop) và đã chạy phiên live 31 phút (wlan0, V8.5.3 FP32, 4 tấn công: {_ma1["reader_packets"]:,} tcpdump, 0 kernel drop, {_ma1["packets_emitted"]:,} xử lý [62.22%], mất hàng đợi {_ma1["queue_dropped_packets"]:,} gói [{_ma1["queue_drop_pct"]:.2f}%]). Kiểm toán MAJOR-01: peak_dequeue_rate={_ma1["peak_dequeue_rate_1s"]:,} pkt/s (đếm sau hàng đợi) vs processed_pkt_ts_peak_1s={_ma1["processed_pkt_ts_peak_1s"]:,} pkt/s (cận dưới; tốc độ đến thực gồm gói rơi=NOT_MEASURED, đã sửa bộ đếm pre-queue trong rpi4_live_capture_eval.py). Với p50=7.09s/p95=24.55s/max=25.61s và mất 37.78%, hệ thống chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao; tỷ lệ 96.41%–99.70% chỉ là tỷ lệ cảnh báo trên gói đã xử lý.',
-         'Bảng 1.6, 1.7, 1.7b | RPI4_GROUP_C_METHODOLOGY_AUDIT.json', 'ĐẠT MỘT PHẦN'),
+         f'Đã đạt yêu cầu lần 1 (180.26s, 2,267 gói, 0 drop) VÀ chạy lại phiên live 31 phút v2 trên Pi 4 với bộ đếm pre-queue (MAJOR-01 đã đóng về mặt đo lường: {pi_gc_l2["reader_packets"]:,} tcpdump, 0 kernel drop, {pi_gc_l2["packets_emitted"]:,} xử lý [63.13%], mất hàng đợi {pi_gc_l2["queue_dropped_packets"]:,} [{pi_gc_l2["queue_drop_pct"]:.2f}%]; reader_arrival_rates thực={pi_gc_l2["reader_arrival_rates"]["pkt_ts_peak_1s"]:,} pkt/s ts / {pi_gc_l2["reader_arrival_rates"]["wall_peak_1s"]:,} pkt/s wall vs dequeue={pi_gc_l2["dequeue_rates"]["peak_dequeue_rate_1s"]:,} pkt/s). Tuy nhiên do vẫn mất 36.87% khi bão UDP và độ trễ p95={pi_gc_l2["real_wall_clock_latency_s"]["all_packets"]["p95_s"]:.2f}s / max={pi_gc_l2["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s, hệ thống chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao.',
+         'Bảng 1.6, 1.7, 1.7b | LIVE_CAPTURE_30MIN_V2_REPORT.json', 'ĐẠT MỘT PHẦN'),
         ('P2.9', 'Ưu tiên 2', 'Đo phân rã CPU bằng py-spy trên cùng tập với ablation (mục 5)',
          f'py-spy --native (100 Hz) trên admin@Ras4 cùng tập t3_blind ({pyspy_rep["packets_emitted"]:,} gói, {pyspy_rep["total_samples"]:,} mẫu): ONNX+EE={pyspy_onnx_pct:.2f}% (non-neural {pyspy_non_onnx_pct:.2f}%).',
          'Bảng 5.1 (dòng 8), 5.2 | PYSPY_BREAKDOWN_REPORT.json', 'ĐẠT'),
@@ -877,29 +880,32 @@ def build_report(out_path: Path, root_copy: Path = None):
         meta_note=f'Bảng 1.7 | Nguồn: outputs/rpi4_phase1_2/live_capture_wlan0/LIVE_CAPTURE_REPORT.json ({live_rep["started_at_utc"][:19]}Z, Pi 4 4GB, lặp=1). Ghi chú: số reference_updates=0 trong JSON gốc do lệch tên khóa (đã sửa trong rpi4_live_capture_eval.py); giá trị thực từ live_windows.jsonl là {live_ref_refreshed} lần refresh tại W04/05/06/07/11.',
     )
 
-    _lg_ph = pi_gc_audit['phases']
-    _lg_rwl = pi_gc_live['real_wall_clock_latency_s']
-    _lg_mb = pi_gc_live['mosquitto_before']['processes'][0]
-    _lg_ma = pi_gc_live['mosquitto_after']['processes'][0]
+    _lg_ph = pi_gc_a2['phases']
+    _lg_rwl = pi_gc_l2['real_wall_clock_latency_s']
+    _lg_mb = pi_gc_l2['mosquitto_before']['processes'][0]
+    _lg_ma = pi_gc_l2['mosquitto_after']['processes'][0]
+    _lg_rar = pi_gc_l2['reader_arrival_rates']
+    _lg_ppr = pi_gc_l2['processed_pkt_ts_rates']
+    _lg_dqr = pi_gc_l2['dequeue_rates']
     _lg_rows = [
-        ['Thời lượng / Cấu hình', f'{pi_gc_live["elapsed_seconds"]:.1f} s (≈31 phút) | V8.5.3 FP32 | 512/10s | AF=2s | ort_threads=1', f'Mosquitto PID {_lg_mb["pid"]}: RSS {_lg_mb["rss_mb"]:.2f} → {_lg_ma["rss_mb"]:.2f} MB; {pi_gc_live["telemetry_before"]["temp_c"]:.1f}→{pi_gc_live["telemetry_after"]["temp_c"]:.1f}°C ({pi_gc_live["telemetry_after"]["throttled"]})'],
-        ['Lưu lượng / Rơi gói / RSS', f'tcpdump={_ma1["reader_packets"]:,} | IDS={_ma1["packets_emitted"]:,} (62.22%) | kernel_drop={pi_gc_live["tcpdump_stats"]["packets_dropped_by_kernel"]} | queue_drop={_ma1["queue_dropped_packets"]:,} ({_ma1["queue_drop_pct"]:.2f}%)', f'peak_dequeue_rate={_ma1["peak_dequeue_rate_1s"]:,} pkt/s; processed_pkt_ts_peak_1s={_ma1["processed_pkt_ts_peak_1s"]:,} pkt/s (tốc độ đến thực gồm gói rơi=NOT_MEASURED); Peak RSS={pi_gc_live["peak_rss_mb"]:.2f} MB; queue max={pi_gc_live["max_queue_depth"]:,}/{pi_gc_live["queue_size"]:,}'],
-        ['Độ trễ thực wall-clock (toàn phiên)', f'Tất cả: p50={_lg_rwl["all_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["all_packets"]["p95_s"]:.2f}s | p99={_lg_rwl["all_packets"]["p99_s"]:.2f}s | max={_lg_rwl["all_packets"]["max_s"]:.2f}s', f'Nhóm alert ({_lg_rwl["alert_packets"]["count"]:,}): p50={_lg_rwl["alert_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["alert_packets"]["p95_s"]:.2f}s | max={_lg_rwl["alert_packets"]["max_s"]:.2f}s'],
+        ['Thời lượng / Cấu hình (v2 pre-queue)', f'{pi_gc_l2["elapsed_seconds"]:.1f} s (≈31 phút) | V8.5.3 FP32 | 512/10s | AF=2s | ort_threads=1', f'Mosquitto PID {_lg_mb["pid"]}: RSS {_lg_mb["rss_mb"]:.2f} → {_lg_ma["rss_mb"]:.2f} MB; {pi_gc_l2["telemetry_before"]["temp_c"]:.1f}→{pi_gc_l2["telemetry_after"]["temp_c"]:.1f}°C ({pi_gc_l2["telemetry_after"]["throttled"]})'],
+        ['Lưu lượng / Rơi gói / RSS', f'tcpdump={pi_gc_l2["reader_packets"]:,} | IDS={pi_gc_l2["packets_emitted"]:,} (63.13%) | kernel_drop={pi_gc_l2["tcpdump_stats"]["packets_dropped_by_kernel"]} | queue_drop={pi_gc_l2["queue_dropped_packets"]:,} ({pi_gc_l2["queue_drop_pct"]:.2f}%)', f'reader_arrival={_lg_rar["pkt_ts_peak_1s"]:,} ts / {_lg_rar["wall_peak_1s"]:,} wall pkt/s; processed_ts={_lg_ppr["peak_1s_pkt_s"]:,}; dequeue={_lg_dqr["peak_dequeue_rate_1s"]:,} pkt/s; RSS={pi_gc_l2["peak_rss_mb"]:.2f} MB'],
+        ['Độ trễ thực wall-clock (toàn phiên v2)', f'Tất cả: p50={_lg_rwl["all_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["all_packets"]["p95_s"]:.2f}s | p99={_lg_rwl["all_packets"]["p99_s"]:.2f}s | max={_lg_rwl["all_packets"]["max_s"]:.2f}s', f'Nhóm alert ({_lg_rwl["alert_packets"]["count"]:,}): p50={_lg_rwl["alert_packets"]["p50_s"]:.2f}s | p95={_lg_rwl["alert_packets"]["p95_s"]:.2f}s | max={_lg_rwl["alert_packets"]["max_s"]:.2f}s'],
         ['Warm-up (W1–W3)', f'{_lg_ph["warmup"]["packets"]:,} gói | {_lg_ph["warmup"]["alerts"]:,} cảnh báo ({_pct(_lg_ph["warmup"]["alert_rate"],2)})', f'Lat p50/p95/max = {_lg_ph["warmup"]["lat_p50_s"]:.2f}s / {_lg_ph["warmup"]["lat_p95_s"]:.2f}s / {_lg_ph["warmup"]["lat_max_s"]:.2f}s'],
-        ['Quiet adapted (nền xen kẽ)', f'{_lg_ph["quiet_adapted"]["packets"]:,} gói | {_lg_ph["quiet_adapted"]["alerts"]:,} cảnh báo ({_pct(_lg_ph["quiet_adapted"]["alert_rate"],2)})', f'Lat p50/p95/max = {_lg_ph["quiet_adapted"]["lat_p50_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_p95_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_max_s"]:.2f}s'],
+        ['Quiet adapted (căn đồng hồ −3.308s)', f'{_lg_ph["quiet_adapted"]["packets"]:,} gói | {_lg_ph["quiet_adapted"]["alerts"]:,} cảnh báo ({_pct(_lg_ph["quiet_adapted"]["alert_rate"],2)})', f'Lat p50/p95/max = {_lg_ph["quiet_adapted"]["lat_p50_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_p95_s"]:.2f}s / {_lg_ph["quiet_adapted"]["lat_max_s"]:.2f}s'],
         ['connect_flood (30s)', f'{_lg_ph["connect_flood"]["packets"]:,} gói | {_lg_ph["connect_flood"]["alerts"]:,} ({_pct(_lg_ph["connect_flood"]["alert_rate"],2)})', f'0 queue drop | Lat p50/p95/max = {_lg_ph["connect_flood"]["lat_p50_s"]:.2f}s / {_lg_ph["connect_flood"]["lat_p95_s"]:.2f}s / {_lg_ph["connect_flood"]["lat_max_s"]:.2f}s'],
         ['mqtt_malformed_fuzz (30s)', f'{_lg_ph["mqtt_malformed_fuzz"]["packets"]:,} gói | {_lg_ph["mqtt_malformed_fuzz"]["alerts"]:,} ({_pct(_lg_ph["mqtt_malformed_fuzz"]["alert_rate"],2)})', f'0 queue drop | Lat p50/p95/max = {_lg_ph["mqtt_malformed_fuzz"]["lat_p50_s"]:.2f}s / {_lg_ph["mqtt_malformed_fuzz"]["lat_p95_s"]:.2f}s / {_lg_ph["mqtt_malformed_fuzz"]["lat_max_s"]:.2f}s'],
-        ['udp_flood_portscan (30s)', f'{_lg_ph["udp_flood_portscan"]["packets"]:,} gói | {_lg_ph["udp_flood_portscan"]["alerts"]:,} ({_pct(_lg_ph["udp_flood_portscan"]["alert_rate"],2)})', f'Toàn bộ 122,418 queue drop ở W#0195..W#0254 | Lat p50/max = {_lg_ph["udp_flood_portscan"]["lat_p50_s"]:.2f}s / {_lg_ph["udp_flood_portscan"]["lat_max_s"]:.2f}s'],
+        ['udp_flood_portscan (30s)', f'{_lg_ph["udp_flood_portscan"]["packets"]:,} gói | {_lg_ph["udp_flood_portscan"]["alerts"]:,} ({_pct(_lg_ph["udp_flood_portscan"]["alert_rate"],2)})', f'Toàn bộ {pi_gc_l2["queue_dropped_packets"]:,} queue drop | Lat p50/max = {_lg_ph["udp_flood_portscan"]["lat_p50_s"]:.2f}s / {_lg_ph["udp_flood_portscan"]["lat_max_s"]:.2f}s'],
         ['publish_flood (30s)', f'{_lg_ph["publish_flood"]["packets"]:,} gói | {_lg_ph["publish_flood"]["alerts"]:,} ({_pct(_lg_ph["publish_flood"]["alert_rate"],2)})', f'0 queue drop mới | Lat p50/p95/max = {_lg_ph["publish_flood"]["lat_p50_s"]:.2f}s / {_lg_ph["publish_flood"]["lat_p95_s"]:.2f}s / {_lg_ph["publish_flood"]["lat_max_s"]:.2f}s'],
     ]
     add_styled_table(
         doc,
-        ['Pha / Chỉ tiêu live 31 phút (wlan0, V8.5.3 FP32)', 'Kết quả thực đo (Pi 4, 4 tấn công)', 'Độ trễ thực & hành vi bão hòa hàng đợi'],
+        ['Pha / Chỉ tiêu live 31 phút v2 (wlan0, V8.5.3 FP32)', 'Kết quả thực đo (Pi 4, pre-queue)', 'Độ trễ thực & hành vi bão hòa hàng đợi'],
         _lg_rows,
         col_widths_cm=[5.2, 6.2, 6.4],
         font_size=7.6,
         highlight_rows={1, 2, 5, 6, 8},
-        meta_note=f'Bảng 1.7b | Nguồn: outputs/rpi4_group_c/live_30min_v853_fp32/LIVE_CAPTURE_REPORT.json, LIVE_30MIN_PHASE_AUDIT.json & RPI4_GROUP_C_METHODOLOGY_AUDIT.json ({pi_gc_live["started_at_utc"][:19]}Z→{pi_gc_live["finished_at_utc"][:19]}Z, Pi 4 4GB, lặp=1, ±1.5s pha tấn công, EE={pi_gc_live["early_exit_rate"]*100:.2f}%, ref_updates={pi_gc_live["reference_updates"]}, rollbacks={pi_gc_live["rollbacks"]}). Diễn giải trung thực (MAJOR-01): (1) Tỷ lệ mất 37.78% (122,418/324,040) và độ trễ p95=24.55s / max=25.61s cho thấy hệ thống chưa đáp ứng đầy đủ yêu cầu thời gian thực dưới bão tải cao. (2) Bộ đếm cũ 1,699 pkt/s là peak_dequeue_rate (sau hàng đợi), còn theo timestamp gốc của riêng các gói đã xử lý đạt tới 6,495 pkt/s (tốc độ đến thực gồm gói rơi = NOT_MEASURED; đã sửa bộ đếm pre-queue trong rpi4_live_capture_eval.py). (3) Các tỷ lệ 96.41%–99.70% chỉ là tỷ lệ cảnh báo trên gói đã xử lý (chưa phải Recall toàn luồng) và 9.62% chưa phải FPR có nhãn độc lập; chưa quy toàn bộ việc mất gói cho riêng 1 nhân ARM64 khi chưa phân rã chi phí xử lý và hàng đợi.',
+        meta_note=f'Bảng 1.7b | Nguồn: outputs/rpi4_group_c/live_30min_v853_fp32_v2/LIVE_CAPTURE_REPORT.json & LIVE_30MIN_PHASE_AUDIT.json ({pi_gc_l2["started_at_utc"][:19]}Z→{pi_gc_l2["finished_at_utc"][:19]}Z, Pi 4 4GB, EE={pi_gc_l2["early_exit_rate"]*100:.2f}%, ref_updates={pi_gc_l2["reference_updates"]}, rollbacks={pi_gc_l2["rollbacks"]}; đối chiếu lịch sử v1: 122,418/324,040=37.78%, peak_dequeue_rate=1,699 pkt/s, processed_ts=6,495 pkt/s). Đã đo TRỰC TIẾP tốc độ đến trước hàng đợi (MAJOR-01 đã đóng về đo lường): reader_arrival_rates={_lg_rar["pkt_ts_peak_1s"]:,} pkt/s (ts) / {_lg_rar["wall_peak_1s"]:,} pkt/s (wall) vs peak_dequeue_rate={_lg_dqr["peak_dequeue_rate_1s"]:,} pkt/s. Căn đồng hồ Pi vs PC độc lập qua ssh date (pi − pc = {pi_gc_a2["clock_offset_pi_minus_pc_s"]:.3f}s, ±1.5s; giữ raw unaligned trong JSON). Giới hạn trung thực: mất 36.87% khi bão UDP và độ trễ p95=27.58s / max=28.70s cho thấy chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao; tỷ lệ 96.74%–99.67% chỉ tính trên gói đã xử lý (chưa phải Recall toàn luồng), và 7.50% chưa phải FPR có nhãn độc lập.',
     )
 
     add_h2(doc, '1.5. Mô tả đầy đủ t3_blind và Bảng 1 tổng hợp 8 tập dữ liệu')
@@ -1387,6 +1393,31 @@ def build_report(out_path: Path, root_copy: Path = None):
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
         highlight_rows={1},
         meta_note='Bảng 3.3 | Nguồn: t4_4ds_pc (v1), t4_4ds_pc_v2 (v2), t4_blind8h_pc & T4_MODELS_MANIFEST.json. Trên t4_blind_8h, IF v2 đạt MacRec(8)=12.50% (chỉ bắt được UDP flood).',
+    )
+    _p14_rows = []
+    for _dsn in ('edge', 'mqtt_ids2020_260k', 'gothx_v1', 'mqttset', 't4_blind_8h'):
+        _dv = p14_ood['datasets'][_dsn]
+        _cm = _dv['edge_threshold_metrics']
+        _ob = _dv['oracle_static_ceiling']['oracle_best_f1']
+        _o5 = _dv['oracle_static_ceiling']['oracle_f1_at_fpr_le_5pct']
+        _p14_rows.append([
+            _dsn,
+            f'{_pct(_cm["f1"],2)} / {_pct(_cm["fpr"],2)}',
+            f'{_dv["score_dist_benign"]["p50"]:+.4f} / {_dv["score_dist_attack"]["p50"]:+.4f}',
+            f'{_dv["cohen_d"]:+.3f}',
+            f'{_dv["roc_auc"]:.4f}',
+            f'{_pct(_ob["f1"],2)} ({_pct(_ob["fpr"],1)})',
+            f'{_pct(_o5["f1"],2)}' if _o5 else 'N/A',
+        ])
+    add_styled_table(
+        doc,
+        ['Tập dữ liệu\n(IF v2, P1.4)', 'Edge-thr\nF1 / FPR', 'Ben / Atk\nscore p50', 'Cohen d', 'ROC-AUC', 'Oracle Best F1\n(tại FPR)', 'Oracle F1\n@ FPR≤5%'],
+        _p14_rows,
+        col_widths_cm=[2.8, 2.5, 2.9, 1.7, 1.8, 3.2, 2.9],
+        font_size=7.6,
+        alignments=[WD_ALIGN_PARAGRAPH.LEFT] + [WD_ALIGN_PARAGRAPH.RIGHT] * 6,
+        highlight_rows={0, 4},
+        meta_note='Bảng 3.3b | Nguồn: P14_ISOLATION_FOREST_OOD.json (PC, 27/12/2026, khớp 100% số nguyên TP/FP/TN/FN với T4_BENCHMARK_REPORT.json). Phân rã t4_blind_8h: 5/8 tấn công có score p50 thấp hơn cả benign p50 (connect_flood −0.1093, mqtt_bruteforce −0.1006, slowite_dos −0.0984, mqtt_malformed_fuzz −0.0603, subscribe_wildcard −0.0368); chỉ udp_flood_portscan đạt 100% recall (+0.0348). Đặc trưng benign lệch mạnh nhất: flow.mqtt_publish_count (MQTTset 18.66σ, t4 12.02σ). Kết luận: sụp đổ OOD của IF v2 là lỗi chồng lấn/đảo chiều biểu diễn dưới lệch miền, không chỉ do đặt sai ngưỡng.',
     )
     add_para(
         doc,

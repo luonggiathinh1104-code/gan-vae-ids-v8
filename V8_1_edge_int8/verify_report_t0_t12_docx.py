@@ -47,7 +47,7 @@ def main():
         'source_nominal=113/113', 'warming_up=501/630', 'adapted=937/14,786', '90.45s',
         '65.30%', 'chưa tách riêng tác động của việc dùng chung giao diện Wi-Fi',
         '368.0ms', '2,208.1ms', '10,000.0ms', 'chưa loại bỏ hoàn toàn tầng giao thức',
-        'Bảng P.10', '933.8', '99.640%', '5.585%', '122,418', '1,699', '6,495', '37.78%', 'peak_dequeue_rate', '10.149%', '63.717%', '90.095%', 'RPI4_V853_T3_CANONICAL_V2.json', 'exit_bucket_utils.py',
+        'Bảng P.10', '933.8', '99.640%', '5.585%', '122,418', '1,699', '6,495', '37.78%', '6,459', '6,943', '118,931', '36.87%', '18.66σ', 'peak_dequeue_rate', '10.149%', '63.717%', '90.095%', 'RPI4_V853_T3_CANONICAL_V2.json', 'exit_bucket_utils.py',
     ):
         assert marker in combined, f'Missing required section/marker: {marker}'
     assert 'PENDING' not in combined, 'Found leftover PENDING marker!'

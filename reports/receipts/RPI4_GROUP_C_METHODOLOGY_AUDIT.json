@@ -1,6 +1,6 @@
 {
   "schema": "rpi4_group_c_methodology_audit_v1",
-  "generated_at_utc": "2026-12-26T16:31:57Z",
+  "generated_at_utc": "2026-12-27T04:27:27Z",
   "exit_bucket_schema_fixed": "canonical_v1",
   "original_receipt_immutable": "RPI4_V853_BENCHMARK.json",
   "major_01_live_rate_audit": {
@@ -182,8 +182,126 @@
         }
       }
     },
-    "t3_blind_status": "OVERALL_VERIFIED_PER_EXIT_NEEDS_PI4_CANONICAL_RERUN",
-    "t3_blind_note": "Original Pi 4 run omitted --keep-csv so t3_blind/*/predictions.csv is not retained on disk. Overall TP/FP/TN/FN, F1, FPR, MCC, throughput, RSS, and engine_exits are unaffected; only per_exit_scorer FPR requires a canonical Pi 4 rerun with exit_bucket_utils.py.",
+    "t3_blind_comparison": {
+      "fp32": {
+        "overall_cm_exact_match": true,
+        "engine_exits_exact_match": true,
+        "predictions_csv_sha256_exact_match": true,
+        "predictions_csv_sha256": "fa0073230943e0bbc4f2f6197d3c42bd386f29b0e4960eebb0dfdeda0ba55feb",
+        "pi_v2_canonical": {
+          "exit_1": {
+            "tp": 131432,
+            "fp": 41,
+            "tn": 37865,
+            "fn": 0,
+            "scored_packets": 169338,
+            "fpr": 0.0010816229620640532
+          },
+          "exit_2": {
+            "tp": 197490,
+            "fp": 1008,
+            "tn": 574,
+            "fn": 0,
+            "scored_packets": 199072,
+            "fpr": 0.6371681415929203
+          },
+          "exit_3": {
+            "tp": 625253,
+            "fp": 5363,
+            "tn": 69958,
+            "fn": 483,
+            "scored_packets": 701057,
+            "fpr": 0.07120192243862933
+          }
+        },
+        "pi_v1_legacy": {
+          "exit_1": {
+            "tp": 131432,
+            "fp": 41,
+            "tn": 37865,
+            "fn": 0,
+            "scored_packets": 169338,
+            "fpr": 0.0010816229620640532
+          },
+          "exit_2": {
+            "tp": 197490,
+            "fp": 1008,
+            "tn": 0,
+            "fn": 0,
+            "scored_packets": 198498,
+            "fpr": 1.0
+          },
+          "exit_3": {
+            "tp": 625253,
+            "fp": 5363,
+            "tn": 70532,
+            "fn": 483,
+            "scored_packets": 701631,
+            "fpr": 0.07066341656235589
+          }
+        }
+      },
+      "int8_ptq_mixed": {
+        "overall_cm_exact_match": true,
+        "engine_exits_exact_match": true,
+        "predictions_csv_sha256_exact_match": true,
+        "predictions_csv_sha256": "45401fc80aca560e5732b1db7875fbd4f7f9387e93e3b043e52ee0bcd1a863dc",
+        "pi_v2_canonical": {
+          "exit_1": {
+            "tp": 131432,
+            "fp": 41,
+            "tn": 37865,
+            "fn": 0,
+            "scored_packets": 169338,
+            "fpr": 0.0010816229620640532
+          },
+          "exit_2": {
+            "tp": 197490,
+            "fp": 946,
+            "tn": 104,
+            "fn": 0,
+            "scored_packets": 198540,
+            "fpr": 0.900952380952381
+          },
+          "exit_3": {
+            "tp": 625253,
+            "fp": 5895,
+            "tn": 69958,
+            "fn": 483,
+            "scored_packets": 701589,
+            "fpr": 0.07771610878936891
+          }
+        },
+        "pi_v1_legacy": {
+          "exit_1": {
+            "tp": 131432,
+            "fp": 41,
+            "tn": 37865,
+            "fn": 0,
+            "scored_packets": 169338,
+            "fpr": 0.0010816229620640532
+          },
+          "exit_2": {
+            "tp": 197490,
+            "fp": 946,
+            "tn": 0,
+            "fn": 0,
+            "scored_packets": 198436,
+            "fpr": 1.0
+          },
+          "exit_3": {
+            "tp": 625253,
+            "fp": 5895,
+            "tn": 70062,
+            "fn": 483,
+            "scored_packets": 701693,
+            "fpr": 0.07760970022512738
+          }
+        }
+      }
+    },
+    "t3_blind_status": "VERIFIED_CANONICAL_ON_PI4",
+    "t3_blind_note": "Re-ran t3_blind (fp32 + int8_ptq_mixed) on admin@Ras4 with --keep-csv and unified exit_bucket_utils.py (RPI4_V853_T3_CANONICAL_V2.json). Overall TP/FP/TN/FN, engine_exits, and predictions_csv_sha256 match v1 bit-for-bit; Exit-2 FPR corrects from 100.000% (TN=0) to 63.717% (TN=574) for FP32 and 90.095% (TN=104) for Q8_0.",
     "code_fix": "Both eval_rpi4_v853_benchmark.py and eval_v853_unified_suite.py now import canonical_exit_bucket from exit_bucket_utils.py."
   }
 }

@@ -121,11 +121,33 @@ def main():
     assert m2['live_predictions_scorer_diff']['total_shifted'] == 806, f'Unexpected total_shifted: {m2["live_predictions_scorer_diff"]}'
     assert m2['t4_blind_8h_comparison']['fp32']['overall_cm_exact_match'] is True
     assert m2['t4_blind_8h_comparison']['int8_ptq_mixed']['overall_cm_exact_match'] is True
+    assert m2['t3_blind_status'] == 'VERIFIED_CANONICAL_ON_PI4'
+
+    # Regression guard 4: canonical t3_blind v2 Pi 4 rerun receipt matches v1 predictions SHA-256 bit-for-bit
+    t3v2_p = _resolve(
+        'outputs/rpi4_group_c/t3_canonical_v2/RPI4_V853_BENCHMARK.json',
+        'reports/receipts/RPI4_V853_T3_CANONICAL_V2.json',
+    )
+    t3v2 = json.loads(t3v2_p.read_text(encoding='utf-8'))
+    assert t3v2.get('exit_bucket_schema') == 'canonical_v1'
+    t3v2_cfgs = t3v2['datasets']['t3_blind']['configs']
+    for prec in ('fp32', 'int8_ptq_mixed'):
+        r1 = t3[prec]
+        r2 = t3v2_cfgs[prec]
+        _check_cm(r2, 1069467, f't3_blind_v2:{prec}')
+        assert r2['telemetry_after']['throttled'] == '0x0'
+        assert r2['predictions_csv_sha256'] == r1['predictions_csv_sha256'], f't3_blind v2 SHA mismatch for {prec}'
+        pe2 = r2['per_exit_scorer']
+        assert sum(pe2[k]['scored_packets'] for k in ('exit_1', 'exit_2', 'exit_3')) == 1069467
+        assert sum(pe2[k]['fp'] for k in ('exit_1', 'exit_2', 'exit_3')) == r2['fp']
+        assert sum(pe2[k]['tn'] for k in ('exit_1', 'exit_2', 'exit_3')) == r2['tn']
 
     print(
         f'[VERIFY RPI4-GROUP-C ALL PASS] '
         f't4_FP32={t4["fp32"]["f1"]*100:.3f}%/{t4["fp32"]["fpr"]*100:.3f}% ({t4["fp32"]["throughput_pkt_s"]:.1f}pps) | '
-        f't3_FP32={t3["fp32"]["f1"]*100:.3f}%/{t3["fp32"]["fpr"]*100:.3f}% ({t3["fp32"]["throughput_pkt_s"]:.1f}pps) | '
+        f't3_FP32={t3v2_cfgs["fp32"]["f1"]*100:.3f}%/{t3v2_cfgs["fp32"]["fpr"]*100:.3f}% '
+        f'E2={t3v2_cfgs["fp32"]["per_exit_scorer"]["exit_2"]["fpr"]*100:.2f}% '
+        f'(SHA=exact, {t3v2_cfgs["fp32"]["throughput_pkt_s"]:.1f}pps) | '
         f'live={l["elapsed_seconds"]:.1f}s kdrop={l["tcpdump_stats"]["packets_dropped_by_kernel"]} '
         f'qdrop={l["queue_dropped_packets"]} ({m1["queue_drop_pct"]:.2f}%) '
         f'dq_peak={m1["peak_dequeue_rate_1s"]}pps pkt_ts_peak={m1["processed_pkt_ts_peak_1s"]}pps '

@@ -375,12 +375,13 @@ def build_report(out_path: Path, root_copy: Path = None):
     pi_gc_live = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_CAPTURE_REPORT.json')
     pi_gc_audit = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32' / 'LIVE_30MIN_PHASE_AUDIT.json')
     pi_gc_ma = _jload(OUT_DIR / 'rpi4_group_c' / 'RPI4_GROUP_C_METHODOLOGY_AUDIT.json')
+    pi_gc_t3v2 = _jload(OUT_DIR / 'rpi4_group_c' / 't3_canonical_v2' / 'RPI4_V853_BENCHMARK.json')
     _ma1 = pi_gc_ma['major_01_live_rate_audit']
     _ma2 = pi_gc_ma['major_02_exit_bucket_audit']
     _pi_t4_fp = pi_gc_bench['datasets']['t4_blind_8h']['configs']['fp32']
     _pi_t4_q8 = pi_gc_bench['datasets']['t4_blind_8h']['configs']['int8_ptq_mixed']
-    _pi_t3_fp = pi_gc_bench['datasets']['t3_blind']['configs']['fp32']
-    _pi_t3_q8 = pi_gc_bench['datasets']['t3_blind']['configs']['int8_ptq_mixed']
+    _pi_t3_fp = pi_gc_t3v2['datasets']['t3_blind']['configs']['fp32']
+    _pi_t3_q8 = pi_gc_t3v2['datasets']['t3_blind']['configs']['int8_ptq_mixed']
     live_wins = [json.loads(ln) for ln in (live_dir / 'live_windows.jsonl').read_text(encoding='utf-8').splitlines() if ln.strip()]
     live_ref_refreshed = sum(1 for w in live_wins if w.get('reference_refreshed'))
     live_rollbacks = sum(1 for w in live_wins if w.get('rollback'))
@@ -477,8 +478,8 @@ def build_report(out_path: Path, root_copy: Path = None):
          'Bảng 1.8, 1.9, 3.2 | RPI4_V853_BENCHMARK.json', 'ĐẠT'),
         # Ưu tiên 2 (9 items)
         ('P2.1', 'Ưu tiên 2', 'FPR theo từng cửa ra & bất nhất trên tập test; phạm vi α/ε (mục 4.1–4.3)',
-         f'Exit-1 đạt 0.000%–0.62% trên 4DS/t4_blind_8h (V8.5.3 FP32 t4 canonical: Exit-1=0.000%, Exit-2=10.149% [TN=11,412], Exit-3=2.229%; Q8_0 Exit-2=96.772% [TN=43]; bất đồng nhóm scorer=0/441,052). Đã sửa lỗi lệch hàm _exit_bucket giữa PC & Pi (MAJOR-02) bằng exit_bucket_utils.py chung; trên dữ liệu live 201,622 gói có {_ma2["live_predictions_scorer_diff"]["total_shifted"]} gói diversity_* bị phân nhóm lệch ở bản v1. Riêng t3_blind per-exit cần chạy lại trên Pi 4 với _exit_bucket chuẩn (F1=99.640%/FPR=5.585% tổng không đổi).',
-         'Bảng 4.1, 4.4 | RPI4_GROUP_C_METHODOLOGY_AUDIT.json', 'ĐẠT MỘT PHẦN'),
+         f'Exit-1 đạt 0.000%–0.62% trên 4DS/t4_blind_8h (V8.5.3 FP32 t4 canonical: Exit-1=0.000%, Exit-2=10.149% [TN=11,412], Exit-3=2.229%; Q8_0 Exit-2=96.772% [TN=43]; bất đồng nhóm scorer=0/441,052). Đã sửa lỗi lệch hàm _exit_bucket giữa PC & Pi (MAJOR-02) bằng exit_bucket_utils.py chung và CHẠY LẠI t3_blind canonical trên Pi 4 (SHA-256 trùng khít v1): FP32 Exit-1=0.108% (41/37,906), Exit-2=63.717% (1,008/1,582, TN=574), Exit-3=7.120% (5,363/75,321); Q8_0 Exit-1=0.108%, Exit-2=90.095% (946/1,050, TN=104), Exit-3=7.772%.',
+         'Bảng 4.1, 4.4 | RPI4_V853_T3_CANONICAL_V2.json', 'ĐẠT'),
         ('P2.2', 'Ưu tiên 2', 'Chi phí & lợi ích thoát sớm (decoder rows + neural-only, mục 4.1)',
          'Đo tuần tự sạch trên full t4_blind_8h (n=1): V8.5.3 FP32 giảm 17.52% hàng decoder (180,561→148,930) & giảm 33.03% toàn pipeline (511.7s→342.7s), riêng ONNX +0.334s (1.918s→2.252s); lát 200k ×3 ABABAB: trung vị -30.07% (58.39s vs 83.50s), trung bình -13.15% (68.54s vs 78.91s; lượt 3 bật EE chậm hơn 90.45s>83.50s); V8.5.2+T3 giảm 20.96% decoder; Pi 4 t3_blind giảm 2.52%.',
          'Bảng 4.2 | CLEAN_EE_SERFLING_BENCH.json', 'ĐẠT'),
@@ -1441,13 +1442,14 @@ def build_report(out_path: Path, root_copy: Path = None):
             f'{_pct(e3["fpr"], 3)} ({e3["fp"]:,}/{e3["benign_packets"]:,})',
             dis_s,
         ])
-    for _tlbl, _tr in (('t3_blind (V8.5.3 FP32, Pi 4)', _pi_t3_fp), ('t3_blind (V8.5.3 Q8_0, Pi 4)', _pi_t3_q8)):
+    for _tlbl, _tr in (('t3_blind (V8.5.3 FP32, Pi 4 v2)', _pi_t3_fp), ('t3_blind (V8.5.3 Q8_0, Pi 4 v2)', _pi_t3_q8)):
+        _tpe = _tr['per_exit_scorer']
         pe_rows.append([
             _tlbl,
-            'Cần chạy lại Pi 4 (canonical)',
-            'Cần chạy lại Pi 4 (canonical)',
-            'Cần chạy lại Pi 4 (canonical)',
-            f'Tổng OK: F1={_pct(_tr["f1"],3)} / FPR={_pct(_tr["fpr"],3)} ({_tr["throughput_pkt_s"]:.1f} pkt/s)',
+            f'{_pct(_tpe["exit_1"]["fpr"], 3)} ({_tpe["exit_1"]["fp"]:,}/{_tpe["exit_1"]["fp"]+_tpe["exit_1"]["tn"]:,})',
+            f'{_pct(_tpe["exit_2"]["fpr"], 3)} ({_tpe["exit_2"]["fp"]:,}/{_tpe["exit_2"]["fp"]+_tpe["exit_2"]["tn"]:,})',
+            f'{_pct(_tpe["exit_3"]["fpr"], 3)} ({_tpe["exit_3"]["fp"]:,}/{_tpe["exit_3"]["fp"]+_tpe["exit_3"]["tn"]:,})',
+            f'Tổng: F1={_pct(_tr["f1"],3)} / FPR={_pct(_tr["fpr"],3)} ({_tr["throughput_pkt_s"]:.1f} pkt/s)',
         ])
     add_styled_table(
         doc,
@@ -1456,8 +1458,8 @@ def build_report(out_path: Path, root_copy: Path = None):
         col_widths_cm=[3.8, 3.6, 3.6, 3.4, 3.4],
         font_size=7.6,
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
-        highlight_rows={0, 1, 2},
-        meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (PC, canonical exit_bucket_utils.py), RPI4_V853_BENCHMARK.json (tổng F1/FPR/MCC Pi 4), RPI4_GROUP_C_METHODOLOGY_AUDIT.json (MAJOR-02), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Đính chính MAJOR-02: bản v1 eval_rpi4_v853_benchmark.py thiếu nhánh diversity_* và mqtt_quality_predecoder nên trên t4_blind_8h FP32 báo Exit-2 FPR=100.00% (TN=0) thay vì canonical 10.149% (TN=11,412); Q8_0 v1=100.00% thay vì canonical 96.772% (TN=43). Cả hai script đã dùng chung exit_bucket_utils.py. Vì lượt chạy Pi 4 gốc không bật --keep-csv nên per-exit t3_blind cần chạy lại trên Pi 4; tổng TP/FP/TN/FN, F1, FPR, MCC và engine_exits không bị ảnh hưởng. Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm.',
+        highlight_rows={0, 1, 2, len(pe_rows) - 2},
+        meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (PC, exit_bucket_utils.py), RPI4_V853_T3_CANONICAL_V2.json (27/12/2026, admin@Ras4 aarch64, --keep-csv, exit_bucket_utils.py, throttled=0x0), RPI4_GROUP_C_METHODOLOGY_AUDIT.json (MAJOR-02), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Đính chính MAJOR-02: bản v1 eval_rpi4_v853_benchmark.py thiếu nhánh diversity_* và mqtt_quality_predecoder nên báo Exit-2 FPR=100.00% (TN=0); sau khi thống nhất exit_bucket_utils.py và chạy lại t3_blind trên Pi 4 (SHA-256 predictions.csv trùng khít v1: FP32 fa007323..., Q8_0 45401fc8...), t4_blind_8h canonical Exit-2 FP32=10.149% (TN=11,412) / Q8_0=96.772% (TN=43); t3_blind canonical Exit-2 FP32=63.717% (TN=574) / Q8_0=90.095% (TN=104). Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm.',
     )
 
     add_callout(

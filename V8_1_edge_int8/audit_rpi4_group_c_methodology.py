@@ -66,6 +66,11 @@ def main() -> int:
         default=EDGE_ROOT / 'outputs' / 'v853_unified_suite' / 'V853_UNIFIED_SUITE.json',
     )
     ap.add_argument(
+        '--t3-canonical-json',
+        type=Path,
+        default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 't3_canonical_v2' / 'RPI4_V853_BENCHMARK.json',
+    )
+    ap.add_argument(
         '--out',
         type=Path,
         default=EDGE_ROOT / 'outputs' / 'rpi4_group_c' / 'RPI4_GROUP_C_METHODOLOGY_AUDIT.json',
@@ -75,6 +80,10 @@ def main() -> int:
     live_rep = json.loads(args.live_json.read_text(encoding='utf-8'))
     pi_bench = json.loads(args.pi_bench_json.read_text(encoding='utf-8'))
     pc_uni = json.loads(args.pc_unified_json.read_text(encoding='utf-8'))
+    t3_can = json.loads(args.t3_canonical_json.read_text(encoding='utf-8'))
+    assert t3_can.get('exit_bucket_schema') == EXIT_BUCKET_SCHEMA, (
+        f'Expected exit_bucket_schema={EXIT_BUCKET_SCHEMA}, got {t3_can.get("exit_bucket_schema")}'
+    )
 
     sec_pkt_ts = collections.Counter()
     sec_emit_wall = collections.Counter()
@@ -128,6 +137,34 @@ def main() -> int:
             'pi_v1_legacy': _extract_exit_summary(pi_c['per_exit_scorer']),
         }
 
+    t3_cmp = {}
+    for prec in ('fp32', 'int8_ptq_mixed'):
+        v1_c = pi_bench['datasets']['t3_blind']['configs'][prec]
+        v2_c = t3_can['datasets']['t3_blind']['configs'][prec]
+        cm_match = (
+            int(v1_c['tp']) == int(v2_c['tp'])
+            and int(v1_c['fp']) == int(v2_c['fp'])
+            and int(v1_c['tn']) == int(v2_c['tn'])
+            and int(v1_c['fn']) == int(v2_c['fn'])
+        )
+        eng_match = (
+            int(v1_c['engine_exits']['exit_1']) == int(v2_c['engine_exits']['exit_1'])
+            and int(v1_c['engine_exits']['exit_2']) == int(v2_c['engine_exits']['exit_2'])
+            and int(v1_c['engine_exits']['exit_3']) == int(v2_c['engine_exits']['exit_3'])
+        )
+        sha_match = v1_c['predictions_csv_sha256'] == v2_c['predictions_csv_sha256']
+        assert cm_match, f'Overall TP/FP/TN/FN mismatch on t3_blind:{prec}'
+        assert eng_match, f'Engine exits mismatch on t3_blind:{prec}'
+        assert sha_match, f'predictions_csv_sha256 mismatch on t3_blind:{prec}'
+        t3_cmp[prec] = {
+            'overall_cm_exact_match': True,
+            'engine_exits_exact_match': True,
+            'predictions_csv_sha256_exact_match': True,
+            'predictions_csv_sha256': v2_c['predictions_csv_sha256'],
+            'pi_v2_canonical': _extract_exit_summary(v2_c['per_exit_scorer']),
+            'pi_v1_legacy': _extract_exit_summary(v1_c['per_exit_scorer']),
+        }
+
     audit = {
         'schema': 'rpi4_group_c_methodology_audit_v1',
         'generated_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -153,11 +190,12 @@ def main() -> int:
                 'total_shifted': int(sum(shifted_by_scorer.values())),
             },
             't4_blind_8h_comparison': t4_cmp,
-            't3_blind_status': 'OVERALL_VERIFIED_PER_EXIT_NEEDS_PI4_CANONICAL_RERUN',
+            't3_blind_comparison': t3_cmp,
+            't3_blind_status': 'VERIFIED_CANONICAL_ON_PI4',
             't3_blind_note': (
-                'Original Pi 4 run omitted --keep-csv so t3_blind/*/predictions.csv is not retained on disk. '
-                'Overall TP/FP/TN/FN, F1, FPR, MCC, throughput, RSS, and engine_exits are unaffected; '
-                'only per_exit_scorer FPR requires a canonical Pi 4 rerun with exit_bucket_utils.py.'
+                'Re-ran t3_blind (fp32 + int8_ptq_mixed) on admin@Ras4 with --keep-csv and unified exit_bucket_utils.py '
+                '(RPI4_V853_T3_CANONICAL_V2.json). Overall TP/FP/TN/FN, engine_exits, and predictions_csv_sha256 match v1 '
+                'bit-for-bit; Exit-2 FPR corrects from 100.000% (TN=0) to 63.717% (TN=574) for FP32 and 90.095% (TN=104) for Q8_0.'
             ),
             'code_fix': 'Both eval_rpi4_v853_benchmark.py and eval_v853_unified_suite.py now import canonical_exit_bucket from exit_bucket_utils.py.',
         },

@@ -289,6 +289,8 @@ def build_docx(out_path: Path, root_copy: Path = None):
          f'Phiên ngắn 180.26s ({liv["packets_ingested"]:,}/{liv["packets_emitted"]:,} gói, 0 drop, 621 cảnh báo không nhãn, {liv["peak_rss_mb"]:.2f} MB)  |  Phiên 31 phút v2 pre-queue ({pi_gc_l["elapsed_seconds"]:.1f}s, 4 tấn công, V8.5.3 FP32): tcpdump={pi_gc_l["reader_packets"]:,} ({pi_gc_l["tcpdump_stats"]["packets_dropped_by_kernel"]} kernel drop), xử lý={pi_gc_l["packets_emitted"]:,} (63.13%), queue_drop={pi_gc_l["queue_dropped_packets"]:,} ({pi_gc_l["queue_drop_pct"]:.2f}%; reader_arrival={pi_gc_l["reader_arrival_rates"]["pkt_ts_peak_1s"]:,} ts / {pi_gc_l["reader_arrival_rates"]["wall_peak_1s"]:,} wall pkt/s vs dequeue={pi_gc_l["dequeue_rates"]["peak_dequeue_rate_1s"]:,} pkt/s), wall-clock p50={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p50_s"]:.2f}s / p95={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["p95_s"]:.2f}s / max={pi_gc_l["real_wall_clock_latency_s"]["all_packets"]["max_s"]:.2f}s, {pi_gc_l["peak_rss_mb"]:.2f} MB RSS — chưa đáp ứng đầy đủ thời gian thực dưới bão tải cao'],
         ['Phân tích IF v2 ngoài miền (P1.4, OOD)',
          f'Oracle tĩnh @ FPR≤5%: Edge 82.28%, IDS2020 0.00%, GothX 0.06%, MQTTset 69.62% (lệch flow.mqtt_publish_count 18.66σ), t4_blind_8h 68.99% (5/8 tấn công có score p50 thấp hơn benign p50; chỉ udp_flood 100%)'],
+        ['Ablation riêng EEFP Exit 2 (hậu nghiệm)',
+         'V8.5.3 FP32 đóng băng (Full vs --disable-eefp-exit2) trên t4_blind_8h, Exp 1.3 & dev_benign_80k: ΔFP=0, ΔFN=0, 0 quyết định đổi (Decision Fidelity=100.0000% trên 175,632 gói eefp_exit2; decoder rows giữ nguyên). Đối chứng t3_blind Exit-2: BalAcc=68.14% (F1=99.75%, FPR=63.72%) vs Always-Attack 50.00% (F1=99.60%). V8.5.4 để ở hướng phát triển.'],
         ['Benchmark V8.5.3 thật trên Pi 4 (aarch64)',
          f't4_blind_8h: FP32 {_gt4f["f1"]*100:.3f}%/{_gt4f["fpr"]*100:.3f}% ({_gt4f["throughput_pkt_s"]:.1f} pkt/s, khớp số nguyên PC; canonical Exit-2=10.149%) & Q8_0 {_gt4q["throughput_pkt_s"]:.1f} pkt/s  |  t3_blind v2 (SHA trùng khít v1, exit_bucket_utils.py): FP32 {_gt3f["f1"]*100:.3f}%/{_gt3f["fpr"]*100:.3f}% ({_gt3f["throughput_pkt_s"]:.1f} pkt/s, Exit-1=0.108%, Exit-2=63.717% [TN=574], Exit-3=7.120%) & Q8_0 {_gt3q["f1"]*100:.3f}%/{_gt3q["fpr"]*100:.3f}% ({_gt3q["throughput_pkt_s"]:.1f} pkt/s, Exit-2=90.095% [TN=104])'],
         ['Hạng mục chưa đo (thiếu phần cứng)',
@@ -512,7 +514,7 @@ def verify_docx(out_path: Path, root_copy: Path = None):
         '99.364%', '1.577%', t4_f1_tok, e13_f1_tok, '0-overlap', 'source_nominal 113', 'warming_up 501', 'adapted 937',
         '33.03%', '28.23%', '18.81%', 'LOCK_v2.json',
         '368.0 ms', '2,208.1 ms', '10,000.0 ms', 'chưa cô lập tuyệt đối riêng GAN-VAE',
-        '933.8', '99.640%', '5.585%', '118,931', '6,459', '6,943', '1,686', '36.87%', '28.70s', '10.149%', '63.717%', '90.095%', '18.66σ', 'exit_bucket_utils.py',
+        '933.8', '99.640%', '5.585%', '118,931', '6,459', '6,943', '1,686', '36.87%', '28.70s', '10.149%', '63.717%', '90.095%', '18.66σ', 'exit_bucket_utils.py', 'Decision Fidelity', '68.14%', '175,632',
     ]
     for tok in required:
         assert tok in text, f'Missing required token: {tok}'

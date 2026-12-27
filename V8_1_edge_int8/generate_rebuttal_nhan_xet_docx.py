@@ -379,6 +379,7 @@ def build_report(out_path: Path, root_copy: Path = None):
     pi_gc_l2 = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_CAPTURE_REPORT.json')
     pi_gc_a2 = _jload(OUT_DIR / 'rpi4_group_c' / 'live_30min_v853_fp32_v2' / 'LIVE_30MIN_PHASE_AUDIT.json')
     p14_ood = _jload(OUT_DIR / 'p14_isolation_forest_ood' / 'P14_ISOLATION_FOREST_OOD.json')
+    e2_abl = _jload(OUT_DIR / 'exit2_marginal_ablation' / 'EXIT2_MARGINAL_ABLATION.json')
     _ma1 = pi_gc_ma['major_01_live_rate_audit']
     _ma2 = pi_gc_ma['major_02_exit_bucket_audit']
     _pi_t4_fp = pi_gc_bench['datasets']['t4_blind_8h']['configs']['fp32']
@@ -1491,6 +1492,40 @@ def build_report(out_path: Path, root_copy: Path = None):
         alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.RIGHT, WD_ALIGN_PARAGRAPH.CENTER],
         highlight_rows={0, 1, 2, len(pe_rows) - 2},
         meta_note='Bảng 4.1 | Nguồn: V853_UNIFIED_SUITE.json (PC, exit_bucket_utils.py), RPI4_V853_T3_CANONICAL_V2.json (27/12/2026, admin@Ras4 aarch64, --keep-csv, exit_bucket_utils.py, throttled=0x0), RPI4_GROUP_C_METHODOLOGY_AUDIT.json (MAJOR-02), REVIEW_ROUND2_DIAGNOSTICS.json & REVIEW_FIXES_RESULTS.json. Đính chính MAJOR-02: bản v1 eval_rpi4_v853_benchmark.py thiếu nhánh diversity_* và mqtt_quality_predecoder nên báo Exit-2 FPR=100.00% (TN=0); sau khi thống nhất exit_bucket_utils.py và chạy lại t3_blind trên Pi 4 (SHA-256 predictions.csv trùng khít v1: FP32 fa007323..., Q8_0 45401fc8...), t4_blind_8h canonical Exit-2 FP32=10.149% (TN=11,412) / Q8_0=96.772% (TN=43); t3_blind canonical Exit-2 FP32=63.717% (TN=574) / Q8_0=90.095% (TN=104). Phạm vi bảo đảm: chỉ phát biểu bảo đảm α=1% cho Exit-1 trên dữ liệu khả hoán (trên nominal benign Clean-6Split ở α=0.01, p-value Exit-2 đạt 2.266% >1%); ngưỡng ε gọi là hiệu chuẩn thực nghiệm.',
+    )
+
+    _e2_rows = []
+    for _dsn, _lbl in (('t4_blind_8h', 't4_blind_8h (1,237,447)'), ('exp_1_3', 'Exp 1.3 (194,883)'), ('dev_benign_80k', 'dev_benign_80k (80,000)')):
+        _d = e2_abl['datasets'][_dsn]
+        _mf, _mo, _dl = _d['full'], _d['disable_eefp_exit2'], _d['deltas']
+        _tr = _d['four_way_tracing']['eefp_exit2_subset']
+        _e2_rows.append([
+            _lbl, 'Full',
+            f'{_pct(_mf["f1"],3)}' if _dsn != 'dev_benign_80k' else 'N/A (ben)',
+            f'{_pct(_mf["fpr"],3)}',
+            f'{_mf["fp"]:,} / {_mf["fn"]:,}',
+            f'{_pct(_mf["ee_engine_rate"],2)}',
+            f'{_mf["wall_seconds"]:.2f}s',
+            f'{_tr["both_correct"]:,}/{_tr["exit2_wrong_off_right"]}/{_tr["exit2_right_off_wrong"]}/{_tr["both_wrong"]:,}',
+        ])
+        _e2_rows.append([
+            _lbl, 'No EEFP E2',
+            f'{_pct(_mo["f1"],3)}' if _dsn != 'dev_benign_80k' else 'N/A (ben)',
+            f'{_pct(_mo["fpr"],3)}',
+            f'{_mo["fp"]:,} / {_mo["fn"]:,}',
+            f'{_pct(_mo["ee_engine_rate"],2)}',
+            f'{_mo["wall_seconds"]:.2f}s ({_dl["wall_saved_pct"]:+.2f}%)',
+            f'ΔFP={_dl["delta_fp_off_minus_full"]:+d}, ΔFN={_dl["delta_fn_off_minus_full"]:+d} ({_tr["fidelity_rate"]*100:.2f}%)',
+        ])
+    add_styled_table(
+        doc,
+        ['Tập dữ liệu\n(V8.5.3 FP32)', 'Cấu hình', 'F1', 'FPR', 'FP / FN', 'EE_eng', 'Thời gian\n(PC, n=1)', 'Truy vết 4 ô eefp_exit2\n(Cả đúng / E2 sai / E2 cứu / Cả sai)'],
+        _e2_rows,
+        col_widths_cm=[2.8, 1.8, 1.6, 1.6, 2.0, 1.5, 2.5, 4.0],
+        font_size=7.0,
+        alignments=[WD_ALIGN_PARAGRAPH.LEFT, WD_ALIGN_PARAGRAPH.CENTER] + [WD_ALIGN_PARAGRAPH.RIGHT] * 5 + [WD_ALIGN_PARAGRAPH.CENTER],
+        highlight_rows={0, 2, 4},
+        meta_note='Bảng 4.1b | Nguồn: EXIT2_MARGINAL_ABLATION.json (ablation hậu nghiệm trên mô hình đóng băng V8.5.3 FP32, PC AMD64, cùng phiên, ort_threads=1, 512/10s, --at-v2, biến duy nhất: --disable-eefp-exit2). (1) Tách biệt Decision Fidelity vs Conditional Classification Accuracy: trên cả 3 tập (175,632 gói eefp_exit2 = 136,691 t4 + 33,886 Exp 1.3 + 5,055 dev), Decision Fidelity đạt 100.0000% (ΔFP=0, ΔFN=0, 0/1,512,330 quyết định đổi; mọi FP eefp_exit2_attack gồm 1,289 trên t4 và 696 trên dev đều rơi vào unverified_source_union khi tắt Exit 2; mọi TN eefp_exit2_normal đều rơi vào physical_reference). (2) Đối chứng Always-Attack trên t3_blind Exit-2 (199,072 gói): Exit-2 thực đạt F1=99.75% / FPR=63.72% / Balanced Accuracy=68.14% so với Always-Attack F1=99.60% / FPR=100.00% / BalAcc=50.00% — FPR cao phản ánh năng lực nhận diện benign còn hạn chế (574/1,582), không chỉ do 99.2% gói tấn công. (3) Thời gian đo n=1 trên PC dao động (−0.94% đến +9.85%; decoder rows giữ nguyên 148,930 / 11,361 / 12,214) nên không tuyên bố tăng tốc phổ quát. Hướng V8.5.4 (Dual Conformal / Disagreement-aware Exit 2) để ở mục Hướng phát triển tương lai.',
     )
 
     add_callout(

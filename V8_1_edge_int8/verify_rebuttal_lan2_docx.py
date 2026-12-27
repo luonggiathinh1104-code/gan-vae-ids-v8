@@ -67,7 +67,7 @@ def verify(docx_path: Path) -> int:
 
     # 1. Required section codes
     for sec in ['Mục 1.', 'Mục 2.', 'Mục 3.', '3.1.', '3.2.', '3.3.', '3.4.', '3.5.', '3.6.', '3.7.',
-                'Mục 4.', '4.1.', '4.2.', '4.3.', 'Mục 5.', 'Mục 6.', 'Mục 7.', '7.1.', '7.2.', '7.3.', '7.4.',
+                'Mục 4.', '4.1.', '4.2.', '4.3.', 'Mục 5.', 'Mục 6.', 'Mục 7.', '7.1.', '7.2.', '7.3.', '7.4.', '7.5.',
                 'Ưu tiên 1', 'Ưu tiên 2', 'Ưu tiên 3']:
         chk(sec in full_txt, f'Missing required section marker: {sec}')
     for idx in ('P1.1', 'P1.2', 'P1.3', 'P1.4', 'P1.5', 'P1.6', 'P1.7',
@@ -90,8 +90,28 @@ def verify(docx_path: Path) -> int:
     p_strict = _jload('V853_STRICT_PURE_AI_FULL_SUITE.json')
     p_pi4 = _jload('RPI4_V853_PURE_AI.json')
     p_ex2_ab = _jload('RPI4_EXIT2_REDUCED_AB.json')
+    c6 = _jload('EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json')
+    wd = _jload('V853_STRICT_PURE_AI_CLEAN_EEFP.json')
+    pi_wd = _jload('RPI4_STRICT_PURE_AI_CLEAN_EEFP.json')
+    c6_01 = c6['holdout_ltt_audit']['0.01']
+    c6_conf = [r for r in c6['split_conformal_holdout_audit'] if abs(r['alpha'] - 0.01) < 1e-9][0]
+    pa_ab = wd['preserve_source_ablation']
 
     required_tokens = [
+        c6['version'],
+        f"shared_windows_total={c6['shared_windows_total']}",
+        f"{c6_01['cascade_total']['ee_rate']*100:.2f}%",
+        f"{c6_conf['exit2_benign_pos_pass_pval_count']}/{c6_conf['exit2_benign_pos_pred_count']}",
+        f"{wd['four_ds']['pooled']['f1']*100:.3f}%",
+        f"{pa_ab['exp_1_3_off']['f1']*100:.3f}%",
+        f"+{pa_ab['delta_fn']:,}",
+        f"{pa_ab['delta_f1_pp']:.3f} pp",
+        f"{pi_wd['datasets']['t3_blind']['f1']*100:.3f}%",
+        f"{pi_wd['datasets']['t4_blind_8h']['f1']*100:.3f}%",
+        f"{wd['t4_ee_ablation']['no_ee']['f1']*100:.3f}%",
+        'preserve_unverified_source_alerts',
+        'own_risk_freeze_updates',
+        'Phát hiện không luật',
         f"{p_full['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_strict['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_pi4['datasets']['t3_blind']['f1']*100:.3f}%",
@@ -182,6 +202,8 @@ def verify(docx_path: Path) -> int:
 
     # 4. Anti-regression guards
     chk('chỉ neural + AT' not in full_txt.lower(), 'Forbidden phrase "chỉ neural + AT" found')
+    chk('thuần ai 100% không điều kiện phiên' not in full_txt.replace('Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên"', '').lower(),
+        'Overstated "thuần AI 100% không điều kiện phiên" claim found')
     # Allow explicit negation "không gọi là W8A8" while forbidding asserting Q8_0 IS W8A8
     txt_clean = full_txt.replace('không gọi là W8A8', '').replace('Không gọi là W8A8', '')
     chk('W8A8' not in txt_clean, 'Forbidden W8A8 claim found outside explicit negation')

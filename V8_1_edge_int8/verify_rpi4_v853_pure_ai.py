@@ -11,7 +11,16 @@ DEFAULT_JSON = EDGE_ROOT / 'outputs' / 'rpi4_v853_pure_ai' / 'RPI4_V853_PURE_AI.
 _TT_LOCAL = EDGE_ROOT / 'outputs' / 'v853_pure_ai_3tier' / 'V853_PURE_AI_3TIER.json'
 _TT_REPO = EDGE_ROOT.parent / 'reports' / 'receipts' / 'V853_PURE_AI_3TIER.json'
 THREE_TIER_JSON = _TT_LOCAL if _TT_LOCAL.is_file() else _TT_REPO
+_CLEAN_WD = EDGE_ROOT / 'outputs' / 'v853_strict_pure_ai_windisjoint_eefp' / 'V853_STRICT_PURE_AI_CLEAN_EEFP.json'
+_CLEAN_LOCAL = EDGE_ROOT / 'outputs' / 'v853_strict_pure_ai_clean_eefp' / 'V853_STRICT_PURE_AI_CLEAN_EEFP.json'
+_CLEAN_REPO = EDGE_ROOT.parent / 'reports' / 'receipts' / 'V853_STRICT_PURE_AI_CLEAN_EEFP.json'
+CLEAN_PC_JSON = _CLEAN_WD if _CLEAN_WD.is_file() else (_CLEAN_LOCAL if _CLEAN_LOCAL.is_file() else _CLEAN_REPO)
 FORBIDDEN = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
+BENIGN_HELPER_EXACT = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
+
+
+def _is_benign_helper(sc: str) -> bool:
+    return sc in BENIGN_HELPER_EXACT or (sc.startswith('benign_') and sc.endswith('_profile'))
 
 
 def _recompute(tp: int, fp: int, tn: int, fn: int) -> dict:
@@ -40,6 +49,7 @@ def verify(json_path: Path) -> int:
         return 1
     rep = json.loads(json_path.read_text(encoding='utf-8'))
     is_full = int(rep.get('limit_per_file', 0)) == 0
+    is_clean_strict = (rep.get('mode') == 'default_strict_pure_ai_clean6_eefp')
     host = str(rep.get('hardware_host', ''))
     chk('aarch64' in host or 'Ras4' in host, f'Expected ARM64 host, got {host!r}')
     chk(rep.get('exit_bucket_schema') == 'canonical_v1', 'Bad exit_bucket_schema')
@@ -55,15 +65,28 @@ def verify(json_path: Path) -> int:
         chk(r['windows_pure_ai_true'] == r['windows_total'], f'{ds_name} pure_ai window mismatch')
         for s in FORBIDDEN:
             chk(r['scorer_counts'].get(s, 0) == 0, f'{ds_name} forbidden scorer {s}')
+        if is_clean_strict:
+            chk(r.get('eefp_artifact_version') == 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227',
+                f'{ds_name} unexpected eefp_artifact_version: {r.get("eefp_artifact_version")}')
+            chk(r.get('windows_strict_pure_ai_true') == r['windows_total'],
+                f'{ds_name} strict_pure_ai window mismatch')
+            for sc, cnt in r['scorer_counts'].items():
+                if _is_benign_helper(sc):
+                    chk(cnt == 0, f'{ds_name} forbidden benign helper {sc}: {cnt}')
         rc = _recompute(r['tp'], r['fp'], r['tn'], r['fn'])
         for k, v in rc.items():
             chk(abs(r[k] - v) < 1e-6, f'{ds_name} {k} mismatch')
 
-    if is_full and THREE_TIER_JSON.is_file() and 't4_blind_8h' in rep['datasets']:
-        tt_t4 = json.loads(THREE_TIER_JSON.read_text(encoding='utf-8'))['datasets']['t4_blind_8h']['tiers']['tier2_pure_ai']
+    if is_full and 't4_blind_8h' in rep['datasets']:
         pi_t4 = rep['datasets']['t4_blind_8h']
-        for k in ('tp', 'fp', 'tn', 'fn', 'decoder_forward_rows_total'):
-            chk(pi_t4[k] == tt_t4[k], f't4_blind_8h Pi4 vs PC Pure-AI parity mismatch on {k}: {pi_t4[k]} != {tt_t4[k]}')
+        if is_clean_strict and CLEAN_PC_JSON.is_file():
+            pc_t4 = json.loads(CLEAN_PC_JSON.read_text(encoding='utf-8'))['lan_suites']['t4_blind_8h']
+            for k in ('tp', 'fp', 'tn', 'fn', 'decoder_forward_rows_total'):
+                chk(pi_t4[k] == pc_t4[k], f't4_blind_8h Pi4 vs PC Strict Clean-EEFP mismatch on {k}: {pi_t4[k]} != {pc_t4[k]}')
+        elif (not is_clean_strict) and THREE_TIER_JSON.is_file():
+            tt_t4 = json.loads(THREE_TIER_JSON.read_text(encoding='utf-8'))['datasets']['t4_blind_8h']['tiers']['tier2_pure_ai']
+            for k in ('tp', 'fp', 'tn', 'fn', 'decoder_forward_rows_total'):
+                chk(pi_t4[k] == tt_t4[k], f't4_blind_8h Pi4 vs PC Pure-AI parity mismatch on {k}: {pi_t4[k]} != {tt_t4[k]}')
 
     if fails:
         print(f'[FAIL] {json_path.name}: {len(fails)}/{checks} FAILED:')

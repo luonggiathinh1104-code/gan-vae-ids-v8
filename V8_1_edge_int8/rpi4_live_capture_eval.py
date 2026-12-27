@@ -278,6 +278,8 @@ def main() -> int:
     ap.add_argument('--precision', choices=list(VALID_PRECISIONS), default='fp32')
     ap.add_argument('--ort-threads', type=int, default=1)
     ap.add_argument('--no-conformal-eefp', action='store_true')
+    ap.add_argument('--eefp-model', type=Path, default=None)
+    ap.add_argument('--legacy-attack-rules', action='store_true')
     ap.add_argument('--no-adaptive-behavior', action='store_true')
     ap.add_argument('--no-at-v2', action='store_true')
     ap.add_argument('--max-packets', type=int, default=512)
@@ -291,6 +293,8 @@ def main() -> int:
     conformal_eefp = not args.no_conformal_eefp
     adaptive_behavior = not args.no_adaptive_behavior
     at_v2 = not args.no_at_v2
+    pure_ai_mode = not bool(args.legacy_attack_rules)
+    strict_pure_ai_mode = pure_ai_mode
 
     os.environ['V8_PRECISION'] = args.precision
     os.environ['V8_ORT_THREADS'] = str(max(1, int(args.ort_threads)))
@@ -321,14 +325,28 @@ def main() -> int:
     )
     engine.preserve_unverified_source_alerts = True
     engine.early_exit = True
+    eefp_artifact_path_str = None
+    eefp_artifact_version_str = None
+    eefp_artifact_sha256_str = None
     if hasattr(engine, 'eefp_enabled'):
         engine.eefp_enabled = True
         engine.eefp_exit2_enabled = True
         if conformal_eefp:
             engine.conformal_eefp = True
             from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
-            conf_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_conformal.pkl'
+            import hashlib
+            if args.eefp_model is not None:
+                conf_path = args.eefp_model
+            elif args.legacy_attack_rules:
+                conf_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_conformal.pkl'
+            else:
+                conf_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai' / 'eefp_conformal_strict_pure_ai.pkl'
+            if not conf_path.is_file():
+                raise FileNotFoundError(f'Missing required Conformal EEFP artifact (no silent fallback): {conf_path}')
             engine.eefp = ConformalEEFPPredictor(conf_path)
+            eefp_artifact_path_str = str(conf_path.resolve())
+            eefp_artifact_version_str = str(getattr(engine.eefp, 'artifact_version', 'unknown'))
+            eefp_artifact_sha256_str = hashlib.sha256(conf_path.read_bytes()).hexdigest()
         else:
             from runtime.early_exit.eefp_predictor import EEFPPredictor
             model_path = EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_model.pkl'
@@ -345,6 +363,8 @@ def main() -> int:
         adaptive_flush_seconds=float(args.adaptive_flush_seconds),
         adaptive_behavior=adaptive_behavior,
         at_v2=at_v2,
+        pure_ai=pure_ai_mode,
+        strict_pure_ai=strict_pure_ai_mode,
     )
     print(f'[LIVE-EVAL] Ready in {time.perf_counter()-t_load:.2f}s (RSS={_rss_mb():.2f} MB)', flush=True)
 
@@ -632,6 +652,11 @@ def main() -> int:
         'precision': args.precision,
         'ort_threads': int(args.ort_threads),
         'conformal_eefp': conformal_eefp,
+        'pure_ai': pure_ai_mode,
+        'strict_pure_ai': strict_pure_ai_mode,
+        'eefp_artifact_path': eefp_artifact_path_str,
+        'eefp_artifact_version': eefp_artifact_version_str,
+        'eefp_artifact_sha256': eefp_artifact_sha256_str,
         'adaptive_behavior': adaptive_behavior,
         'at_v2': at_v2,
         'max_packets': int(args.max_packets),

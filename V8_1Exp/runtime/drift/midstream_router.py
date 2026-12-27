@@ -80,25 +80,37 @@ class MidstreamIDS:
         self.last_scorer_generation[control_use]=0
         # Conditional feature invariance for empty FIN+ACK+PSH. No packet
         # rewrite or fabricated DISCONNECT; require own source-normal PUBLISH.
-        quiet=publishers&self.own&(self.original.base.last_source_score<=a['scalar_threshold'])&(self.original.guard.last_source_score<=a['scalar_threshold'])&(np.asarray(raw)[:,35]==0)&(np.asarray(raw)[:,55]==0)
-        qgroups={}
-        for j in np.flatnonzero(quiet):qgroups.setdefault(self.control_groups[j],set()).add(self.control_sids[j])
-        qsids={sid for _,sids in qgroups.items() if len(sids)>=self.control_calibration.minimum_support_sessions for sid in sids}
-        physical=np.asarray(raw) if self.physical_for_close is None else self.physical_for_close;self.physical_for_close=None
-        close=(physical[:,6]>0)&(physical[:,12]==0)&(physical[:,14]>0)&(physical[:,15]==0)&(physical[:,16]==0)&(physical[:,17]>0)&(physical[:,18]>0)&self.own&np.asarray([s in qsids for s in self.control_sids])
-        ci=np.flatnonzero(close);close_used=np.zeros(len(ids),bool)
-        if len(ci):
-            view=physical[ci].copy();view[:,17]=0
-            cs=self.source.predict(view)['score'];accepted=cs<=self.control_calibration.profile['classes']['fin']['cut'];chosen_close=ci[accepted]
-            score[chosen_close]=cs[accepted];pred[chosen_close]=False;close_used[chosen_close]=True
-            self.last_scorer_kind[chosen_close]='empty_push_source';self.last_scorer_generation[chosen_close]=0
-        protocol_mask=np.zeros(len(ids),bool) if self.protocol_mask is None or not self.adaptation else self.protocol_mask&~self.own
-        self.protocol_mask=None
-        protocol_scoring_generation=self.protocol_reference.generation
-        ps,pu=self.protocol_reference.predict(self.source,raw,protocol_mask)
-        protocol_suppress=pu&pred&(ps<=a['scalar_threshold']) if self.adaptation else np.zeros(len(ids),bool)
-        score[protocol_suppress]=ps[protocol_suppress];pred[protocol_suppress]=False
-        self.last_scorer_kind[protocol_suppress]='rtp_prior_reference';self.last_scorer_generation[protocol_suppress]=self.protocol_reference.generation
+        strict_pure_ai=bool(getattr(self,'strict_pure_ai',True))
+        if strict_pure_ai:
+            ci=np.empty(0,int)
+            close_used=np.zeros(len(ids),bool)
+            protocol_mask=np.zeros(len(ids),bool)
+            self.physical_for_close=None
+            self.protocol_mask=None
+            protocol_scoring_generation=self.protocol_reference.generation
+            pu=np.zeros(len(ids),bool)
+            ps=np.full(len(ids),np.inf)
+            protocol_suppress=np.zeros(len(ids),bool)
+        else:
+            quiet=publishers&self.own&(self.original.base.last_source_score<=a['scalar_threshold'])&(self.original.guard.last_source_score<=a['scalar_threshold'])&(np.asarray(raw)[:,35]==0)&(np.asarray(raw)[:,55]==0)
+            qgroups={}
+            for j in np.flatnonzero(quiet):qgroups.setdefault(self.control_groups[j],set()).add(self.control_sids[j])
+            qsids={sid for _,sids in qgroups.items() if len(sids)>=self.control_calibration.minimum_support_sessions for sid in sids}
+            physical=np.asarray(raw) if self.physical_for_close is None else self.physical_for_close;self.physical_for_close=None
+            close=(physical[:,6]>0)&(physical[:,12]==0)&(physical[:,14]>0)&(physical[:,15]==0)&(physical[:,16]==0)&(physical[:,17]>0)&(physical[:,18]>0)&self.own&np.asarray([s in qsids for s in self.control_sids])
+            ci=np.flatnonzero(close);close_used=np.zeros(len(ids),bool)
+            if len(ci):
+                view=physical[ci].copy();view[:,17]=0
+                cs=self.source.predict(view)['score'];accepted=cs<=self.control_calibration.profile['classes']['fin']['cut'];chosen_close=ci[accepted]
+                score[chosen_close]=cs[accepted];pred[chosen_close]=False;close_used[chosen_close]=True
+                self.last_scorer_kind[chosen_close]='empty_push_source';self.last_scorer_generation[chosen_close]=0
+            protocol_mask=np.zeros(len(ids),bool) if self.protocol_mask is None or not self.adaptation else self.protocol_mask&~self.own
+            self.protocol_mask=None
+            protocol_scoring_generation=self.protocol_reference.generation
+            ps,pu=self.protocol_reference.predict(self.source,raw,protocol_mask)
+            protocol_suppress=pu&pred&(ps<=a['scalar_threshold']) if self.adaptation else np.zeros(len(ids),bool)
+            score[protocol_suppress]=ps[protocol_suppress];pred[protocol_suppress]=False
+            self.last_scorer_kind[protocol_suppress]='rtp_prior_reference';self.last_scorer_generation[protocol_suppress]=self.protocol_reference.generation
         self.last_routed_mask|=protocol_suppress|close_used
         self.window=self.original.window;self.generation=self.original.generation
         n=len(ids);tau=a['scalar_threshold'];rng=np.random.default_rng(np.random.SeedSequence([self.seed,self.window]))

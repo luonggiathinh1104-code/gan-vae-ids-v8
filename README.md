@@ -4,13 +4,15 @@
 
 Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
 
-> **Bản khuyên dùng (Recommended — Pure-AI mặc định theo chỉ đạo GVHD 27/12/2026: `0` luật phát hiện tấn công)**
+> **Bản khuyên dùng (Recommended — `T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227` theo chỉ đạo GVHD 27/12/2026)**
 >
-> - **Cấu hình chính mặc định (`V8.5.3 FP32 Pure-AI`, `182.33 KiB`, `0` luật tấn công):**
->   - PC: `4DS` gộp `F1=97.934%, Recall=99.441%, FPR=2.435%, MCC=0.9655`; `Exp 1.1b FPR=7.731%`; `Exp 1.2b F1=96.762%`; `Exp 1.3 F1=96.020%`; `t4_blind_8h F1=95.798%, FPR=1.582%`.
->   - Raspberry Pi 4 (`Ras4`, `aarch64`): `t3_blind F1=96.752%, FPR=5.818%, 989.1 pkt/s`; `t4_blind_8h F1=95.798%, FPR=1.582%, 930.1 pkt/s` *(khớp chính xác số nguyên `TP/FP/TN/FN/Decoder` với PC)*.
->   - `Strict Pure-AI` (`--strict-pure-ai`, tắt thêm cả 4 nhánh phụ giảm báo giả): `4DS` gộp `F1=97.859%, FPR=2.539%` (`6/8` tập trùng SHA-256 tuyệt đối; chỉ `gothx_v1` +746 FP và `edge` +28 FP, `ΔFN=0` trên mọi tập).
->   - Dùng `--legacy-attack-rules` **chỉ** khi muốn tái lập số liệu lịch sử trước ngày 27/12/2026.
+> - **Thuật ngữ chính xác:** **Phát hiện không luật (`0` luật ép Attack, `0` nhánh phụ giảm FP) + Điều phối bảo lưu GAN-VAE nguồn chống đầu độc AT (`preserve_unverified_source_alerts`)**. *(Không tuyên bố "thuần AI 100% không điều kiện phiên".)*
+> - **Chuẩn hóa `WinDisjoint` 6-Split EEFP (`T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227`):** `140,000` gói dev (`definite_attack=0`, `shared_windows_total=0` giữa toàn bộ 6 phân vùng rời nguyên cửa sổ); kiểm toán holdout `8,627` gói (`ε=0.01`, `α=0.01`): `Cascade=78.68%` (`5` lệch, `r_joint=0.058%`, `r_cond=0.074%`); kiểm toán Split-Conformal 3 thước đo (`p≤α` trong `~y`: Ex1 `0.000%`, Ex2 `0.841%`; trên toàn `hold_ben`: công khai `227/227` benign `y2=1` qua cổng p-value; FPR mô phỏng tại Exit: Ex1 `0.000%`, Ex2 `3.827%`). Đã bật **fail-fast** (`FileNotFoundError`, không fallback im lặng về artifact cũ) trong cả `ConformalEEFP` và `EEFPPredictor`.
+> - **Kết quả chính thức `V8.5.3 FP32` + `WinDisjoint EEFP` (`182.33 KiB`):**
+>   - PC: `4DS` gộp `F1=97.675%, Recall=99.065%, FPR=2.532%, MCC=0.9611, EE=51.56%`; `Exp 1.1b FPR=7.731%`; `Exp 1.2b F1=96.762%`; `Exp 1.3 (preserve=ON) F1=96.020%, MacRec=76.58%` *(vs `preserve=OFF`: `F1=94.686%, MacRec=68.50%, ΔFP=0, ΔFN=+4,253, ΔF1=-1.334 pp, ΔMacro-Recall=-8.08 pp`)*; `t4_blind_8h F1=95.798%, FPR=1.582%, Dec=147,004 (-18.58% vs no_ee 180,561)`.
+>   - Raspberry Pi 4 (`Ras4`, `aarch64`, `throttled=0x0`): `t3_blind F1=96.752%, FPR=5.818%, 989.3 pkt/s, RSS=248.06 MB`; `t4_blind_8h F1=95.798%, FPR=1.582%, 937.1 pkt/s, RSS=244.67 MB` *(khớp tuyệt đối số nguyên `TP=649,739 / FP=8,532 / TN=530,710 / FN=48,466` với PC)*.
+>   - **Công khai giới hạn khớp nối EE–AT trên `t4_blind_8h`:** Khi tắt `BehaviorScorer` (`session_risk_packets=0`), `LifecycleIDS` mất tín hiệu `own_risk_freeze_updates` nên ngay cả `no_ee` (`F1=96.208%`) cũng giảm Recall ở các đợt bắt tay ngắn; riêng `tcp_syn_flood` giảm từ `100.00%` (`no_ee`) xuống `41.30%` (`Full`, `ΔFN=+5,360`) do gói benign thoát sớm `eefp_exit1_normal` làm đổi tỷ lệ `anchor_mass/novelty` của cửa sổ còn lại. Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm **không** chỉnh sửa AT hậu nghiệm theo `t4_blind_8h`.
+> - **Mốc lịch sử Pure-AI trước khi chuẩn hóa WinDisjoint (`265eff6`):** `4DS` gộp `F1=97.934%` (Pure-AI Tier-2) / `97.859%` (Strict); dùng `--legacy-attack-rules` **chỉ** khi muốn tái lập số liệu trước ngày 27/12/2026.
 >   ```bash
 >   python V8_1_edge_int8/run_v8_edge.py --precision fp32 --ort-threads 1 \
 >     --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream \

@@ -2,9 +2,9 @@
   "precision": "int8_ptq_mixed",
   "dataset": "gothx_v1_normal_prefix_2500",
   "rows": 2500,
-  "fp": 482,
-  "tn": 2018,
-  "fpr": 0.1928,
+  "fp": 784,
+  "tn": 1716,
+  "fpr": 0.3136,
   "exact_match": true,
   "mismatches": 0
 }

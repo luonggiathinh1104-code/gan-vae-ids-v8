@@ -38,7 +38,7 @@ from exit_bucket_utils import EXIT_BUCKET_SCHEMA, canonical_exit_bucket
 
 TIERS = [
     ('tier1_full', 'Legacy Rules (--legacy-attack-rules)', ['--legacy-attack-rules']),
-    ('tier2_pure_ai', 'Pure-AI default (0 attack rules)', []),
+    ('tier2_pure_ai', 'Pure-AI + 4 benign helpers (--allow-benign-helpers)', ['--allow-benign-helpers']),
     ('tier3_strict_pure_ai', '--strict-pure-ai (0 attack + 0 benign helpers)', ['--strict-pure-ai']),
 ]
 

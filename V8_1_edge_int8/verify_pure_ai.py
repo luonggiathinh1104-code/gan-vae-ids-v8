@@ -212,7 +212,41 @@ def run_unit_checks(precision: str):
     assert np.allclose(ex2_pure['score_2'], pure_3ch, rtol=1e-6, atol=1e-7), (
         'extract_exit2_signals pure_ai=True must not clamp score_src on unsupported'
     )
-    return dict(passed=True, perturbed_const_col=c0, tau=round(tau, 6))
+
+    # Verify ConformalEEFPPredictor refuses missing artifact (NO silent fallback!)
+    from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
+    raised_missing = False
+    try:
+        ConformalEEFPPredictor(Path('__definitely_missing_eefp_artifact__.pkl'))
+    except FileNotFoundError:
+        raised_missing = True
+    assert raised_missing, 'ConformalEEFPPredictor silently fell back on missing artifact!'
+
+    # Verify EEFPPredictor also refuses missing explicit artifact (NO silent fallback!)
+    from runtime.early_exit.eefp_predictor import EEFPPredictor
+    raised_missing_legacy = False
+    try:
+        EEFPPredictor(Path('__definitely_missing_legacy_eefp__.pkl'))
+    except FileNotFoundError:
+        raised_missing_legacy = True
+    assert raised_missing_legacy, 'EEFPPredictor silently fell back on missing artifact!'
+
+    # Verify rpi4_live_capture_eval.py default points to the Strict Pure-AI WinDisjoint artifact
+    live_src = (EDGE_ROOT / 'rpi4_live_capture_eval.py').read_text(encoding='utf-8')
+    assert 'eefp_conformal_strict_pure_ai.pkl' in live_src, 'rpi4_live_capture_eval.py missing strict pure-ai artifact path!'
+    strict_pkl = RUNTIME_DIR / 'artifacts' / 'eefp_strict_pure_ai' / 'eefp_conformal_strict_pure_ai.pkl'
+    live_pred = ConformalEEFPPredictor(strict_pkl)
+    assert live_pred.artifact_version == 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227', (
+        f'Unexpected strict EEFP version: {live_pred.artifact_version}'
+    )
+    return dict(
+        passed=True,
+        perturbed_const_col=c0,
+        tau=round(tau, 6),
+        missing_artifact_fails_fast=True,
+        missing_legacy_eefp_fails_fast=True,
+        live_default_eefp_version=live_pred.artifact_version,
+    )
 
 
 def check_synthetic_pcap(out_root: Path, precision: str):
@@ -236,7 +270,7 @@ def check_synthetic_pcap(out_root: Path, precision: str):
         'Synthetic PCAP failed to trigger any rule alerts in rules-ON mode (vacuous test)'
     )
 
-    # Run DEFAULT (NO --pure-ai flag needed — Pure-AI is now default!)
+    # Run DEFAULT (NO flags — Strict Pure-AI + Clean-6Split Strict Pure-AI EEFP is now default!)
     subprocess.check_call([
         sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
         '--precision', precision, '--ort-threads', '1',
@@ -244,12 +278,21 @@ def check_synthetic_pcap(out_root: Path, precision: str):
         '--pcap', str(syn_pcap), '--out', str(pure_dir),
     ], cwd=str(DATN))
     summary = json.loads((pure_dir / 'summary.json').read_text(encoding='utf-8'))
-    assert summary.get('completed') is True, 'pure-ai synthetic run did not complete'
+    assert summary.get('completed') is True, 'default strict pure-ai synthetic run did not complete'
+    assert summary.get('strict_pure_ai') is True, f'Expected default strict_pure_ai=True, got {summary.get("strict_pure_ai")}'
+    assert summary.get('eefp_artifact_version') == 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227', (
+        f'Expected default Clean-6Split WinDisjoint Strict Pure-AI EEFP artifact, got {summary.get("eefp_artifact_version")}'
+    )
+    rules_summary = json.loads((rules_dir / 'summary.json').read_text(encoding='utf-8'))
+    assert rules_summary.get('eefp_artifact_version') != 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227', (
+        'Expected --legacy-attack-rules to load legacy eefp_conformal.pkl, not strict pure-ai artifact'
+    )
 
     win_pure = [json.loads(line) for line in (pure_dir / 'windows.jsonl').read_text(encoding='utf-8').splitlines() if line.strip()]
     assert len(win_pure) >= 1, 'Expected at least 1 window in pure-ai synthetic run'
     for w in win_pure:
         assert w.get('pure_ai') is True, f'Expected pure_ai=True in window {w.get("window")}'
+        assert w.get('strict_pure_ai') is True, f'Expected strict_pure_ai=True in window {w.get("window")}'
         assert int(w.get('mqtt_behavior_alerts', -1)) == 0, f'Expected 0 mqtt_behavior_alerts, got {w.get("mqtt_behavior_alerts")}'
         assert int(w.get('mqtt_behavior_burst_alerts', -1)) == 0, f'Expected 0 mqtt_behavior_burst_alerts, got {w.get("mqtt_behavior_burst_alerts")}'
         assert int(w.get('control_new_alerts', -1)) == 0, f'Expected 0 control_new_alerts, got {w.get("control_new_alerts")}'
@@ -257,17 +300,23 @@ def check_synthetic_pcap(out_root: Path, precision: str):
         assert int(w.get('diversity_mqtt_suppressed', -1)) == 0, f'Expected 0 diversity_mqtt_suppressed, got {w.get("diversity_mqtt_suppressed")}'
 
     forbidden_scorers = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
+    benign_helpers = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
     bad_rows = 0
+    default_benign_bad = 0
     total_rows = 0
     with (pure_dir / 'predictions.csv').open('r', encoding='utf-8', newline='') as f:
         for row in csv.DictReader(f):
             total_rows += 1
-            if row.get('scorer', '') in forbidden_scorers:
+            sc = row.get('scorer', '')
+            if sc in forbidden_scorers:
                 bad_rows += 1
+            if sc in benign_helpers or (sc.startswith('benign_') and sc.endswith('_profile')):
+                default_benign_bad += 1
     assert total_rows == n_pkts, f'Row count mismatch: {total_rows} vs {n_pkts}'
-    assert bad_rows == 0, f'Found {bad_rows} rows with forbidden rule scorer under default Pure-AI'
+    assert bad_rows == 0, f'Found {bad_rows} rows with forbidden rule scorer under default Strict Pure-AI'
+    assert default_benign_bad == 0, f'Found {default_benign_bad} benign-helper rows under default Strict Pure-AI'
 
-    # Also verify --strict-pure-ai disables all 4 benign FP-suppression helpers
+    # Also verify explicit --strict-pure-ai matches default identically
     strict_dir = out_root / 'syn_strict_pure_ai'
     subprocess.check_call([
         sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
@@ -275,7 +324,6 @@ def check_synthetic_pcap(out_root: Path, precision: str):
         '--adaptive-behavior', '--conformal-eefp', '--strict-pure-ai',
         '--pcap', str(syn_pcap), '--out', str(strict_dir),
     ], cwd=str(DATN))
-    benign_helpers = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
     strict_bad = 0
     with (strict_dir / 'predictions.csv').open('r', encoding='utf-8', newline='') as f:
         for row in csv.DictReader(f):
@@ -284,11 +332,41 @@ def check_synthetic_pcap(out_root: Path, precision: str):
                 strict_bad += 1
     assert strict_bad == 0, f'Found {strict_bad} forbidden scorer rows under --strict-pure-ai'
 
+    # Verify bare --strict-pure-ai (WITHOUT --conformal-eefp) AND --allow-benign-helpers --conformal-eefp
+    # BOTH load the exact same WinDisjoint Clean-6Split EEFP artifact!
+    bare_strict_dir = out_root / 'syn_bare_strict_no_conformal_flag'
+    tier2_dir = out_root / 'syn_tier2_allow_benign'
+    subprocess.check_call([
+        sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
+        '--precision', precision, '--ort-threads', '1',
+        '--adaptive-behavior', '--strict-pure-ai',
+        '--pcap', str(syn_pcap), '--out', str(bare_strict_dir),
+    ], cwd=str(DATN))
+    subprocess.check_call([
+        sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
+        '--precision', precision, '--ort-threads', '1',
+        '--adaptive-behavior', '--conformal-eefp', '--allow-benign-helpers',
+        '--pcap', str(syn_pcap), '--out', str(tier2_dir),
+    ], cwd=str(DATN))
+    bare_sum = json.loads((bare_strict_dir / 'summary.json').read_text(encoding='utf-8'))
+    t2_sum = json.loads((tier2_dir / 'summary.json').read_text(encoding='utf-8'))
+    assert bare_sum.get('eefp_artifact_version') == 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227', (
+        f'Bare --strict-pure-ai without --conformal-eefp loaded wrong artifact: {bare_sum.get("eefp_artifact_version")}'
+    )
+    assert t2_sum.get('eefp_artifact_version') == 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227', (
+        f'--allow-benign-helpers loaded wrong artifact (must match Tier 3!): {t2_sum.get("eefp_artifact_version")}'
+    )
+
     return dict(
         passed=True,
         packets=n_pkts,
+        default_eefp_artifact_version=summary.get('eefp_artifact_version'),
+        bare_strict_eefp_artifact_version=bare_sum.get('eefp_artifact_version'),
+        tier2_allow_benign_eefp_artifact_version=t2_sum.get('eefp_artifact_version'),
+        legacy_eefp_artifact_version=rules_summary.get('eefp_artifact_version'),
         rules_on_triggers=dict(protocol_error=sum_proto_rules, behavior=sum_beh_rules, burst=sum_burst_rules),
         pure_ai_forbidden_scorer_rows=bad_rows,
+        default_benign_helper_rows=default_benign_bad,
         strict_pure_ai_forbidden_scorer_rows=strict_bad,
         pure_ai_windows=len(win_pure),
     )

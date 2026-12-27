@@ -29,20 +29,32 @@ except ImportError:
 
 OUTPUTS = ['predictions.csv', 'windows.jsonl', 'buffer_log.jsonl', 'session_alerts.jsonl', 'explanations.jsonl']
 ONNX_NAMES = ['vae_encoder.onnx', 'vae_decoder.onnx', 'diversity_head.onnx', 'eefp_exit1.onnx', 'eefp_exit2.onnx']
+CONFORMAL_ONNX_NAMES = ['vae_encoder.onnx', 'vae_decoder.onnx', 'diversity_head.onnx', 'eefp_exit1_conformal.onnx', 'eefp_exit2_conformal.onnx']
+STRICT_PURE_AI_EEFP_REL = 'artifacts/eefp_strict_pure_ai/eefp_conformal_strict_pure_ai.pkl'
 
 
-def discover_runtime_sources(precision: str):
+def discover_runtime_sources(precision: str, conformal_eefp: bool = False, strict_eefp_active: bool = False):
     """Deterministically enumerate all runtime code, profiles, artifacts, and ONNX models for SHA256 locking."""
     rels = []
     for fp in sorted(HERE.rglob('*')):
         if not fp.is_file() or '__pycache__' in fp.parts:
             continue
         rel = fp.relative_to(HERE).as_posix()
-        if rel.startswith('models/'):
+        if rel.startswith('models/') or rel.startswith('artifacts/eefp_strict_pure_ai/models/'):
             continue
         if fp.suffix in ('.py', '.json', '.pkl'):
             rels.append(rel)
-    model_rels = [f'models/{precision}/{n}' for n in ONNX_NAMES]
+    if conformal_eefp and strict_eefp_active:
+        model_rels = [
+            f'models/{precision}/vae_encoder.onnx',
+            f'models/{precision}/vae_decoder.onnx',
+            f'models/{precision}/diversity_head.onnx',
+            f'artifacts/eefp_strict_pure_ai/models/{precision}/eefp_exit1_conformal.onnx',
+            f'artifacts/eefp_strict_pure_ai/models/{precision}/eefp_exit2_conformal.onnx',
+        ]
+    else:
+        names = CONFORMAL_ONNX_NAMES if conformal_eefp else ONNX_NAMES
+        model_rels = [f'models/{precision}/{n}' for n in names]
     return rels + model_rels, model_rels
 
 
@@ -87,6 +99,10 @@ def main():
     p.add_argument('--disable-eefp-exit2', action='store_true')
     p.add_argument('--pure-ai', action='store_true',
                    help='Default (backward-compatible alias): disable attack-detection rule overrides')
+    p.add_argument('--strict-pure-ai', action='store_true',
+                   help='Default (backward-compatible alias): disable attack-detection rules AND all 4 benign FP-suppression helpers')
+    p.add_argument('--allow-benign-helpers', action='store_true',
+                   help='Opt-in Tier-2 comparison: keep 0 attack rules but re-enable the 4 benign FP-suppression helpers')
     p.add_argument('--legacy-attack-rules', action='store_true',
                    help='Opt-in legacy comparison only: re-enable attack-detection rule overrides')
     p.add_argument('--disable-xai', action='store_true')
@@ -97,6 +113,12 @@ def main():
     p.add_argument('--eefp-model', type=Path, default=None)
     p.add_argument('--eefp-tau-normal', type=float, default=None)
     p.add_argument('--eefp-tau-attack', type=float, default=None)
+    p.add_argument('--conformal-eefp', action='store_true')
+    p.add_argument('--legacy-nonconformal-eefp', action='store_true')
+    p.add_argument('--conformal-alpha', type=float, default=None)
+    p.add_argument('--conformal-epsilon', type=float, default=None)
+    p.add_argument('--conformal-delta', type=float, default=None)
+    p.add_argument('--conformal-eta', type=float, default=0.10)
     p.add_argument('--stop-after', type=int, default=0)
     p.add_argument('--session-mode', choices=['observe', 'guard'], default='guard')
     p.add_argument('--early-session-alerts', action='store_true')
@@ -110,7 +132,17 @@ def main():
                                         'temporal', 'temporal_balanced'], default='bounded_routed')
     p.add_argument('--freeze-marker', type=Path, default=PROJECT / '.project_checks/FREEZE_REQUESTED.json')
     a = p.parse_args()
+    if a.strict_pure_ai and a.legacy_attack_rules:
+        p.error('--strict-pure-ai cannot be combined with --legacy-attack-rules')
+    if a.strict_pure_ai and a.allow_benign_helpers:
+        p.error('--strict-pure-ai cannot be combined with --allow-benign-helpers')
+    if a.legacy_attack_rules and a.allow_benign_helpers:
+        p.error('--legacy-attack-rules cannot be combined with --allow-benign-helpers')
     pure_ai_enabled = not bool(a.legacy_attack_rules)
+    strict_pure_ai_enabled = pure_ai_enabled and (not bool(a.allow_benign_helpers))
+    if a.strict_pure_ai:
+        pure_ai_enabled = True
+        strict_pure_ai_enabled = True
 
     if a.precision is not None:
         os.environ['V8_PRECISION'] = a.precision
@@ -132,7 +164,36 @@ def main():
     if a.freeze_marker.exists():
         raise SystemExit('Quota freeze marker present; no new inference started')
 
-    all_sources, model_rel_paths = discover_runtime_sources(precision)
+    strict_eefp_path = HERE / STRICT_PURE_AI_EEFP_REL
+    conformal_flag = bool(a.conformal_eefp)
+    if (
+        (not a.resume)
+        and pure_ai_enabled
+        and (not a.disable_eefp)
+        and (a.eefp_model is None)
+        and (not a.legacy_nonconformal_eefp)
+    ):
+        conformal_flag = True
+    if conformal_flag and (not a.disable_eefp) and (a.eefp_model is None) and pure_ai_enabled and (not a.resume) and (not a.legacy_nonconformal_eefp):
+        if not strict_eefp_path.is_file():
+            raise FileNotFoundError(
+                f'Missing required Pure-AI Clean-6Split WinDisjoint Conformal EEFP artifact (no silent fallback): {strict_eefp_path}'
+            )
+    strict_eefp_active = (
+        conformal_flag
+        and (not a.disable_eefp)
+        and (a.eefp_model is None)
+        and pure_ai_enabled
+        and (not a.legacy_nonconformal_eefp)
+        and strict_eefp_path.is_file()
+    )
+    if a.resume and (a.resume / 'config.json').is_file():
+        rcfg = json.loads((a.resume / 'config.json').read_text(encoding='utf-8'))
+        conformal_flag = bool(rcfg.get('conformal_eefp', conformal_flag))
+        strict_eefp_active = bool(rcfg.get('strict_eefp_active', False))
+    all_sources, model_rel_paths = discover_runtime_sources(
+        precision, conformal_eefp=conformal_flag, strict_eefp_active=strict_eefp_active
+    )
     code_hashes = {n: sha(HERE / n) for n in all_sources}
     onnx_model_bytes = sum((HERE / n).stat().st_size for n in model_rel_paths)
 
@@ -169,6 +230,11 @@ def main():
             eefp_enabled=not a.disable_eefp,
             eefp_exit2_enabled=not a.disable_eefp_exit2,
             pure_ai=bool(pure_ai_enabled),
+            strict_pure_ai=bool(strict_pure_ai_enabled),
+            allow_benign_helpers=bool(a.allow_benign_helpers),
+            strict_eefp_active=bool(strict_eefp_active),
+            conformal_eefp=bool(conformal_flag),
+            legacy_nonconformal_eefp=bool(a.legacy_nonconformal_eefp),
             legacy_attack_rules=bool(a.legacy_attack_rules),
             xai_enabled=not a.disable_xai,
             write_explanations=not a.no_explanations_jsonl,
@@ -206,7 +272,23 @@ def main():
             engine.eefp_exit2_enabled = not a.disable_eefp_exit2
             engine.eefp_tau_normal = a.eefp_tau_normal
             engine.eefp_tau_attack = a.eefp_tau_attack
-            if engine.eefp_enabled and a.eefp_model is not None:
+            if conformal_flag:
+                engine.conformal_eefp = True
+                engine.conformal_alpha = a.conformal_alpha
+                engine.conformal_epsilon = a.conformal_epsilon
+                if a.conformal_delta is not None:
+                    engine.conformal_delta = float(a.conformal_delta)
+                engine.conformal_eta = float(a.conformal_eta)
+                if engine.eefp_enabled:
+                    from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
+                    conf_path = a.eefp_model if a.eefp_model is not None else (strict_eefp_path if strict_eefp_active else (HERE / 'artifacts' / 'eefp_conformal.pkl'))
+                    engine.eefp = ConformalEEFPPredictor(conf_path, alpha=a.conformal_alpha, epsilon=a.conformal_epsilon)
+                    config['eefp_artifact_path'] = str(Path(conf_path).resolve())
+                    config['eefp_artifact_version'] = str(getattr(engine.eefp, 'artifact_version', 'legacy_t3_conformal'))
+                    (out / 'config.json').write_text(json.dumps(config, indent=2), encoding='utf-8')
+                else:
+                    engine.eefp = None
+            elif engine.eefp_enabled and a.eefp_model is not None:
                 from runtime.early_exit.eefp_predictor import EEFPPredictor
                 engine.eefp = EEFPPredictor(a.eefp_model)
             elif engine.eefp_enabled and engine.eefp is None and (HERE / 'artifacts' / 'eefp_model.pkl').is_file():
@@ -222,11 +304,16 @@ def main():
                 xai_sim_threshold=a.xai_sim_threshold, xai_max_clusters=a.xai_max_clusters,
                 write_explanations=not a.no_explanations_jsonl,
                 pure_ai=bool(pure_ai_enabled),
+                strict_pure_ai=bool(strict_pure_ai_enabled),
             ),
             cursor=dict(file_index=0, byte_offset=None, next_local_packet=0, first_timestamp=None, clock_base=0.),
             next_id=0,
             totals=dict(
                 precision=precision, ort_threads=ort_threads, onnx_model_bytes=onnx_model_bytes,
+                eefp_artifact_path=config.get('eefp_artifact_path'),
+                eefp_artifact_version=config.get('eefp_artifact_version'),
+                pure_ai=bool(pure_ai_enabled),
+                strict_pure_ai=bool(strict_pure_ai_enabled),
                 session_risk_packets=0, protocol_error_packets=0, session_core_excluded=0,
                 session_behavior_events=0, packets_read=0, packets_emitted=0, windows=0,
                 source_alerts=0, operational_alerts=0, reference_updates=0, effective_threshold_changes=0,

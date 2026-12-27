@@ -342,9 +342,9 @@ class EEFPPredictor:
 
     def __init__(self, artifact_path=None):
         default_path = RUNTIME_DIR / 'artifacts' / 'eefp_model.pkl'
-        path = Path(artifact_path) if artifact_path else default_path
-        if not path.is_file() and default_path.is_file():
-            path = default_path
+        path = Path(artifact_path) if artifact_path is not None else default_path
+        if not path.is_file():
+            raise FileNotFoundError(f'EEFP artifact not found (no silent fallback): {path}')
         self.path = path
         self.artifact = load_portable(path)
         self.center = np.asarray(self.artifact['feature_center'], dtype=np.float32)

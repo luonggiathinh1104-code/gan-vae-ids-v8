@@ -6,7 +6,7 @@ from runtime.protocol.reassembled_view import ReassembledInspector
 
 
 class SessionBuffer(PacketBuffer):
-    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,adaptive_behavior=False,at_v2=False,warmup_max_packets=256,warmup_max_wait_seconds=10.0,pure_ai=True,strict_pure_ai=False):
+    def __init__(self,engine=None,max_packets=1000,max_wait_seconds=30.,session_mode='guard',early_session_alerts=False,early_probe_policy='interval',adaptive_flush_seconds=None,adaptive_behavior=False,at_v2=False,warmup_max_packets=256,warmup_max_wait_seconds=10.0,pure_ai=True,strict_pure_ai=True):
         if engine is None:
             from runtime.controller import build_engine
             engine=build_engine(session_mode=session_mode)

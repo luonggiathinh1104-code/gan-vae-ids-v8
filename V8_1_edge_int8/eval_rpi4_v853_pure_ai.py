@@ -33,6 +33,11 @@ if str(EDGE_ROOT) not in sys.path:
 from exit_bucket_utils import EXIT_BUCKET_SCHEMA, canonical_exit_bucket
 
 FORBIDDEN_ATTACK_RULE_SCORERS = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
+BENIGN_HELPER_EXACT = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
+
+
+def _is_benign_helper_scorer(sc: str) -> bool:
+    return sc in BENIGN_HELPER_EXACT or (sc.startswith('benign_') and sc.endswith('_profile'))
 
 
 def _sha256(path: Path) -> str:
@@ -150,7 +155,8 @@ def _render_md(rep: dict) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--out', type=Path, default=Path('/home/admin/sdcard/rpi4_v853_pure_ai'))
+    ap.add_argument('--out', type=Path, default=Path('/home/admin/sdcard/rpi4_strict_pure_ai_clean_eefp'))
+    ap.add_argument('--out-stem', type=str, default='RPI4_STRICT_PURE_AI_CLEAN_EEFP')
     ap.add_argument('--datasets', type=str, default='t3_blind,t4_blind_8h')
     ap.add_argument('--limit-per-file', type=int, default=0)
     ap.add_argument('--cooldown-seconds', type=int, default=15)
@@ -164,11 +170,11 @@ def main() -> int:
         't4_blind_8h': Path('/home/admin/sdcard/t4_blind_8h/locked'),
     }
     rep = {
-        'schema': 'rpi4_v853_pure_ai_v1',
+        'schema': 'rpi4_v853_strict_pure_ai_clean_eefp_v1',
         'exit_bucket_schema': EXIT_BUCKET_SCHEMA,
         'created_at_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'hardware_host': f'{platform.node()} ({platform.machine()})',
-        'mode': 'default_pure_ai_zero_attack_rules',
+        'mode': 'default_strict_pure_ai_clean6_eefp',
         'limit_per_file': int(args.limit_per_file),
         'datasets': {},
     }
@@ -255,7 +261,7 @@ def main() -> int:
             res['per_attack_recall'] = per_atk
             res['macro_recall_by_attack'] = float(np.mean(recs)) if recs else None
 
-        n_win = pure_win = 0
+        n_win = pure_win = strict_win = 0
         with (run_dir / 'windows.jsonl').open('r', encoding='utf-8') as f:
             for line in f:
                 line = line.strip()
@@ -265,15 +271,22 @@ def main() -> int:
                 n_win += 1
                 if w.get('pure_ai') is True:
                     pure_win += 1
+                if w.get('strict_pure_ai') is True:
+                    strict_win += 1
 
         forbad = sum(sc_counts.get(s, 0) for s in FORBIDDEN_ATTACK_RULE_SCORERS)
-        if forbad != 0 or pure_win != n_win:
-            raise RuntimeError(f'Pure-AI contract violated on {ds_name}: forbad={forbad}, pure_win={pure_win}/{n_win}')
+        forbid_benign = sum(cnt for sc, cnt in sc_counts.items() if _is_benign_helper_scorer(sc))
+        if forbad != 0 or forbid_benign != 0 or pure_win != n_win or strict_win != n_win:
+            raise RuntimeError(
+                f'Strict Pure-AI contract violated on {ds_name}: forbad={forbad}, forbid_benign={forbid_benign}, '
+                f'pure_win={pure_win}/{n_win}, strict_win={strict_win}/{n_win}'
+            )
 
         e1 = int(summ.get('v8_exit1_packets', 0))
         e2 = int(summ.get('v8_exit2_packets', 0))
         e3 = int(summ.get('v8_exit3_packets', 0))
         res.update({
+            'eefp_artifact_version': summ.get('eefp_artifact_version'),
             'engine_exits': {'exit_1': e1, 'exit_2': e2, 'exit_3': e3},
             'ee_engine_rate': float((e1 + e2) / max(1, n_em)),
             'decoder_forward_rows_total': int(summ.get('decoder_forward_rows_total', 0)),
@@ -281,7 +294,9 @@ def main() -> int:
             'rollbacks': int(summ.get('rollbacks', 0)),
             'windows_total': n_win,
             'windows_pure_ai_true': pure_win,
+            'windows_strict_pure_ai_true': strict_win,
             'forbidden_rule_rows': forbad,
+            'forbidden_benign_helper_rows': forbid_benign,
             'scorer_counts': dict(sc_counts.most_common()),
             'throughput_pkt_s': round(n_em / max(1e-9, tm['wall_seconds']), 2),
             'peak_rss_mb': summ.get('peak_rss_mb'),
@@ -290,8 +305,8 @@ def main() -> int:
         })
         rep['datasets'][ds_name] = res
         shutil.rmtree(run_dir, ignore_errors=True)
-        (out / 'RPI4_V853_PURE_AI.json').write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding='utf-8')
-        (out / 'RPI4_V853_PURE_AI.md').write_text(_render_md(rep), encoding='utf-8')
+        (out / f'{args.out_stem}.json').write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding='utf-8')
+        (out / f'{args.out_stem}.md').write_text(_render_md(rep), encoding='utf-8')
         print(
             f"[PI4-PURE-AI] DONE {ds_name}: n={n_em:,} TP={res['tp']:,} FP={res['fp']:,} FN={res['fn']:,} "
             f"F1={res['f1']*100:.3f}% FPR={res['fpr']*100:.3f}% Dec={res['decoder_forward_rows_total']:,} "

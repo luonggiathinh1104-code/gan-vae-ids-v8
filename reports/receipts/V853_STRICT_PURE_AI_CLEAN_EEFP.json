@@ -1,0 +1,1583 @@
+{
+  "schema": "v853_strict_pure_ai_clean_eefp_v1",
+  "exit_bucket_schema": "canonical_v1",
+  "created_at_utc": "2026-12-27T16:06:50Z",
+  "hardware_host": "ThinhLuong (AMD64)",
+  "mode": "default_strict_pure_ai_clean6_eefp",
+  "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+  "flags_fixed": "--precision fp32 --ort-threads 1 --conformal-eefp --adaptive-behavior --at-v2 --continuous-stream --max-packets 512 --max-buffer-seconds 10.0",
+  "workers": 4,
+  "limit_per_file": 0,
+  "four_ds": {
+    "per_dataset": {
+      "mqtt_ids2020_260k": {
+        "scored_packets": 255524,
+        "tp": 113272,
+        "fp": 10518,
+        "tn": 131728,
+        "fn": 6,
+        "precision": 0.9150335245173278,
+        "recall": 0.9999470329631526,
+        "f1": 0.9556076737476167,
+        "fpr": 0.07394232526749434,
+        "balanced_accuracy": 0.9630023538478292,
+        "mcc": 0.9204798614244953,
+        "total_packets": 260000,
+        "ignored_label_255": 4476,
+        "per_exit_scorer": {
+          "exit_1": {
+            "total_packets_all": 74521,
+            "share_all": 0.2866192307692308,
+            "scored_packets": 74521,
+            "tp": 0,
+            "fp": 0,
+            "tn": 74521,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0
+          },
+          "exit_2": {
+            "total_packets_all": 52161,
+            "share_all": 0.20061923076923077,
+            "scored_packets": 49448,
+            "tp": 46410,
+            "fp": 3034,
+            "tn": 4,
+            "fn": 0,
+            "precision": 0.9386376506755116,
+            "recall": 1.0,
+            "f1": 0.9683476954535022,
+            "fpr": 0.9986833443054641,
+            "balanced_accuracy": 0.5006583278472679,
+            "mcc": 0.035154837616858524
+          },
+          "exit_3": {
+            "total_packets_all": 133318,
+            "share_all": 0.5127615384615385,
+            "scored_packets": 131555,
+            "tp": 66862,
+            "fp": 7484,
+            "tn": 57203,
+            "fn": 6,
+            "precision": 0.8993355392354666,
+            "recall": 0.9999102709816354,
+            "f1": 0.946959933151104,
+            "fpr": 0.11569558025569279,
+            "balanced_accuracy": 0.9421073453629714,
+            "mcc": 0.8916910678494018
+          }
+        },
+        "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+        "engine_exits": {
+          "exit_1": 95885,
+          "exit_2": 52225,
+          "exit_3": 111890
+        },
+        "ee_engine_rate": 0.5696538461538462,
+        "ee_scorer_rate": 0.48723846153846156,
+        "decoder_forward_rows_total": 59327,
+        "reference_updates": 103,
+        "rollbacks": 1,
+        "windows_total": 510,
+        "windows_pure_ai_true": 510,
+        "windows_strict_pure_ai_true": 510,
+        "forbidden_rule_rows": 0,
+        "forbidden_benign_helper_rows": 0,
+        "scorer_counts": {
+          "eefp_exit1_normal": 74521,
+          "unverified_source_union": 70909,
+          "mqtt_protocol_target_reference": 53797,
+          "eefp_exit2_attack": 52157,
+          "mpegts_flow_target_reference": 5656,
+          "physical_reference": 2956,
+          "eefp_exit2_normal": 4
+        },
+        "wall_seconds": 100.071,
+        "throughput_pkt_s": 2598.14,
+        "peak_rss_mb": 252.91,
+        "predictions_csv_sha256": "4caab9dc529a15f7c764227a6e9aab4b45866f5e2fcf3fd9a2568e2da40a5743"
+      },
+      "mqttset": {
+        "scored_packets": 285240,
+        "tp": 80852,
+        "fp": 769,
+        "tn": 199231,
+        "fn": 4388,
+        "precision": 0.9905784050673233,
+        "recall": 0.948521820741436,
+        "f1": 0.9690940363536117,
+        "fpr": 0.003845,
+        "balanced_accuracy": 0.972338410370718,
+        "mcc": 0.9567751167129711,
+        "total_packets": 285240,
+        "ignored_label_255": 0,
+        "per_exit_scorer": {
+          "exit_1": {
+            "total_packets_all": 80261,
+            "share_all": 0.2813805917823587,
+            "scored_packets": 80261,
+            "tp": 0,
+            "fp": 0,
+            "tn": 80261,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0
+          },
+          "exit_2": {
+            "total_packets_all": 2665,
+            "share_all": 0.00934300939559669,
+            "scored_packets": 2665,
+            "tp": 2659,
+            "fp": 0,
+            "tn": 6,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0,
+            "balanced_accuracy": 1.0,
+            "mcc": 1.0
+          },
+          "exit_3": {
+            "total_packets_all": 202314,
+            "share_all": 0.7092763988220446,
+            "scored_packets": 202314,
+            "tp": 78193,
+            "fp": 769,
+            "tn": 118964,
+            "fn": 4388,
+            "precision": 0.9902611382690408,
+            "recall": 0.9468642908175003,
+            "f1": 0.9680766111809239,
+            "fpr": 0.0064226236710013115,
+            "balanced_accuracy": 0.9702208335732495,
+            "mcc": 0.9475381309821058
+          }
+        },
+        "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+        "engine_exits": {
+          "exit_1": 104053,
+          "exit_2": 2702,
+          "exit_3": 178485
+        },
+        "ee_engine_rate": 0.3742637778712663,
+        "ee_scorer_rate": 0.2907236011779554,
+        "decoder_forward_rows_total": 75013,
+        "reference_updates": 75,
+        "rollbacks": 1,
+        "windows_total": 1359,
+        "windows_pure_ai_true": 1359,
+        "windows_strict_pure_ai_true": 1359,
+        "forbidden_rule_rows": 0,
+        "forbidden_benign_helper_rows": 0,
+        "scorer_counts": {
+          "mqtt_protocol_target_reference": 119067,
+          "eefp_exit1_normal": 80261,
+          "physical_reference": 52401,
+          "unverified_source_union": 26699,
+          "risk_model_union": 4147,
+          "eefp_exit2_attack": 2659,
+          "eefp_exit2_normal": 6
+        },
+        "wall_seconds": 108.401,
+        "throughput_pkt_s": 2631.34,
+        "peak_rss_mb": 216.87,
+        "predictions_csv_sha256": "91dda5275f3a08ea7620533d77c79127275fc9227fcf0bf3e7f030693a17d512"
+      },
+      "edge": {
+        "scored_packets": 400000,
+        "tp": 199963,
+        "fp": 2533,
+        "tn": 197467,
+        "fn": 37,
+        "precision": 0.9874911109355247,
+        "recall": 0.999815,
+        "f1": 0.9936148433773255,
+        "fpr": 0.012665,
+        "balanced_accuracy": 0.993575,
+        "mcc": 0.9872268834847717,
+        "total_packets": 400000,
+        "ignored_label_255": 0,
+        "per_exit_scorer": {
+          "exit_1": {
+            "total_packets_all": 0,
+            "share_all": 0.0,
+            "scored_packets": 0,
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "balanced_accuracy": 0.0,
+            "mcc": 0.0
+          },
+          "exit_2": {
+            "total_packets_all": 280063,
+            "share_all": 0.7001575,
+            "scored_packets": 280063,
+            "tp": 146436,
+            "fp": 169,
+            "tn": 133431,
+            "fn": 27,
+            "precision": 0.9988472425906347,
+            "recall": 0.9998156531001003,
+            "f1": 0.9993312132337887,
+            "fpr": 0.0012649700598802395,
+            "balanced_accuracy": 0.9992753415201101,
+            "mcc": 0.9985978062838333
+          },
+          "exit_3": {
+            "total_packets_all": 119937,
+            "share_all": 0.2998425,
+            "scored_packets": 119937,
+            "tp": 53527,
+            "fp": 2364,
+            "tn": 64036,
+            "fn": 10,
+            "precision": 0.9577033869495983,
+            "recall": 0.9998132132917421,
+            "f1": 0.9783053697408342,
+            "fpr": 0.03560240963855422,
+            "balanced_accuracy": 0.982105401826594,
+            "mcc": 0.9608732500499741
+          }
+        },
+        "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+        "engine_exits": {
+          "exit_1": 0,
+          "exit_2": 280063,
+          "exit_3": 119937
+        },
+        "ee_engine_rate": 0.7001575,
+        "ee_scorer_rate": 0.7001575,
+        "decoder_forward_rows_total": 45002,
+        "reference_updates": 0,
+        "rollbacks": 0,
+        "windows_total": 1108,
+        "windows_pure_ai_true": 1108,
+        "windows_strict_pure_ai_true": 1108,
+        "forbidden_rule_rows": 0,
+        "forbidden_benign_helper_rows": 0,
+        "scorer_counts": {
+          "eefp_exit2_attack": 146605,
+          "eefp_exit2_normal": 133431,
+          "physical_reference": 60421,
+          "unverified_source_union": 53927,
+          "midstream_reference": 5589,
+          "diversity_early_normal": 18,
+          "diversity_full_normal": 9
+        },
+        "wall_seconds": 130.296,
+        "throughput_pkt_s": 3069.94,
+        "peak_rss_mb": 253.96,
+        "predictions_csv_sha256": "4754389e4a0410705ee80034e79dfd2701cf5535cbf04fb7af8c9c18bebf2368"
+      },
+      "gothx_v1": {
+        "scored_packets": 298561,
+        "tp": 98345,
+        "fp": 4973,
+        "tn": 195027,
+        "fn": 216,
+        "precision": 0.9518670512398614,
+        "recall": 0.9978084637939956,
+        "f1": 0.9742964845278608,
+        "fpr": 0.024865,
+        "balanced_accuracy": 0.9864717318969978,
+        "mcc": 0.9617881498801679,
+        "total_packets": 298561,
+        "ignored_label_255": 0,
+        "per_exit_scorer": {
+          "exit_1": {
+            "total_packets_all": 34048,
+            "share_all": 0.11404034686378998,
+            "scored_packets": 34048,
+            "tp": 0,
+            "fp": 0,
+            "tn": 34048,
+            "fn": 0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "fpr": 0.0,
+            "balanced_accuracy": 0.5,
+            "mcc": 0.0
+          },
+          "exit_2": {
+            "total_packets_all": 62611,
+            "share_all": 0.20970923864804847,
+            "scored_packets": 62611,
+            "tp": 4079,
+            "fp": 1818,
+            "tn": 56691,
+            "fn": 23,
+            "precision": 0.6917076479565881,
+            "recall": 0.9943929790346172,
+            "f1": 0.8158815881588158,
+            "fpr": 0.03107214274726965,
+            "balanced_accuracy": 0.9816604181436738,
+            "mcc": 0.8160549744296719
+          },
+          "exit_3": {
+            "total_packets_all": 201902,
+            "share_all": 0.6762504144881616,
+            "scored_packets": 201902,
+            "tp": 94266,
+            "fp": 3155,
+            "tn": 104288,
+            "fn": 193,
+            "precision": 0.9676147853132282,
+            "recall": 0.997956785483649,
+            "f1": 0.9825515947467167,
+            "fpr": 0.029364407174036464,
+            "balanced_accuracy": 0.9842961891548063,
+            "mcc": 0.9671789376078007
+          }
+        },
+        "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+        "engine_exits": {
+          "exit_1": 43655,
+          "exit_2": 62773,
+          "exit_3": 192133
+        },
+        "ee_engine_rate": 0.3564698671293304,
+        "ee_scorer_rate": 0.32374958551183847,
+        "decoder_forward_rows_total": 174907,
+        "reference_updates": 208,
+        "rollbacks": 0,
+        "windows_total": 590,
+        "windows_pure_ai_true": 590,
+        "windows_strict_pure_ai_true": 590,
+        "forbidden_rule_rows": 0,
+        "forbidden_benign_helper_rows": 0,
+        "scorer_counts": {
+          "physical_reference": 168141,
+          "eefp_exit2_normal": 43709,
+          "eefp_exit1_normal": 34048,
+          "mqtt_protocol_target_reference": 26001,
+          "diversity_early_normal": 13005,
+          "eefp_exit2_attack": 5897,
+          "unverified_source_union": 4780,
+          "protected_reference": 2872,
+          "risk_model_union": 108
+        },
+        "wall_seconds": 135.697,
+        "throughput_pkt_s": 2200.2,
+        "peak_rss_mb": 253.76,
+        "predictions_csv_sha256": "95ec3682a9b8404764d1bb9cd29e2483bd708a51241dda1881c94cbd83f1b6cb"
+      }
+    },
+    "pooled": {
+      "scored_packets": 1239325,
+      "tp": 492432,
+      "fp": 18793,
+      "tn": 723453,
+      "fn": 4647,
+      "precision": 0.9632392782043132,
+      "recall": 0.9906513853934686,
+      "f1": 0.976753042733144,
+      "fpr": 0.025319099058802606,
+      "balanced_accuracy": 0.982666143167333,
+      "mcc": 0.9610852572279825,
+      "total_packets": 1243801,
+      "decoder_forward_rows_total": 354249,
+      "engine_exits": {
+        "exit_1": 243593,
+        "exit_2": 397763,
+        "exit_3": 602445
+      },
+      "ee_engine_rate": 0.5156419716658854,
+      "ee_scorer_rate": 0.4714017756859819
+    }
+  },
+  "lan_suites": {
+    "exp_1_1b": {
+      "scored_packets": 13012,
+      "tp": 0,
+      "fp": 1006,
+      "tn": 12006,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "fpr": 0.07731324930833078,
+      "balanced_accuracy": 0.46134337534583464,
+      "mcc": 0.0,
+      "total_packets": 13012,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 2606,
+          "share_all": 0.20027666769136182,
+          "scored_packets": 2606,
+          "tp": 0,
+          "fp": 0,
+          "tn": 2606,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 13,
+          "share_all": 0.0009990777743621273,
+          "scored_packets": 13,
+          "tp": 0,
+          "fp": 0,
+          "tn": 13,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_3": {
+          "total_packets_all": 10393,
+          "share_all": 0.7987242545342761,
+          "scored_packets": 10393,
+          "tp": 0,
+          "fp": 1006,
+          "tn": 9387,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.09679592033099202,
+          "balanced_accuracy": 0.451602039834504,
+          "mcc": 0.0
+        }
+      },
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 3538,
+        "exit_2": 2356,
+        "exit_3": 7118
+      },
+      "ee_engine_rate": 0.45296649246849063,
+      "ee_scorer_rate": 0.20127574546572394,
+      "decoder_forward_rows_total": 3356,
+      "reference_updates": 8,
+      "rollbacks": 0,
+      "windows_total": 72,
+      "windows_pure_ai_true": 72,
+      "windows_strict_pure_ai_true": 72,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "mqtt_protocol_target_reference": 9412,
+        "eefp_exit1_normal": 2606,
+        "physical_reference": 981,
+        "eefp_exit2_normal": 13
+      },
+      "wall_seconds": 6.979,
+      "throughput_pkt_s": 1864.41,
+      "peak_rss_mb": 177.73,
+      "predictions_csv_sha256": "ab46ecf980166aa30d39c52f541e6dcc33c1dfda9cb227efa75c2cf29c93bcf2"
+    },
+    "exp_1_2b": {
+      "scored_packets": 178835,
+      "tp": 154744,
+      "fp": 737,
+      "tn": 13734,
+      "fn": 9620,
+      "precision": 0.9952598709810202,
+      "recall": 0.9414713684261761,
+      "f1": 0.9676186903031155,
+      "fpr": 0.050929445097090735,
+      "balanced_accuracy": 0.9452709616645427,
+      "mcc": 0.7207550456358094,
+      "total_packets": 178835,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 5027,
+          "share_all": 0.02810971006793972,
+          "scored_packets": 5027,
+          "tp": 0,
+          "fp": 0,
+          "tn": 5027,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 58568,
+          "share_all": 0.3274974138172058,
+          "scored_packets": 58568,
+          "tp": 58225,
+          "fp": 60,
+          "tn": 283,
+          "fn": 0,
+          "precision": 0.9989705756197993,
+          "recall": 1.0,
+          "f1": 0.9994850227448288,
+          "fpr": 0.1749271137026239,
+          "balanced_accuracy": 0.912536443148688,
+          "mcc": 0.9078675763308098
+        },
+        "exit_3": {
+          "total_packets_all": 115240,
+          "share_all": 0.6443928761148545,
+          "scored_packets": 115240,
+          "tp": 96519,
+          "fp": 677,
+          "tn": 8424,
+          "fn": 9620,
+          "precision": 0.9930346927857113,
+          "recall": 0.9093641357088347,
+          "f1": 0.9493594314800698,
+          "fpr": 0.07438742995275245,
+          "balanced_accuracy": 0.9174883528780411,
+          "mcc": 0.6196776137172371
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 12516,
+          "detected": 8384,
+          "recall": 0.6698625759028444
+        },
+        "mqtt_bruteforce": {
+          "total": 7776,
+          "detected": 4347,
+          "recall": 0.5590277777777778
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 11517,
+          "detected": 11494,
+          "recall": 0.99800295215768
+        },
+        "publish_flood": {
+          "total": 22691,
+          "detected": 22691,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 2102,
+          "detected": 1051,
+          "recall": 0.5
+        },
+        "subscribe_wildcard": {
+          "total": 11663,
+          "detected": 11642,
+          "recall": 0.9981994341078625
+        },
+        "tcp_syn_flood": {
+          "total": 2379,
+          "detected": 1415,
+          "recall": 0.594787725935267
+        },
+        "udp_flood_portscan": {
+          "total": 93720,
+          "detected": 93720,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.789985058235179,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 7681,
+        "exit_2": 58568,
+        "exit_3": 112586
+      },
+      "ee_engine_rate": 0.3704476193138927,
+      "ee_scorer_rate": 0.35560712388514554,
+      "decoder_forward_rows_total": 10397,
+      "reference_updates": 18,
+      "rollbacks": 0,
+      "windows_total": 385,
+      "windows_pure_ai_true": 385,
+      "windows_strict_pure_ai_true": 385,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 73274,
+        "eefp_exit2_attack": 58285,
+        "physical_reference": 32990,
+        "mqtt_protocol_target_reference": 8438,
+        "eefp_exit1_normal": 5027,
+        "midstream_reference": 538,
+        "diversity_early_normal": 283
+      },
+      "wall_seconds": 64.182,
+      "throughput_pkt_s": 2786.38,
+      "peak_rss_mb": 228.62,
+      "predictions_csv_sha256": "b408867f04a55ef659a12db634c6e6be6d8da511a756a91f1d4181f2a04813dd"
+    },
+    "exp_1_3": {
+      "scored_packets": 194883,
+      "tp": 161247,
+      "fp": 2388,
+      "tn": 20267,
+      "fn": 10981,
+      "precision": 0.9854065450545422,
+      "recall": 0.9362414938337552,
+      "f1": 0.9601950795413606,
+      "fpr": 0.1054071948797175,
+      "balanced_accuracy": 0.9154171494770189,
+      "mcc": 0.7257701731026794,
+      "total_packets": 194883,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 4882,
+          "share_all": 0.025050927992693053,
+          "scored_packets": 4882,
+          "tp": 0,
+          "fp": 0,
+          "tn": 4882,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 57650,
+          "share_all": 0.2958185167510763,
+          "scored_packets": 57650,
+          "tp": 57639,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "exit_3": {
+          "total_packets_all": 132351,
+          "share_all": 0.6791305552562307,
+          "scored_packets": 132351,
+          "tp": 103608,
+          "fp": 2388,
+          "tn": 15374,
+          "fn": 10981,
+          "precision": 0.9774708479565266,
+          "recall": 0.904170557383344,
+          "f1": 0.9393929777636739,
+          "fpr": 0.1344443193334084,
+          "balanced_accuracy": 0.8848631190249678,
+          "mcc": 0.6570182602233477
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 12695,
+          "detected": 8609,
+          "recall": 0.6781410003938558
+        },
+        "mqtt_bruteforce": {
+          "total": 9045,
+          "detected": 5041,
+          "recall": 0.5573244886677723
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 10437,
+          "detected": 10429,
+          "recall": 0.9992334962153876
+        },
+        "publish_flood": {
+          "total": 27273,
+          "detected": 27273,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 2168,
+          "detected": 1084,
+          "recall": 0.5
+        },
+        "subscribe_wildcard": {
+          "total": 14813,
+          "detected": 14763,
+          "recall": 0.9966245865118477
+        },
+        "tcp_syn_flood": {
+          "total": 2891,
+          "detected": 1142,
+          "recall": 0.39501902455897614
+        },
+        "udp_flood_portscan": {
+          "total": 92906,
+          "detected": 92906,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.76579282454348,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 7443,
+        "exit_2": 62693,
+        "exit_3": 124747
+      },
+      "ee_engine_rate": 0.35988772750829984,
+      "ee_scorer_rate": 0.3208694447437693,
+      "decoder_forward_rows_total": 13075,
+      "reference_updates": 24,
+      "rollbacks": 2,
+      "windows_total": 412,
+      "windows_pure_ai_true": 412,
+      "windows_strict_pure_ai_true": 412,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 76957,
+        "eefp_exit2_attack": 57639,
+        "physical_reference": 39576,
+        "mqtt_protocol_target_reference": 15818,
+        "eefp_exit1_normal": 4882,
+        "eefp_exit2_normal": 11
+      },
+      "wall_seconds": 67.186,
+      "throughput_pkt_s": 2900.64,
+      "peak_rss_mb": 223.71,
+      "predictions_csv_sha256": "39da061b73e3396e8fb26c118dd79d630c510a96b387c35841666b24b3026b81"
+    },
+    "t4_blind_8h": {
+      "scored_packets": 1237447,
+      "tp": 649739,
+      "fp": 8532,
+      "tn": 530710,
+      "fn": 48466,
+      "precision": 0.9870387727850688,
+      "recall": 0.9305848568830072,
+      "f1": 0.9579808267894161,
+      "fpr": 0.015822209694348735,
+      "balanced_accuracy": 0.9573813235943291,
+      "mcc": 0.909042347752978,
+      "total_packets": 1237447,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 203092,
+          "share_all": 0.16412177652861093,
+          "scored_packets": 203092,
+          "tp": 0,
+          "fp": 0,
+          "tn": 203092,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 242714,
+          "share_all": 0.1961409256315624,
+          "scored_packets": 242714,
+          "tp": 230065,
+          "fp": 1280,
+          "tn": 11369,
+          "fn": 0,
+          "precision": 0.9944671378244613,
+          "recall": 1.0,
+          "f1": 0.9972258945406471,
+          "fpr": 0.10119377025851846,
+          "balanced_accuracy": 0.9494031148707407,
+          "mcc": 0.9454275534115802
+        },
+        "exit_3": {
+          "total_packets_all": 791641,
+          "share_all": 0.6397372978398267,
+          "scored_packets": 791641,
+          "tp": 419674,
+          "fp": 7252,
+          "tn": 316249,
+          "fn": 48466,
+          "precision": 0.9830134496376421,
+          "recall": 0.8964711411116333,
+          "f1": 0.9377498419110993,
+          "fpr": 0.0224172413686511,
+          "balanced_accuracy": 0.9370269498714912,
+          "mcc": 0.8620069931735287
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62980,
+          "detected": 42244,
+          "recall": 0.6707526198793268
+        },
+        "mqtt_bruteforce": {
+          "total": 40431,
+          "detected": 22720,
+          "recall": 0.5619450421706117
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 46816,
+          "detected": 46590,
+          "recall": 0.9951725905673274
+        },
+        "publish_flood": {
+          "total": 92498,
+          "detected": 92498,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 8609,
+          "detected": 4327,
+          "recall": 0.5026135439656174
+        },
+        "subscribe_wildcard": {
+          "total": 68483,
+          "detected": 68137,
+          "recall": 0.9949476512419141
+        },
+        "tcp_syn_flood": {
+          "total": 8799,
+          "detected": 3634,
+          "recall": 0.41300147744061827
+        },
+        "udp_flood_portscan": {
+          "total": 369589,
+          "detected": 369589,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.767304115658177,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 263583,
+        "exit_2": 242832,
+        "exit_3": 731032
+      },
+      "ee_engine_rate": 0.4092417695464937,
+      "ee_scorer_rate": 0.3602627021601733,
+      "decoder_forward_rows_total": 147004,
+      "reference_updates": 154,
+      "rollbacks": 2,
+      "windows_total": 4157,
+      "windows_pure_ai_true": 4157,
+      "windows_strict_pure_ai_true": 4157,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 328837,
+        "mqtt_protocol_target_reference": 316452,
+        "eefp_exit2_attack": 231345,
+        "eefp_exit1_normal": 203092,
+        "physical_reference": 142838,
+        "diversity_early_normal": 11369,
+        "midstream_reference": 3514
+      },
+      "wall_seconds": 414.327,
+      "throughput_pkt_s": 2986.64,
+      "peak_rss_mb": 238.71,
+      "predictions_csv_sha256": "a06783129e20eb0de75ace15d043de1a913d049bb684bf67c75385b741a54ec7"
+    }
+  },
+  "t4_ee_ablation": {
+    "strict_clean_eefp_no_exit2": {
+      "scored_packets": 1237447,
+      "tp": 649739,
+      "fp": 8532,
+      "tn": 530710,
+      "fn": 48466,
+      "precision": 0.9870387727850688,
+      "recall": 0.9305848568830072,
+      "f1": 0.9579808267894161,
+      "fpr": 0.015822209694348735,
+      "balanced_accuracy": 0.9573813235943291,
+      "mcc": 0.909042347752978,
+      "total_packets": 1237447,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 203092,
+          "share_all": 0.16412177652861093,
+          "scored_packets": 203092,
+          "tp": 0,
+          "fp": 0,
+          "tn": 203092,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 11369,
+          "share_all": 0.009187464190385528,
+          "scored_packets": 11369,
+          "tp": 0,
+          "fp": 0,
+          "tn": 11369,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_3": {
+          "total_packets_all": 1022986,
+          "share_all": 0.8266907592810036,
+          "scored_packets": 1022986,
+          "tp": 649739,
+          "fp": 8532,
+          "tn": 316249,
+          "fn": 48466,
+          "precision": 0.9870387727850688,
+          "recall": 0.9305848568830072,
+          "f1": 0.9579808267894161,
+          "fpr": 0.026270009637263263,
+          "balanced_accuracy": 0.952157423622872,
+          "mcc": 0.8788753255478361
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62980,
+          "detected": 42244,
+          "recall": 0.6707526198793268
+        },
+        "mqtt_bruteforce": {
+          "total": 40431,
+          "detected": 22720,
+          "recall": 0.5619450421706117
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 46816,
+          "detected": 46590,
+          "recall": 0.9951725905673274
+        },
+        "publish_flood": {
+          "total": 92498,
+          "detected": 92498,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 8609,
+          "detected": 4327,
+          "recall": 0.5026135439656174
+        },
+        "subscribe_wildcard": {
+          "total": 68483,
+          "detected": 68137,
+          "recall": 0.9949476512419141
+        },
+        "tcp_syn_flood": {
+          "total": 8799,
+          "detected": 3634,
+          "recall": 0.41300147744061827
+        },
+        "udp_flood_portscan": {
+          "total": 369589,
+          "detected": 369589,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.767304115658177,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 263583,
+        "exit_2": 11369,
+        "exit_3": 962495
+      },
+      "ee_engine_rate": 0.22219295048596022,
+      "ee_scorer_rate": 0.17330924071899645,
+      "decoder_forward_rows_total": 147019,
+      "reference_updates": 154,
+      "rollbacks": 2,
+      "windows_total": 4157,
+      "windows_pure_ai_true": 4157,
+      "windows_strict_pure_ai_true": 4157,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 560182,
+        "mqtt_protocol_target_reference": 316452,
+        "eefp_exit1_normal": 203092,
+        "physical_reference": 142838,
+        "diversity_early_normal": 11369,
+        "midstream_reference": 3514
+      },
+      "wall_seconds": 412.393,
+      "throughput_pkt_s": 3000.65,
+      "peak_rss_mb": 239.04,
+      "predictions_csv_sha256": "d3770e60a82ac418f3a09e7e06a9389b0e4f096999e48e57d7619429587175a1"
+    },
+    "no_ee": {
+      "scored_packets": 1237447,
+      "tp": 655099,
+      "fp": 8532,
+      "tn": 530710,
+      "fn": 43106,
+      "precision": 0.9871434577347954,
+      "recall": 0.9382616853216462,
+      "f1": 0.9620820715563401,
+      "fpr": 0.015822209694348735,
+      "balanced_accuracy": 0.9612197378136487,
+      "mcc": 0.9172158555484125,
+      "total_packets": 1237447,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 0,
+          "share_all": 0.0,
+          "scored_packets": 0,
+          "tp": 0,
+          "fp": 0,
+          "tn": 0,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.0,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 11369,
+          "share_all": 0.009187464190385528,
+          "scored_packets": 11369,
+          "tp": 0,
+          "fp": 0,
+          "tn": 11369,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_3": {
+          "total_packets_all": 1226078,
+          "share_all": 0.9908125358096145,
+          "scored_packets": 1226078,
+          "tp": 655099,
+          "fp": 8532,
+          "tn": 519341,
+          "fn": 43106,
+          "precision": 0.9871434577347954,
+          "recall": 0.9382616853216462,
+          "f1": 0.9620820715563401,
+          "fpr": 0.016162978595230294,
+          "balanced_accuracy": 0.961049353363208,
+          "mcc": 0.9162826852740338
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62980,
+          "detected": 42246,
+          "recall": 0.6707843759923785
+        },
+        "mqtt_bruteforce": {
+          "total": 40431,
+          "detected": 22761,
+          "recall": 0.5629591155301625
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 46816,
+          "detected": 46713,
+          "recall": 0.9977998974709501
+        },
+        "publish_flood": {
+          "total": 92498,
+          "detected": 92498,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 8609,
+          "detected": 4340,
+          "recall": 0.5041235915901963
+        },
+        "subscribe_wildcard": {
+          "total": 68483,
+          "detected": 68153,
+          "recall": 0.9951812858665654
+        },
+        "tcp_syn_flood": {
+          "total": 8799,
+          "detected": 8799,
+          "recall": 1.0
+        },
+        "udp_flood_portscan": {
+          "total": 369589,
+          "detected": 369589,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.8413560333062816,
+      "eefp_artifact_version": null,
+      "engine_exits": {
+        "exit_1": 0,
+        "exit_2": 11369,
+        "exit_3": 1226078
+      },
+      "ee_engine_rate": 0.009187464190385528,
+      "ee_scorer_rate": 0.009187464190385528,
+      "decoder_forward_rows_total": 180561,
+      "reference_updates": 137,
+      "rollbacks": 1,
+      "windows_total": 4157,
+      "windows_pure_ai_true": 4157,
+      "windows_strict_pure_ai_true": 4157,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 560182,
+        "mqtt_protocol_target_reference": 519544,
+        "physical_reference": 142838,
+        "diversity_full_normal": 11369,
+        "midstream_reference": 3514
+      },
+      "wall_seconds": 426.303,
+      "throughput_pkt_s": 2902.74,
+      "peak_rss_mb": 237.09,
+      "predictions_csv_sha256": "1b5f05948642fbd0a00de56636bb34eb936c8af111e65b34c0dbed70d80178a5"
+    },
+    "strict_clean_eefp_full": {
+      "scored_packets": 1237447,
+      "tp": 649739,
+      "fp": 8532,
+      "tn": 530710,
+      "fn": 48466,
+      "precision": 0.9870387727850688,
+      "recall": 0.9305848568830072,
+      "f1": 0.9579808267894161,
+      "fpr": 0.015822209694348735,
+      "balanced_accuracy": 0.9573813235943291,
+      "mcc": 0.909042347752978,
+      "total_packets": 1237447,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 203092,
+          "share_all": 0.16412177652861093,
+          "scored_packets": 203092,
+          "tp": 0,
+          "fp": 0,
+          "tn": 203092,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 242714,
+          "share_all": 0.1961409256315624,
+          "scored_packets": 242714,
+          "tp": 230065,
+          "fp": 1280,
+          "tn": 11369,
+          "fn": 0,
+          "precision": 0.9944671378244613,
+          "recall": 1.0,
+          "f1": 0.9972258945406471,
+          "fpr": 0.10119377025851846,
+          "balanced_accuracy": 0.9494031148707407,
+          "mcc": 0.9454275534115802
+        },
+        "exit_3": {
+          "total_packets_all": 791641,
+          "share_all": 0.6397372978398267,
+          "scored_packets": 791641,
+          "tp": 419674,
+          "fp": 7252,
+          "tn": 316249,
+          "fn": 48466,
+          "precision": 0.9830134496376421,
+          "recall": 0.8964711411116333,
+          "f1": 0.9377498419110993,
+          "fpr": 0.0224172413686511,
+          "balanced_accuracy": 0.9370269498714912,
+          "mcc": 0.8620069931735287
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 62980,
+          "detected": 42244,
+          "recall": 0.6707526198793268
+        },
+        "mqtt_bruteforce": {
+          "total": 40431,
+          "detected": 22720,
+          "recall": 0.5619450421706117
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 46816,
+          "detected": 46590,
+          "recall": 0.9951725905673274
+        },
+        "publish_flood": {
+          "total": 92498,
+          "detected": 92498,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 8609,
+          "detected": 4327,
+          "recall": 0.5026135439656174
+        },
+        "subscribe_wildcard": {
+          "total": 68483,
+          "detected": 68137,
+          "recall": 0.9949476512419141
+        },
+        "tcp_syn_flood": {
+          "total": 8799,
+          "detected": 3634,
+          "recall": 0.41300147744061827
+        },
+        "udp_flood_portscan": {
+          "total": 369589,
+          "detected": 369589,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.767304115658177,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 263583,
+        "exit_2": 242832,
+        "exit_3": 731032
+      },
+      "ee_engine_rate": 0.4092417695464937,
+      "ee_scorer_rate": 0.3602627021601733,
+      "decoder_forward_rows_total": 147004,
+      "reference_updates": 154,
+      "rollbacks": 2,
+      "windows_total": 4157,
+      "windows_pure_ai_true": 4157,
+      "windows_strict_pure_ai_true": 4157,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 328837,
+        "mqtt_protocol_target_reference": 316452,
+        "eefp_exit2_attack": 231345,
+        "eefp_exit1_normal": 203092,
+        "physical_reference": 142838,
+        "diversity_early_normal": 11369,
+        "midstream_reference": 3514
+      },
+      "wall_seconds": 414.327,
+      "throughput_pkt_s": 2986.64,
+      "peak_rss_mb": 238.71,
+      "predictions_csv_sha256": "a06783129e20eb0de75ace15d043de1a913d049bb684bf67c75385b741a54ec7"
+    }
+  },
+  "t4_ee_ablation_summary": {
+    "no_ee_decoder_rows": 180561,
+    "full_decoder_rows": 147004,
+    "no_exit2_decoder_rows": 147019,
+    "full_decoder_saved_pct": 18.58,
+    "no_exit2_decoder_saved_pct": 18.58
+  },
+  "preserve_source_ablation": {
+    "exp_1_3_on": {
+      "scored_packets": 194883,
+      "tp": 161247,
+      "fp": 2388,
+      "tn": 20267,
+      "fn": 10981,
+      "precision": 0.9854065450545422,
+      "recall": 0.9362414938337552,
+      "f1": 0.9601950795413606,
+      "fpr": 0.1054071948797175,
+      "balanced_accuracy": 0.9154171494770189,
+      "mcc": 0.7257701731026794,
+      "total_packets": 194883,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 4882,
+          "share_all": 0.025050927992693053,
+          "scored_packets": 4882,
+          "tp": 0,
+          "fp": 0,
+          "tn": 4882,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 57650,
+          "share_all": 0.2958185167510763,
+          "scored_packets": 57650,
+          "tp": 57639,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "exit_3": {
+          "total_packets_all": 132351,
+          "share_all": 0.6791305552562307,
+          "scored_packets": 132351,
+          "tp": 103608,
+          "fp": 2388,
+          "tn": 15374,
+          "fn": 10981,
+          "precision": 0.9774708479565266,
+          "recall": 0.904170557383344,
+          "f1": 0.9393929777636739,
+          "fpr": 0.1344443193334084,
+          "balanced_accuracy": 0.8848631190249678,
+          "mcc": 0.6570182602233477
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 12695,
+          "detected": 8609,
+          "recall": 0.6781410003938558
+        },
+        "mqtt_bruteforce": {
+          "total": 9045,
+          "detected": 5041,
+          "recall": 0.5573244886677723
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 10437,
+          "detected": 10429,
+          "recall": 0.9992334962153876
+        },
+        "publish_flood": {
+          "total": 27273,
+          "detected": 27273,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 2168,
+          "detected": 1084,
+          "recall": 0.5
+        },
+        "subscribe_wildcard": {
+          "total": 14813,
+          "detected": 14763,
+          "recall": 0.9966245865118477
+        },
+        "tcp_syn_flood": {
+          "total": 2891,
+          "detected": 1142,
+          "recall": 0.39501902455897614
+        },
+        "udp_flood_portscan": {
+          "total": 92906,
+          "detected": 92906,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.76579282454348,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 7443,
+        "exit_2": 62693,
+        "exit_3": 124747
+      },
+      "ee_engine_rate": 0.35988772750829984,
+      "ee_scorer_rate": 0.3208694447437693,
+      "decoder_forward_rows_total": 13075,
+      "reference_updates": 24,
+      "rollbacks": 2,
+      "windows_total": 412,
+      "windows_pure_ai_true": 412,
+      "windows_strict_pure_ai_true": 412,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "unverified_source_union": 76957,
+        "eefp_exit2_attack": 57639,
+        "physical_reference": 39576,
+        "mqtt_protocol_target_reference": 15818,
+        "eefp_exit1_normal": 4882,
+        "eefp_exit2_normal": 11
+      },
+      "wall_seconds": 67.186,
+      "throughput_pkt_s": 2900.64,
+      "peak_rss_mb": 223.71,
+      "predictions_csv_sha256": "39da061b73e3396e8fb26c118dd79d630c510a96b387c35841666b24b3026b81"
+    },
+    "exp_1_3_off": {
+      "scored_packets": 194883,
+      "tp": 156994,
+      "fp": 2388,
+      "tn": 20267,
+      "fn": 15234,
+      "precision": 0.9850171286594471,
+      "recall": 0.9115474835682932,
+      "f1": 0.9468592623865384,
+      "fpr": 0.1054071948797175,
+      "balanced_accuracy": 0.9030701443442879,
+      "mcc": 0.6694291345827192,
+      "total_packets": 194883,
+      "ignored_label_255": 0,
+      "per_exit_scorer": {
+        "exit_1": {
+          "total_packets_all": 4882,
+          "share_all": 0.025050927992693053,
+          "scored_packets": 4882,
+          "tp": 0,
+          "fp": 0,
+          "tn": 4882,
+          "fn": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.5,
+          "mcc": 0.0
+        },
+        "exit_2": {
+          "total_packets_all": 57650,
+          "share_all": 0.2958185167510763,
+          "scored_packets": 57650,
+          "tp": 57639,
+          "fp": 0,
+          "tn": 11,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0,
+          "balanced_accuracy": 1.0,
+          "mcc": 1.0
+        },
+        "exit_3": {
+          "total_packets_all": 132351,
+          "share_all": 0.6791305552562307,
+          "scored_packets": 132351,
+          "tp": 99355,
+          "fp": 2388,
+          "tn": 15374,
+          "fn": 15234,
+          "precision": 0.9765290978249118,
+          "recall": 0.8670553019923378,
+          "f1": 0.9185418708281715,
+          "fpr": 0.1344443193334084,
+          "balanced_accuracy": 0.8663054913294648,
+          "mcc": 0.5922718295415754
+        }
+      },
+      "per_attack_recall": {
+        "connect_flood": {
+          "total": 12695,
+          "detected": 8609,
+          "recall": 0.6781410003938558
+        },
+        "mqtt_bruteforce": {
+          "total": 9045,
+          "detected": 1539,
+          "recall": 0.1701492537313433
+        },
+        "mqtt_malformed_fuzz": {
+          "total": 10437,
+          "detected": 10428,
+          "recall": 0.999137683242311
+        },
+        "publish_flood": {
+          "total": 27273,
+          "detected": 27273,
+          "recall": 1.0
+        },
+        "slowite_dos": {
+          "total": 2168,
+          "detected": 1084,
+          "recall": 0.5
+        },
+        "subscribe_wildcard": {
+          "total": 14813,
+          "detected": 14763,
+          "recall": 0.9966245865118477
+        },
+        "tcp_syn_flood": {
+          "total": 2891,
+          "detected": 392,
+          "recall": 0.13559322033898305
+        },
+        "udp_flood_portscan": {
+          "total": 92906,
+          "detected": 92906,
+          "recall": 1.0
+        }
+      },
+      "macro_recall_by_attack": 0.6849557180272926,
+      "eefp_artifact_version": "T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227",
+      "engine_exits": {
+        "exit_1": 7443,
+        "exit_2": 62693,
+        "exit_3": 124747
+      },
+      "ee_engine_rate": 0.35988772750829984,
+      "ee_scorer_rate": 0.3208694447437693,
+      "decoder_forward_rows_total": 13075,
+      "reference_updates": 24,
+      "rollbacks": 2,
+      "windows_total": 412,
+      "windows_pure_ai_true": 412,
+      "windows_strict_pure_ai_true": 412,
+      "forbidden_rule_rows": 0,
+      "forbidden_benign_helper_rows": 0,
+      "scorer_counts": {
+        "physical_reference": 116533,
+        "eefp_exit2_attack": 57639,
+        "mqtt_protocol_target_reference": 15818,
+        "eefp_exit1_normal": 4882,
+        "eefp_exit2_normal": 11
+      },
+      "wall_seconds": 67.806,
+      "throughput_pkt_s": 2874.14,
+      "peak_rss_mb": 225.59,
+      "predictions_csv_sha256": "1e293c646e60a30183c88141d9466c1d6360c4df7c7f5d7f5da2222baae7c7a8"
+    },
+    "delta_fp": 0,
+    "delta_fn": 4253,
+    "delta_f1_pp": -1.3336,
+    "delta_macro_recall_pp": -8.0837,
+    "per_attack_delta_pp": {
+      "connect_flood": 0.0,
+      "mqtt_bruteforce": -38.72,
+      "mqtt_malformed_fuzz": -0.01,
+      "publish_flood": 0.0,
+      "slowite_dos": 0.0,
+      "subscribe_wildcard": 0.0,
+      "tcp_syn_flood": -25.94,
+      "udp_flood_portscan": 0.0
+    }
+  }
+}

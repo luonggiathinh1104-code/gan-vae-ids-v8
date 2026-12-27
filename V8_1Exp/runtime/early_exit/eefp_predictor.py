@@ -304,6 +304,7 @@ def extract_exit2_signals(exit1_signals, src_channels, source, div_accepted, div
         features_local=features_local,
         features_hist=features_hist,
         y2_hat=y2_hat,
+        normal_ok=normal_ok,
         src_attack=src_attack,
         score_2=score_2,
         margin_2=margin_2,
@@ -316,9 +317,9 @@ class EEFPPredictor:
 
     def __init__(self, artifact_path=None):
         default_path = RUNTIME_DIR / 'artifacts' / 'eefp_model.pkl'
-        path = Path(artifact_path) if artifact_path else default_path
-        if not path.is_file() and default_path.is_file():
-            path = default_path
+        path = Path(artifact_path) if artifact_path is not None else default_path
+        if not path.is_file():
+            raise FileNotFoundError(f'EEFP artifact not found (no silent fallback): {path}')
         self.path = path
         self.artifact = load_portable(path)
         self.center = np.asarray(self.artifact['feature_center'], dtype=np.float32)

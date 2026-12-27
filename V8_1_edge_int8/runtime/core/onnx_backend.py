@@ -101,10 +101,20 @@ class OnnxRunner:
         return np.asarray(out, dtype=np.float32)
 
     def __getstate__(self):
+        base_rel = None
+        try:
+            if self._base_dir.resolve() != RUNTIME_DIR.resolve():
+                try:
+                    base_rel = self._base_dir.resolve().relative_to(RUNTIME_DIR.resolve()).as_posix()
+                except ValueError:
+                    base_rel = str(self._base_dir.resolve())
+        except Exception:
+            base_rel = None
         return {
             'model_name': self.model_name,
             'precision': self.precision,
             'threads': self.threads,
+            'base_dir_rel': base_rel,
             'measured_forward_rows': self.measured_forward_rows,
             '_pre_hooks': self._pre_hooks,
         }
@@ -113,7 +123,12 @@ class OnnxRunner:
         self.model_name = state['model_name']
         self.precision = state['precision']
         self.threads = state['threads']
-        self._base_dir = RUNTIME_DIR
+        base_rel = state.get('base_dir_rel')
+        if not base_rel:
+            self._base_dir = RUNTIME_DIR
+        else:
+            p = Path(base_rel)
+            self._base_dir = p if p.is_absolute() else (RUNTIME_DIR / p)
         self.measured_forward_rows = state.get('measured_forward_rows', 0)
         self._pre_hooks = state.get('_pre_hooks', [])
         self._init_session()

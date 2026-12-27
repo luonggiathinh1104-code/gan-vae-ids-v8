@@ -20,6 +20,8 @@ from runtime.drift.stream_observer import PopulationObserver
 from runtime.core.signatures import keys as sig_keys
 from runtime.early_exit.eefp_predictor import EEFPPredictor, extract_exit1_signals, extract_exit2_signals
 
+STRICT_PURE_AI_CONFORMAL_ARTIFACT = RUNTIME_DIR / 'artifacts' / 'eefp_strict_pure_ai' / 'eefp_conformal_strict_pure_ai.pkl'
+
 
 class EarlyDiverseIDS:
     governor = 'bounded'
@@ -27,7 +29,8 @@ class EarlyDiverseIDS:
     def __init__(self, adaptation=True, seed=None, eefp_enabled=True, eefp_model_path=None,
                  eefp_tau_normal=None, eefp_tau_attack=None,
                  conformal_eefp=False, conformal_alpha=None, conformal_epsilon=None,
-                 conformal_delta=None, conformal_eta=0.10):
+                 conformal_delta=None, conformal_eta=0.10,
+                 pure_ai=True, strict_pure_ai=True):
         from runtime.config_loader import get_config
         cfg = get_config()
         ee_cfg = cfg['early_exit']
@@ -69,14 +72,24 @@ class EarlyDiverseIDS:
         self.eefp_guards = (None, None, None)
         self.online_refs = None
         self.eefp = None
-        self.pure_ai = True
+        self.strict_pure_ai = bool(strict_pure_ai) and bool(pure_ai)
+        self.pure_ai = bool(pure_ai) or self.strict_pure_ai
         self.collect_eefp_records = False
         self.collected_windows = []
 
         if self.eefp_enabled:
             if self.conformal_eefp:
                 from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
-                conf_path = Path(eefp_model_path) if eefp_model_path else (RUNTIME_DIR / 'artifacts' / 'eefp_conformal.pkl')
+                if eefp_model_path is not None:
+                    conf_path = Path(eefp_model_path)
+                elif self.strict_pure_ai:
+                    if not STRICT_PURE_AI_CONFORMAL_ARTIFACT.is_file():
+                        raise FileNotFoundError(
+                            f'Missing required Strict Pure-AI Conformal EEFP artifact (no silent fallback): {STRICT_PURE_AI_CONFORMAL_ARTIFACT}'
+                        )
+                    conf_path = STRICT_PURE_AI_CONFORMAL_ARTIFACT
+                else:
+                    conf_path = RUNTIME_DIR / 'artifacts' / 'eefp_conformal.pkl'
                 if conf_path.is_file():
                     self.eefp = ConformalEEFPPredictor(conf_path, alpha=self.conformal_alpha, epsilon=self.conformal_epsilon)
                 else:

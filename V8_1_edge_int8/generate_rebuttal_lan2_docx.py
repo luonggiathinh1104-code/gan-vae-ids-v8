@@ -1537,6 +1537,175 @@ def build_report(out_path: Path, root_copy: Path = None):
         note='Reduced không giảm Overall FP hay Decoder rows và chậm hơn trên Pi 4 (+19.80s / +1.94% trên t3_blind; +6.26s / +0.47% trên t4_blind_8h) -> giữ EEFP Exit-2.',
     )
 
+    # =====================================================================
+    # SECTION 7.5 — WINDISJOINT CLEAN-6SPLIT STRICT PURE-AI EEFP & HONESTY
+    # =====================================================================
+    c6 = _jload(RECEIPTS / 'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json')
+    wd = _jload(RECEIPTS / 'V853_STRICT_PURE_AI_CLEAN_EEFP.json')
+    pi_wd = _jload(RECEIPTS / 'RPI4_STRICT_PURE_AI_CLEAN_EEFP.json')
+    c6_01 = c6['holdout_ltt_audit']['0.01']
+    c6_conf = [r for r in c6['split_conformal_holdout_audit'] if abs(r['alpha'] - 0.01) < 1e-9][0]
+    c6_sim = c6['simulated_exit_benign_fpr']
+    pa_ab = wd['preserve_source_ablation']
+    t4_ab = wd['t4_ee_ablation']
+    t4_abs = wd['t4_ee_ablation_summary']
+
+    _add_h2(doc, '7.5. Chuẩn hóa WinDisjoint 6-Split EEFP, fail-fast & đối chứng điều phối bảo lưu nguồn (T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227)')
+    _add_callout(
+        doc,
+        'Thuật ngữ chính xác (không phóng đại)',
+        [
+            'Phiên bản mặc định mới được mô tả chính xác là: "Phát hiện không luật (0 luật ép Attack, 0 nhánh phụ giảm FP) + Điều phối bảo lưu GAN-VAE nguồn chống đầu độc AT (preserve_unverified_source_alerts)". Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên".',
+            'Khắc phục kỹ thuật không nhìn dữ liệu mù: (1) Chia 6 tập hoàn toàn rời nhau theo nguyên cửa sổ (shared_windows_total = 0); (2) Bắt buộc fail-fast (raise FileNotFoundError, KHÔNG fallback im lặng về artifact cũ) trong cả ConformalEEFP và EEFPPredictor; (3) Tự động bật Conformal WinDisjoint cho mọi chế độ Pure-AI trong run.py; (4) Thống nhất đường dẫn artifact mặc định trong rpi4_live_capture_eval.py.',
+        ],
+        fill_hex=HL_HEX,
+        border_hex='137333',
+    )
+
+    # Table 7.5a — WinDisjoint 6-split & 3-metric Conformal audit
+    t75a_rows = [
+        [
+            '6-Split rời nhau theo cửa sổ',
+            f"{_int(c6['counts']['total_dev_rows'])} gói dev (definite_attack={c6['cache_purity']['definite_attack_rows_in_cache']})",
+            f"shared_windows_total={c6['shared_windows_total']}; max|rule_cols|=0.0",
+            f"train={_int(c6['counts']['mlp_train_rows'])}, val={_int(c6['counts']['early_stop_val_rows'])}, cal={_int(c6['counts']['conformal_cal_slice_total_rows'])}, ltt1={_int(c6['counts']['ltt_exit1_cal_rows'])}, ltt2={_int(c6['counts']['ltt_exit2_cal_rows'])}, hold={_int(c6['counts']['dev_audit_holdout_rows'])}",
+        ],
+        [
+            'LTT Holdout (ε=0.01, δ=0.025/đầu)',
+            f"{_int(c6_01['n_holdout'])} gói holdout",
+            f"Ex1={_pct(c6_01['exit1']['ee_rate'], 2)} ({c6_01['exit1']['disagree_count']} lệch); Ex2={_pct(c6_01['exit2']['ee_rate'], 2)} ({c6_01['exit2']['disagree_count']} lệch)",
+            f"Cascade={_pct(c6_01['cascade_total']['ee_rate'], 2)}, {c6_01['cascade_total']['disagree_count']} lệch (r_joint={_pct(c6_01['cascade_total']['r_joint'], 3)}, r_cond={_pct(c6_01['cascade_total']['r_conditional'], 3)})",
+        ],
+        [
+            'Conformal (1): p≤α trong ~y',
+            f"α=0.01 (Ex1: {_int(c6_conf['n_benign_neg_pred_exit1'])}; Ex2: {_int(c6_conf['n_benign_neg_pred_exit2'])})",
+            f"Ex1={c6_conf['exit1_neg_pred_pval_le_alpha_count']}/{_int(c6_conf['n_benign_neg_pred_exit1'])} ({_pct(c6_conf['exit1_neg_pred_pval_le_alpha_rate'], 3)})",
+            f"Ex2={c6_conf['exit2_neg_pred_pval_le_alpha_count']}/{_int(c6_conf['n_benign_neg_pred_exit2'])} ({_pct(c6_conf['exit2_neg_pred_pval_le_alpha_rate'], 3)})",
+        ],
+        [
+            'Conformal (2): p≤α trên toàn hold_ben',
+            f"hold_ben={_int(c6_conf['n_holdout_benign_all'])} gói",
+            f"Ex1={_pct(c6_conf['exit1_all_benign_pval_le_alpha_rate'], 3)}; Ex2={_pct(c6_conf['exit2_all_benign_pval_le_alpha_rate'], 3)}",
+            f"Công khai: {c6_conf['exit2_benign_pos_pass_pval_count']}/{c6_conf['exit2_benign_pos_pred_count']} benign y2=1 qua cổng p-value",
+        ],
+        [
+            'Conformal (3): FPR mô phỏng tại Exit',
+            f"α=0.01, ε=0.01",
+            f"Ex1={c6_sim['exit1_benign_fp']}/{_int(c6_sim['exit1_benign_exited'])} ({_pct(c6_sim['exit1_benign_fpr'], 3)})",
+            f"Ex2={c6_sim['exit2_benign_fp']}/{_int(c6_sim['exit2_benign_exited'])} ({_pct(c6_sim['exit2_benign_fpr'], 3)})",
+        ],
+    ]
+    _add_table_caption(doc, 'Bảng 7.5a: Kiểm toán Clean-6Split WinDisjoint EEFP & 3 thước đo Split-Conformal (Strict Pure-AI)')
+    _add_table(
+        doc,
+        ['Hạng mục kiểm toán', 'Tập dữ liệu / tham số', 'Kết quả chính', 'Chi tiết đối chiếu'],
+        t75a_rows,
+        [4.2, 3.8, 4.5, 5.5],
+        aligns=[L, L, L, L],
+        font_pt=7.2,
+    )
+    _add_table_meta(
+        doc,
+        'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json (63/63 PASS)',
+        _date_vi(c6['created_at_utc']),
+        f"Artifact {c6['version']}, seed={c6['seed']}, {c6['window_config']}",
+        '1 lần huấn luyện rời cửa sổ (0 nhãn tấn công, 0 cửa sổ chung)',
+    )
+
+    # Table 7.5b — Full fresh PC + Pi 4 WinDisjoint benchmark + exp_1_3 preserve_source ablation
+    t75b_rows = []
+    wd_po = wd['four_ds']['pooled']
+    t75b_rows.append([
+        '4DS POOLED (WinDisjoint)', 'PC',
+        f"{_int(wd_po['tp'])} / {_int(wd_po['fp'])} / {_int(wd_po['tn'])} / {_int(wd_po['fn'])}",
+        _pct(wd_po['f1'], 3), _pct(wd_po['recall'], 3), _pct(wd_po['fpr'], 3), f"{wd_po['mcc']:.4f}", '—', _pct(wd_po['ee_engine_rate'], 2), _int(wd_po['decoder_forward_rows_total']),
+    ])
+    for lk, label in [('exp_1_1b', 'exp_1_1b (benign)'), ('exp_1_2b', 'exp_1_2b'), ('exp_1_3', 'exp_1_3 (preserve=ON)'), ('t4_blind_8h', 't4_blind_8h (Full)')]:
+        r = wd['lan_suites'][lk]
+        is_atk = (r['tp'] + r['fn']) > 0
+        t75b_rows.append([
+            label, 'PC',
+            f"{_int(r['tp'])} / {_int(r['fp'])} / {_int(r['tn'])} / {_int(r['fn'])}",
+            _pct(r['f1'], 3) if is_atk else 'N/A',
+            _pct(r['recall'], 3) if is_atk else 'N/A',
+            _pct(r['fpr'], 3),
+            f"{r['mcc']:.4f}" if is_atk else 'N/A',
+            _pct(r['macro_recall_by_attack'], 2) if is_atk else 'N/A',
+            _pct(r['ee_engine_rate'], 2),
+            _int(r['decoder_forward_rows_total']),
+        ])
+    ro = pa_ab['exp_1_3_off']
+    t75b_rows.append([
+        'exp_1_3 (preserve=OFF)', 'PC',
+        f"{_int(ro['tp'])} / {_int(ro['fp'])} / {_int(ro['tn'])} / {_int(ro['fn'])}",
+        _pct(ro['f1'], 3), _pct(ro['recall'], 3), _pct(ro['fpr'], 3), f"{ro['mcc']:.4f}", _pct(ro['macro_recall_by_attack'], 2), _pct(ro['ee_engine_rate'], 2), _int(ro['decoder_forward_rows_total']),
+    ])
+    for pk, plabel in [('t3_blind', 't3_blind (WinDisjoint)'), ('t4_blind_8h', 't4_blind_8h (WinDisjoint)')]:
+        rp = pi_wd['datasets'][pk]
+        t75b_rows.append([
+            plabel, 'Pi 4',
+            f"{_int(rp['tp'])} / {_int(rp['fp'])} / {_int(rp['tn'])} / {_int(rp['fn'])}",
+            _pct(rp['f1'], 3), _pct(rp['recall'], 3), _pct(rp['fpr'], 3), f"{rp['mcc']:.4f}", _pct(rp['macro_recall_by_attack'], 2), _pct(rp['ee_engine_rate'], 2), _int(rp['decoder_forward_rows_total']),
+        ])
+    _add_table_caption(doc, 'Bảng 7.5b: Benchmark độc lập WinDisjoint EEFP (PC & Pi 4) và đối chứng preserve_unverified_source_alerts ON/OFF')
+    _add_table(
+        doc,
+        ['Tập / cấu hình', 'Host', 'TP / FP / TN / FN', 'F1', 'Rec', 'FPR', 'MCC', 'MacRec', 'EE_eng', 'Decoder'],
+        t75b_rows,
+        [3.4, 0.9, 4.1, 1.3, 1.3, 1.2, 1.1, 1.3, 1.2, 1.4],
+        aligns=[L, C, R, R, R, R, R, R, R, R],
+        font_pt=6.7,
+        highlight_rows={0, 6, 7},
+    )
+    _add_table_meta(
+        doc,
+        'V853_STRICT_PURE_AI_CLEAN_EEFP.json (178/178 PASS); RPI4_STRICT_PURE_AI_CLEAN_EEFP.json (38/38 PASS)',
+        _date_vi(wd['created_at_utc']),
+        f"V8.5.3 FP32, {wd['eefp_artifact_version']}, ort_threads=1, 512/10s, --at-v2; Pi 4 throttled={pi_wd['datasets']['t4_blind_8h']['telemetry_after']['throttled']}",
+        '1 lượt đầy đủ/tập; khớp tuyệt đối số nguyên TP/FP/TN/FN giữa PC và Pi 4 trên t4_blind_8h',
+        note=(
+            f"OFF−ON trên exp_1_3: ΔFP={pa_ab['delta_fp']}, ΔFN=+{_int(pa_ab['delta_fn'])}, ΔF1={pa_ab['delta_f1_pp']:.3f} pp, "
+            f"ΔMacro-Recall={pa_ab['delta_macro_recall_pp']:.2f} pp (mqtt_bruteforce {pa_ab['per_attack_delta_pp']['mqtt_bruteforce']:.2f} pp; "
+            f"tcp_syn_flood {pa_ab['per_attack_delta_pp']['tcp_syn_flood']:.2f} pp). Giữ preserve_unverified_source_alerts giúp chống đầu độc AT mà không thêm FP."
+        ),
+    )
+
+    # Table 7.5c — Honest disclosure of EE–AT coupling on t4_blind_8h (no post-hoc blind tuning)
+    t75c_rows = []
+    for key, label in [('no_ee', 'no_ee (tắt EE)'), ('strict_clean_eefp_full', 'WinDisjoint Full'), ('strict_clean_eefp_no_exit2', 'WinDisjoint No-Exit2')]:
+        ra = t4_ab[key]
+        syn_r = ra['per_attack_recall']['tcp_syn_flood']
+        t75c_rows.append([
+            label,
+            f"{_int(ra['tp'])} / {_int(ra['fp'])} / {_int(ra['tn'])} / {_int(ra['fn'])}",
+            _pct(ra['f1'], 3), _pct(ra['fpr'], 3),
+            f"{_int(syn_r['detected'])}/{_int(syn_r['total'])} ({_pct(syn_r['recall'], 2)})",
+            _pct(ra['ee_engine_rate'], 2),
+            f"{_int(ra['decoder_forward_rows_total'])} ({'0.00%' if key=='no_ee' else '-' + str(t4_abs['full_decoder_saved_pct' if key=='strict_clean_eefp_full' else 'no_exit2_decoder_saved_pct']) + '%'})",
+        ])
+    _add_table_caption(doc, 'Bảng 7.5c: Khớp nối EE–AT & giới hạn bỏ BehaviorScorer (own_risk) trên t4_blind_8h (không chỉnh ngưỡng hậu nghiệm)')
+    _add_table(
+        doc,
+        ['Cấu hình t4_blind_8h', 'TP / FP / TN / FN', 'F1', 'FPR', 'tcp_syn_flood Rec', 'EE_eng', 'Decoder (vs no_ee)'],
+        t75c_rows,
+        [3.3, 4.1, 1.3, 1.2, 3.0, 1.2, 3.1],
+        aligns=[L, R, R, R, R, R, R],
+        font_pt=6.9,
+    )
+    _add_table_meta(
+        doc,
+        'V853_STRICT_PURE_AI_CLEAN_EEFP.json (mục t4_ee_ablation)',
+        _date_vi(wd['created_at_utc']),
+        f"V8.5.3 FP32, {wd['eefp_artifact_version']}, ort_threads=1, 512/10s, --at-v2",
+        '1 lượt đầy đủ/cấu hình (giữ nguyên causal_reference.py và engine.py đóng băng)',
+        note=(
+            'Khi tắt BehaviorScorer (session_risk_packets=0), LifecycleIDS mất tín hiệu own_risk_freeze_updates nên ngay cả no_ee cũng bị suy giảm ở các đợt bắt tay ngắn '
+            '(connect_flood, mqtt_bruteforce, slowite_dos). Chênh lệch +5,360 FN (tcp_syn_flood 100.00% -> 41.30%) phát sinh do gói benign thoát sớm eefp_exit1_normal làm đổi tỷ lệ '
+            'anchor_mass/novelty của cửa sổ còn lại. Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm KHÔNG chỉnh sửa AT hậu nghiệm theo t4_blind_8h; '
+            'đây là hướng phát triển tiếp theo (AI-only own_risk freeze & thống kê AT bất biến với EE). Các mục mở giữ nguyên: P2.6 (7.67h/24h, Đạt một phần), P2.8 (36.87% rơi live, Đạt một phần), P2.7 (J/gói, Chưa làm / NOT_MEASURED).'
+        ),
+    )
+
     out_path.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(out_path))
     sha = _sha256(out_path)

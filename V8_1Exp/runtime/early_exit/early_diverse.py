@@ -20,12 +20,16 @@ from runtime.drift.stream_observer import PopulationObserver
 from runtime.core.signatures import keys as sig_keys
 from runtime.early_exit.eefp_predictor import EEFPPredictor, extract_exit1_signals, extract_exit2_signals
 
+STRICT_PURE_AI_CONFORMAL_ARTIFACT = RUNTIME_DIR / 'artifacts' / 'eefp_strict_pure_ai' / 'eefp_conformal_strict_pure_ai.pkl'
+
 
 class EarlyDiverseIDS:
     governor = 'bounded'
 
     def __init__(self, adaptation=True, seed=20261102, eefp_enabled=True, eefp_model_path=None,
-                 eefp_tau_normal=None, eefp_tau_attack=None):
+                 eefp_tau_normal=None, eefp_tau_attack=None, conformal_eefp=False,
+                 conformal_alpha=None, conformal_epsilon=None, conformal_delta=None,
+                 conformal_eta=0.10, pure_ai=True, strict_pure_ai=True):
         self.fallback = MidstreamIDS(adaptation=adaptation, seed=seed)
         self.source = self.fallback.source
         self.base = self.fallback.base
@@ -52,16 +56,36 @@ class EarlyDiverseIDS:
         self.eefp_guards = (None, None, None)
         self.online_refs = None
         self.eefp = None
-        self.pure_ai = True
+        self.conformal_eefp = bool(conformal_eefp)
+        self.conformal_alpha = conformal_alpha
+        self.conformal_epsilon = conformal_epsilon
+        self.conformal_delta = 0.05 if conformal_delta is None else float(conformal_delta)
+        self.conformal_eta = float(conformal_eta)
+        self.strict_pure_ai = bool(strict_pure_ai) and bool(pure_ai)
+        self.pure_ai = bool(pure_ai) or self.strict_pure_ai
         self.collect_eefp_records = False
         self.collected_windows = []
 
         if self.eefp_enabled:
-            model_path = Path(eefp_model_path) if eefp_model_path else (RUNTIME_DIR / 'artifacts' / 'eefp_model.pkl')
-            if model_path.is_file():
-                self.eefp = EEFPPredictor(model_path)
+            if self.conformal_eefp:
+                from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
+                if eefp_model_path is not None:
+                    conf_path = Path(eefp_model_path)
+                elif self.strict_pure_ai:
+                    if not STRICT_PURE_AI_CONFORMAL_ARTIFACT.is_file():
+                        raise FileNotFoundError(
+                            f'Missing required Strict Pure-AI Conformal EEFP artifact (no silent fallback): {STRICT_PURE_AI_CONFORMAL_ARTIFACT}'
+                        )
+                    conf_path = STRICT_PURE_AI_CONFORMAL_ARTIFACT
+                else:
+                    conf_path = RUNTIME_DIR / 'artifacts' / 'eefp_conformal.pkl'
+                self.eefp = ConformalEEFPPredictor(conf_path, alpha=self.conformal_alpha, epsilon=self.conformal_epsilon)
             else:
-                self.eefp_enabled = False
+                model_path = Path(eefp_model_path) if eefp_model_path else (RUNTIME_DIR / 'artifacts' / 'eefp_model.pkl')
+                if model_path.is_file():
+                    self.eefp = EEFPPredictor(model_path)
+                else:
+                    self.eefp_enabled = False
 
     @property
     def preserve_unverified_source_alerts(self):
@@ -119,7 +143,12 @@ class EarlyDiverseIDS:
         self.online_refs = None
 
         rng = np.random.default_rng(np.random.SeedSequence([self.seed, self.window, 20261111]))
-        reserved = rng.choice(n, min(n, 128), False)
+        if getattr(self, 'conformal_eefp', False):
+            from runtime.early_exit.conformal_eefp import statistical_reserved_count
+            reserved_n = statistical_reserved_count(n, getattr(self, 'conformal_eta', 0.10), getattr(self, 'conformal_delta', 0.05))
+        else:
+            reserved_n = 128
+        reserved = rng.choice(n, min(n, reserved_n), False)
         reserved_mask = np.zeros(n, bool)
         reserved_mask[reserved] = True
 
@@ -170,11 +199,18 @@ class EarlyDiverseIDS:
             )
 
         if use_eefp:
-            eefp_out = self.eefp.decide_exit1(
-                exit1_signals,
-                tau_normal=self.eefp_tau_normal,
-                tau_attack=self.eefp_tau_attack,
-            )
+            if getattr(self, 'conformal_eefp', False):
+                eefp_out = self.eefp.decide_exit1(
+                    exit1_signals,
+                    alpha=getattr(self, 'conformal_alpha', None),
+                    epsilon=getattr(self, 'conformal_epsilon', None),
+                )
+            else:
+                eefp_out = self.eefp.decide_exit1(
+                    exit1_signals,
+                    tau_normal=self.eefp_tau_normal,
+                    tau_attack=self.eefp_tau_attack,
+                )
             eefp_probs = eefp_out['p_exit']
             # Never bypass reserved=128 random packets so AT reference updates stay unbiased
             eefp_exit1_normal = eefp_out['exit1_normal'] & (~reserved_mask)
@@ -246,10 +282,17 @@ class EarlyDiverseIDS:
                     exit1_signals, ch2, self.source,
                     gate['accepted'][cand2], gate['score'][cand2], idx=cand2,
                 )
-                ex2_out = self.eefp.decide_exit2(
-                    ex2_sig, def_atk_arr[cand2], exit3_rescuable[cand2], own_risk_arr[cand2],
-                    tau_normal_2=self.eefp_tau_normal_2, tau_attack_2=self.eefp_tau_attack_2,
-                )
+                if getattr(self, 'conformal_eefp', False):
+                    ex2_out = self.eefp.decide_exit2(
+                        ex2_sig, def_atk_arr[cand2], exit3_rescuable[cand2], own_risk_arr[cand2],
+                        alpha=getattr(self, 'conformal_alpha', None),
+                        epsilon=getattr(self, 'conformal_epsilon', None),
+                    )
+                else:
+                    ex2_out = self.eefp.decide_exit2(
+                        ex2_sig, def_atk_arr[cand2], exit3_rescuable[cand2], own_risk_arr[cand2],
+                        tau_normal_2=self.eefp_tau_normal_2, tau_attack_2=self.eefp_tau_attack_2,
+                    )
                 adapted_active = any(
                     ref.active is not None
                     for ref in (
@@ -261,7 +304,11 @@ class EarlyDiverseIDS:
                 )
                 ex2_norm_loc = ex2_out['exit2_normal']
                 if adapted_active:
-                    tn2_eff = self.eefp.tau_normal_2 if self.eefp_tau_normal_2 is None else float(self.eefp_tau_normal_2)
+                    if getattr(self, 'conformal_eefp', False):
+                        tl2 = float(ex2_out.get('tau_low_2', -1.0))
+                        tn2_eff = (1.0 - 2.0 * tl2) if tl2 >= 0.0 else 2.0
+                    else:
+                        tn2_eff = self.eefp.tau_normal_2 if self.eefp_tau_normal_2 is None else float(self.eefp_tau_normal_2)
                     ex2_norm_loc = ex2_norm_loc & (
                         gate['accepted'][cand2]
                         | (ex2_sig['online_ref_ok'] & (~own_risk_arr[cand2]) & (ex2_out['p_exit2'] >= tn2_eff))
@@ -442,7 +489,8 @@ class EarlyDiverseIDS:
             predecoder_candidates=pre_candidates,
             predecoder_exits=int(pre_mask.sum()),
             predecoder_audit_reserved=len(reserved),
-            predecoder_sample_size=128,
+            predecoder_sample_size=int(reserved_n),
+            conformal_eefp=bool(getattr(self, 'conformal_eefp', False)),
             eefp_enabled=use_eefp,
             eefp_exit1_total=int(eefp_exit1_mask.sum()),
             eefp_exit1_normal=int(eefp_exit1_normal.sum()),

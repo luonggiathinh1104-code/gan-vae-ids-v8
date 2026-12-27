@@ -166,13 +166,15 @@ class ConformalEEFPPredictor:
 
     def __init__(self, artifact_path=None, alpha=None, epsilon=None):
         default_path = RUNTIME_DIR / 'artifacts' / 'eefp_conformal.pkl'
-        path = Path(artifact_path) if artifact_path else default_path
-        if not path.is_file() and default_path.is_file():
-            path = default_path
+        path = Path(artifact_path) if artifact_path is not None else default_path
+        if not path.is_file():
+            raise FileNotFoundError(f'Conformal EEFP artifact not found (no silent fallback): {path}')
         self.path = path
         self.artifact = load_portable(path)
         if self.artifact.get('attack_labels_used', True):
             raise ValueError('ConformalEEFPPredictor refuses artifact trained with attack labels')
+        self.artifact_version = str(self.artifact.get('version', 'legacy_t3_conformal'))
+        onnx_base_dir = self.path.parent if (self.path.parent / 'models').is_dir() else None
 
         self.alpha = float(self.artifact.get('default_alpha', 0.01) if alpha is None else alpha)
         self.epsilon = float(self.artifact.get('default_epsilon', 0.01) if epsilon is None else epsilon)
@@ -187,7 +189,7 @@ class ConformalEEFPPredictor:
         # Keep compatibility aliases used elsewhere
         self.tau_normal = 1.0 - 2.0 * self.tau_low if self.tau_low >= 0 else 2.0
         self.tau_attack = 2.0 * self.tau_high - 1.0 if self.tau_high <= 1.0 else 2.0
-        self.model = OnnxRunner('eefp_exit1_conformal')
+        self.model = OnnxRunner('eefp_exit1_conformal', base_dir=onnx_base_dir)
 
         exit2_cfg = self.artifact.get('exit2')
         self.has_exit2 = exit2_cfg is not None
@@ -200,7 +202,7 @@ class ConformalEEFPPredictor:
             self.tau_low_2, self.tau_high_2 = self._lookup_ltt_bounds(self.ltt_table_2, self.epsilon)
             self.tau_normal_2 = 1.0 - 2.0 * self.tau_low_2 if self.tau_low_2 >= 0 else 2.0
             self.tau_attack_2 = 2.0 * self.tau_high_2 - 1.0 if self.tau_high_2 <= 1.0 else 2.0
-            self.model_2 = OnnxRunner('eefp_exit2_conformal')
+            self.model_2 = OnnxRunner('eefp_exit2_conformal', base_dir=onnx_base_dir)
 
     @staticmethod
     def _lookup_ltt_bounds(table: dict, eps: float):

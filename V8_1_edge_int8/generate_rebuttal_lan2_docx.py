@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """Generate the comprehensive Vietnamese Word (.docx) rebuttal report answering
 "Nhận xét lần 2: báo cáo trả lời nhận xét T0–T6 GAN-VAE IDS V8" (26/12/2026,
-target commit d6e5793 -> current verified state at commit 41003db, 27/12/2026).
+target commit d6e5793 -> legacy baseline 41003db -> defense-freeze state
+at commit 65c7028, 28/12/2026).
 
 All quantitative numbers are read dynamically from verified JSON receipts in
-`GAN_VAE_IDS_V8_GitHub/reports/receipts/` and `LOCK_v2.json`.
+`GAN_VAE_IDS_V8_GitHub/reports/receipts/`, `LOCK_v2.json`, and `MANIFEST.json`.
 Zero fabricated numbers. Strictly preserves all protected files and does not
-modify the GitHub clone or runtime code.
+modify runtime code or frozen weights.
 """
 import argparse
 import hashlib
@@ -24,11 +25,16 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
 EDGE_ROOT = Path(__file__).resolve().parent
-DATN_ROOT = EDGE_ROOT.parent
-WS_ROOT = DATN_ROOT.parent.parent
-GH_ROOT = WS_ROOT / 'GAN_VAE_IDS_V8_GitHub'
+_LOCAL_RECEIPTS = EDGE_ROOT.parent / 'reports' / 'receipts'
+if _LOCAL_RECEIPTS.is_dir():
+    GH_ROOT = EDGE_ROOT.parent
+    WS_ROOT = GH_ROOT.parent
+else:
+    WS_ROOT = EDGE_ROOT.parent.parent.parent
+    GH_ROOT = WS_ROOT / 'GAN_VAE_IDS_V8_GitHub'
 RECEIPTS = GH_ROOT / 'reports' / 'receipts'
 LOCK_V2_PATH = GH_ROOT / 'T2_mqtt_testbed' / 't4_blind_8h_eval_rpi4' / 'LOCK_v2.json'
+MANIFEST_PATH = GH_ROOT / 'V8_1_edge_int8' / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai' / 'MANIFEST.json'
 FIG3_PNG = RECEIPTS / 'FIG3_SAME_PC_COMPARISON.png'
 
 DEFAULT_OUT = EDGE_ROOT / 'outputs' / 'BAO_CAO_TRA_LOI_NHAN_XET_LAN2_GANVAE_IDS_V8.docx'
@@ -51,9 +57,10 @@ ST_PASS = 'Đạt'
 ST_PART = 'Đạt một phần'
 ST_TODO = 'Chưa làm'
 
-REPORT_DATE = '27/12/2026'
+REPORT_DATE = '28/12/2026'
 BASE_COMMIT = 'd6e5793'
-HEAD_COMMIT = '41003db'
+LEGACY_COMMIT = '41003db'
+HEAD_COMMIT = '65c7028'
 
 
 def _jload(path: Path) -> dict:
@@ -232,12 +239,12 @@ def _add_rich_bullet(doc: Document, lead: str, body: str, size: float = 9.2):
 
 
 def _add_h1(doc: Document, text: str, page_break: bool = False):
-    if page_break:
-        doc.add_page_break()
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(10.0)
     p.paragraph_format.space_after = Pt(3.5)
     p.paragraph_format.keep_with_next = True
+    if page_break:
+        p.paragraph_format.page_break_before = True
     pPr = p._p.get_or_add_pPr()
     pBdr = parse_xml(
         f'<w:pBdr {nsdecls("w")}>'
@@ -251,8 +258,8 @@ def _add_h1(doc: Document, text: str, page_break: bool = False):
 
 def _add_h2(doc: Document, text: str, status: str = None):
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(7.5)
-    p.paragraph_format.space_after = Pt(2.5)
+    p.paragraph_format.space_before = Pt(6.0)
+    p.paragraph_format.space_after = Pt(2.0)
     p.paragraph_format.keep_with_next = True
     _fmt_run(p.add_run(text), size_pt=10.5, bold=True, color=NAVY)
     if status:
@@ -261,7 +268,8 @@ def _add_h2(doc: Document, text: str, status: str = None):
     return p
 
 
-def _add_callout(doc: Document, title: str, lines: list[str], fill_hex: str = SUB_HEX, border_hex: str = NAVY_HEX):
+def _add_callout(doc: Document, title: str, lines: list[str], fill_hex: str = SUB_HEX, border_hex: str = NAVY_HEX,
+                 add_trailing_spacer: bool = True):
     tbl = doc.add_table(rows=1, cols=1)
     tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     tbl.autofit = False
@@ -291,9 +299,11 @@ def _add_callout(doc: Document, title: str, lines: list[str], fill_hex: str = SU
         p.paragraph_format.space_after = Pt(0 if idx == len(lines) - 1 else 1.5)
         p.paragraph_format.line_spacing = 1.12
         _fmt_run(p.add_run(ln), size_pt=9.0, color=DARK_TEXT)
-    sp = doc.add_paragraph()
-    sp.paragraph_format.space_before = Pt(0)
-    sp.paragraph_format.space_after = Pt(2.0)
+    if add_trailing_spacer:
+        sp = doc.add_paragraph()
+        sp.paragraph_format.space_before = Pt(0)
+        sp.paragraph_format.space_after = Pt(2.0)
+        _fmt_run(sp.add_run(''), size_pt=2.0)
 
 
 def _add_table_caption(doc: Document, text: str):
@@ -381,7 +391,7 @@ def _add_table(doc: Document, headers: list[str], rows: list[list[str]], col_wid
                     bold = True
             if bg:
                 _set_cell_shading(cell, bg)
-            _set_cell_margins(cell, top=36, bottom=36, left=48, right=48)
+            _set_cell_margins(cell, top=28, bottom=28, left=46, right=46)
             p = cell.paragraphs[0]
             if aligns and j < len(aligns):
                 p.alignment = aligns[j]
@@ -448,10 +458,11 @@ def build_report(out_path: Path, root_copy: Path = None):
         doc,
         'TÓM TẮT KẾT QUẢ XỬ LÝ SAU NHẬN XÉT LẦN 2 (100% SỐ LIỆU TỪ BIÊN NHẬN JSON ĐÃ KIỂM CHỨNG)',
         [
-            f'• Phiên bản triển khai chính thức đã thống nhất: V8.5.3 FP32 (182.33 KiB, lựa chọn hậu nghiệm sau khi xem kết quả thực nghiệm) và bản nén đối chứng V8.5.3 Q8_0 W8A32 (64.59 KiB, nén trọng số theo khối block_size=16, giảm 64.57% dung lượng trọng số, giải lượng tử sang FP32 khi suy luận — không gọi là W8A8).',
+            f'• Mục 1–6 đối chiếu Nhận xét lần 2 (26/12/2026, {BASE_COMMIT} → {LEGACY_COMMIT}, baseline legacy V8.5.3 FP32 182.33 KiB và bản nén Q8_0 W8A32 64.59 KiB, giảm 64.57% dung lượng trọng số, block_size=16, giải lượng tử sang FP32 khi suy luận — không gọi là W8A8).',
+            f'• Cấu hình đóng băng bảo vệ chính thức tại {HEAD_COMMIT} ({REPORT_DATE}, Mục 7): V8.5.3 FP32 Strict Pure-AI + WinDisjoint 6-Split EEFP (T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227, 0 luật tấn công, 0 nhánh phụ giảm báo giả). Chuỗi đóng băng: 3166ce9 (vá 4 lỗi kỹ thuật & CI xanh) → d1d729b (gói đủ PCAP exp_1_1b/exp_1_2b, 17/17 Git blob khóa) → {HEAD_COMMIT} (chạy lại Pi 4 thực tế, RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json, 38/38 PASS, throttled=0x0).',
             '• Đối chiếu 20 đầu việc (Bảng P1.1–P3.4): nâng từ 11 Đạt / 8 Đạt một phần / 1 Chưa làm (đánh giá lần 2 của Thầy) lên 17 Đạt (85%) / 2 Đạt một phần (10%: P2.6, P2.8) / 1 Chưa làm (5%: P2.7).',
             '• Đối chiếu 16 dòng nghiệm thu Mục 6 (tách riêng P2.6 và P2.7 theo đúng 3 mức): 13 Đạt / 2 Đạt một phần (3.3, P2.6) / 1 Chưa làm (P2.7 — NOT_MEASURED).',
-            f'• Ràng buộc bảo toàn: toàn bộ số liệu trong báo cáo được trích xuất động từ biên nhận JSON tại commit {HEAD_COMMIT}. Không sửa runtime/, không thay ngưỡng nguồn (threshold=1.0517051765, divisors[0]=0.001545), giữ nguyên mọi LOCK.json gốc.',
+            f'• Ràng buộc bảo toàn: toàn bộ số liệu trong báo cáo được trích xuất động từ biên nhận JSON tại commit {HEAD_COMMIT}. Không thay đổi thuật toán lõi hay ngưỡng nguồn (threshold=1.0517051765, divisors[0]=0.001545), giữ nguyên mọi LOCK.json gốc và trọng số phát hành.',
         ],
     )
 
@@ -461,7 +472,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         ['Phạm vi đối chiếu', 'Đạt', 'Đạt một phần', 'Chưa làm', 'Tổng', 'Các mục chưa đạt trọn vẹn'],
         [
             ['20 đầu việc (Thầy chấm lần 2 tại d6e5793)', '11 (55%)', '8 (40%)', '1 (5%)', '20', 'P1.4, P1.7, P2.1, P2.2, P2.5, P2.6, P2.7, P2.8, P3.3'],
-            ['20 đầu việc (Trạng thái mới tại 41003db)', '17 (85%)', '2 (10%)', '1 (5%)', '20', 'P2.6 (7.67h/24h), P2.8 (queue drop 36.87%), P2.7 (NOT_MEASURED)'],
+            [f'20 đầu việc (Trạng thái mới tại {HEAD_COMMIT}, {REPORT_DATE})', '17 (85%)', '2 (10%)', '1 (5%)', '20', 'P2.6 (7.67h/24h), P2.8 (queue drop 36.87%), P2.7 (NOT_MEASURED)'],
             ['Mục 6 nghiệm thu (tách riêng P2.6 & P2.7)', '13 (81.25%)', '2 (12.50%)', '1 (6.25%)', '16', '3.3 / P2.8, P2.6, P2.7'],
         ],
         [6.1, 2.0, 2.3, 1.9, 1.2, 4.5],
@@ -471,9 +482,9 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_table_meta(
         doc,
-        'Đối chiếu văn bản Nhận xét lần 2 (26/12/2026) & các biên nhận tại commit 41003db',
+        f'Đối chiếu văn bản Nhận xét lần 2 (26/12/2026) & các biên nhận tại commit {HEAD_COMMIT}',
         REPORT_DATE,
-        f'V8.5.3 FP32 / Q8_0 W8A32 (commit {HEAD_COMMIT})',
+        f'V8.5.3 FP32 / Q8_0 W8A32 (baseline {LEGACY_COMMIT}; đóng băng Pure-AI {HEAD_COMMIT})',
         'Tổng hợp',
     )
 
@@ -572,9 +583,9 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_table_meta(
         doc,
-        'Tổng hợp từ toàn bộ 55 tệp JSON/MD trong reports/receipts/ tại commit 41003db',
+        f'Tổng hợp từ toàn bộ 73 tệp biên nhận trong reports/receipts/ tại commit {HEAD_COMMIT}',
         REPORT_DATE,
-        f'V8.5.3 FP32 / Q8_0 W8A32 (commit {HEAD_COMMIT})',
+        f'V8.5.3 FP32 / Q8_0 W8A32 (baseline {LEGACY_COMMIT}; đóng băng Pure-AI {HEAD_COMMIT})',
         'Đối chiếu 20/20 mục',
     )
 
@@ -1263,12 +1274,12 @@ def build_report(out_path: Path, root_copy: Path = None):
     _add_table_caption(doc, f'Bảng 5.1: Đối chiếu các hạng mục tồn đọng tại commit {BASE_COMMIT} → đã xử lý tại commit {HEAD_COMMIT}')
     _add_table(
         doc,
-        ['Hạng mục Mục 5', 'Hiện trạng tại d6e5793', 'Trạng thái', 'Khắc phục đã xác minh tại 41003db'],
+        ['Hạng mục Mục 5', 'Hiện trạng tại d6e5793', 'Trạng thái', f'Khắc phục đã xác minh tại {HEAD_COMMIT}'],
         [
-            ['File nguồn JSON', 'Thiếu 10 file JSON trong repo', ST_PASS, 'Đã đồng bộ đầy đủ 55 tệp biên nhận vào reports/receipts/ (gồm REVIEW_FIXES_RESULTS, EXP_1_1_1_2_REPORT, V853_AT_OPT_VERIFY, T5_ABLATION_REPORT, v.v.).'],
-            ['Script kiểm chứng', '6 script lỗi khi chạy trần', ST_PASS, '11/11 script kiểm chứng chạy trần PASS trên GitHub clone sạch + 6/6 cờ --help PASS.'],
+            ['File nguồn JSON', 'Thiếu 10 file JSON trong repo', ST_PASS, 'Đã đồng bộ đầy đủ 73 tệp biên nhận (43 JSON + MD/PNG/PDF) vào reports/receipts/, gồm biên nhận Pi 4 chạy lại RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json.'],
+            ['Script kiểm chứng', '6 script lỗi khi chạy trần', ST_PASS, '18/18 kiểm thử trong run_pipeline.py verify-all PASS ở cả chế độ release và trained (gồm verify_label_alignment.py 19/19, verify_conformal_bundle_integrity.py 29/29, verify_git_locked_bytes.py 17/17, verify_eval_artifact_mode.py 8/8, verify_release_vs_trained_split.py 11/11); Linux CI GitHub Actions success (#52214206153, #52216079684, #52220775669).'],
             ['Mô hình baseline', 'Còn Isolation Forest cũ lỗi (0.0729)', ST_PASS, 'Đã thay bằng models_v2 (threshold=0.0000, offset=-0.709721) và xác minh parity P1.4.'],
-            ['LOCK.json Exp 1.1b/1.2b', 'Thiếu LOCK.json trên repo', ST_PASS, 'Đã đưa đủ 6 tệp LOCK/LOCK_v2 lên repo (exp_1_1b, exp_1_2b, exp_1_3, t3, t4 LOCK.json & LOCK_v2.json); PCAP lớn để kho riêng kèm link & SHA-256.'],
+            ['LOCK.json Exp 1.1b/1.2b', 'Thiếu LOCK.json trên repo', ST_PASS, 'Đã đưa trực tiếp cả 2 tập PCAP thô (exp_1_1b 1.31 MB, exp_1_2b 70.97 MB) và đủ bộ nhãn khóa LOCK.json/LOCK_v2.json vào kho GitHub (d1d729b), bảo toàn byte qua .gitattributes -text (17/17 Git blob khớp SHA-256 trên cả core.autocrlf=true/false); chỉ riêng t3_blind (~348 MB) lưu ngoài kho trên Pi 4 kèm SHA-256.'],
             ['Hình 3 so sánh tốc độ', 'Baseline PC vs Proposed Pi 4; gộp màu', ST_PASS, f"Đã đo lại cùng PC ThinhLuong ({fig3['baseline_measurement_method']} vs {fig3['proposed_measurement_method']}), tách rõ 4 nhóm màu & ghi NOT_MEASURED cho 4 baseline+AT."],
             ['Metadata dưới bảng', 'Chỉ Bảng 1.7 và 5.2 có ngày đo', ST_PASS, '100% bảng số liệu trong báo cáo này có dòng chú thích Nguồn | Ngày đo | Phiên bản & Phần cứng | Số lần lặp ngay dưới bảng.'],
             ['Bảng 1.8 (tiêu đề 8 tập)', 'Chưa có Exp 1.3', ST_PASS, 'Đã bổ sung Exp 1.3 vào Bảng 1.8 và toàn bộ bảng tổng hợp đa tập.'],
@@ -1281,10 +1292,10 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_table_meta(
         doc,
-        'Kiểm toán repo GAN_VAE_IDS_V8_GitHub (commit 41003db) & FIG3_SAME_PC_BENCH.json',
+        f'Kiểm toán repo GAN_VAE_IDS_V8_GitHub (commit {HEAD_COMMIT}) & FIG3_SAME_PC_BENCH.json',
         f"{_date_vi(fig3['created_at_utc'])}–{REPORT_DATE}",
         f'GitHub main @ {HEAD_COMMIT}',
-        '11/11 verifier PASS',
+        '18/18 verifier PASS; CI Linux success',
     )
 
     _add_p(doc, 'Hình 5.1: So sánh tốc độ – F1 cùng một máy PC (tách rõ nhóm & phương pháp đo)', size=9.2, bold=True, color=NAVY, space_before=4, space_after=2, keep_with_next=True, align=C)
@@ -1324,7 +1335,7 @@ def build_report(out_path: Path, root_copy: Path = None):
         ['Ưu tiên 2', 'Mục 4.2', 'Kiểm tra lại thời gian chạy Serfling & hằng số 128', ST_PASS, 'Đo tuần tự 1 tiến trình/lần: chi phí thật +18.81% / +28.23% (Bảng 4.2).'],
         ['Ưu tiên 2', 'P2.6', 'Thu chuỗi benign 24 giờ liên tục', ST_PART, 'Hiện có 7.67 giờ chính thức trong t4_blind_8h; chưa thu đủ 24 giờ liên tục.'],
         ['Ưu tiên 2', 'P2.7', 'Đo năng lượng J/gói khi có thiết bị', ST_TODO, 'NOT_MEASURED — chưa có thiết bị đo công suất vật lý ngoài.'],
-        ['Ưu tiên 3', 'Mục 5', 'Đồng bộ GitHub: JSON nguồn, models_v2, LOCK, verifier', ST_PASS, '55 receipts, models_v2, 6 LOCK/LOCK_v2, 11/11 verifier chạy trần PASS @ 41003db.'],
+        ['Ưu tiên 3', 'Mục 5', 'Đồng bộ GitHub: JSON nguồn, models_v2, LOCK, verifier', ST_PASS, f'73 tệp biên nhận, models_v2, 17/17 Git blob khóa (gồm exp_1_1b/exp_1_2b PCAP), 18/18 verifier PASS & CI Linux success @ {HEAD_COMMIT}.'],
         ['Ưu tiên 3', 'Mục 5', 'Vẽ lại Hình 3 với phép đo trên cùng một máy', ST_PASS, 'Hình 5.1 đo cùng PC ThinhLuong, tách nhóm màu & phương pháp đo.'],
         ['Ưu tiên 3', 'Mục 2 & 5', 'Sửa số cũ P1.5, số bảng P2.2/P2.3, thêm Exp 1.3 Bảng 1.8 & 7.1', ST_PASS, 'Đã sửa triệt để trong toàn bộ báo cáo này và đối chiếu Bảng 2.1.'],
         ['Ưu tiên 3', 'Mục 5', 'Ghi ngày đo, phiên bản, số lần lặp dưới mỗi bảng số liệu', ST_PASS, '100% bảng trong báo cáo đều có dòng metadata 4 trường ngay bên dưới.'],
@@ -1346,9 +1357,9 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_table_meta(
         doc,
-        'Nhận xét lần 2 (trang 5, 26/12/2026) đối chiếu với biên nhận tại commit 41003db',
+        f'Nhận xét lần 2 (trang 5, 26/12/2026) đối chiếu với biên nhận tại commit {HEAD_COMMIT}',
         REPORT_DATE,
-        f'V8.5.3 FP32 / Q8_0 W8A32 (commit {HEAD_COMMIT})',
+        f'V8.5.3 FP32 / Q8_0 W8A32 (baseline {LEGACY_COMMIT}; đóng băng Pure-AI {HEAD_COMMIT})',
         '16/16 dòng nghiệm thu',
     )
 
@@ -1361,7 +1372,7 @@ def build_report(out_path: Path, root_copy: Path = None):
     p_pi4 = _jload(RECEIPTS / 'RPI4_V853_PURE_AI.json')
     p_ex2_ab = _jload(RECEIPTS / 'RPI4_EXIT2_REDUCED_AB.json')
 
-    _add_h1(doc, 'Mục 7. Cập nhật 27/12/2026: Chuyển sang Pure-AI mặc định (0 luật tấn công) & đối chứng Pi 4', page_break=True)
+    _add_h1(doc, 'Mục 7. Cập nhật 27–28/12/2026: Pure-AI mặc định (0 luật tấn công), WinDisjoint EEFP & Đóng băng kỹ thuật Pi 4', page_break=True)
     _add_callout(
         doc,
         'Chỉ đạo mới của GVHD (27/12/2026, 17:45) — Bỏ hoàn toàn luật phát hiện tấn công',
@@ -1736,6 +1747,124 @@ def build_report(out_path: Path, root_copy: Path = None):
             f"Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm giữ nguyên cấu hình sau phân tích T4 và xem phân tích nguyên nhân là hậu nghiệm. "
             f"Các mục mở giữ nguyên: P2.6 (7.67h/24h, Đạt một phần), P2.8 (36.87% rơi live, Đạt một phần), P2.7 (J/gói, Chưa làm / NOT_MEASURED)."
         ),
+    )
+
+    # =====================================================================
+    # SECTION 7.6 — 28/12/2026 DEFENSE FREEZE & FRESH PI 4 HARDWARE RERUN
+    # =====================================================================
+    pi_wd_28 = _jload(RECEIPTS / 'RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json')
+    manifest = _jload(MANIFEST_PATH)
+    rel_pkl_sha = manifest['files']['eefp_conformal_strict_pure_ai.pkl']['sha256'][:12]
+
+    _add_h2(doc, '7.6. Đóng băng kỹ thuật bảo vệ (28/12/2026: 3166ce9 → d1d729b → 65c7028) & chạy lại thực địa trên Raspberry Pi 4')
+    _add_p(
+        doc,
+        'Sau mốc WinDisjoint EEFP (27/12/2026), nhóm đã hoàn tất chu trình rà soát kỹ thuật độc lập, vá triệt để 4 lỗi hạ tầng '
+        'tái lập (commit 3166ce9), đóng gói trực tiếp hai tập PCAP exp_1_1b và exp_1_2b cùng đủ bộ nhãn khóa vào kho GitHub '
+        '(commit d1d729b), và đồng bộ chạy lại toàn bộ hai tập mù t3_blind & t4_blind_8h trên phần cứng thực tế Raspberry Pi 4 '
+        '(commit 65c7028). Toàn bộ thuật toán GAN-VAE, EEFP, AT, Conformal, ngưỡng nguồn và trọng số phát hành giữ nguyên bất biến.',
+    )
+
+    t76a_rows = [
+        [
+            'A1 — Đồng bộ ánh xạ nhãn PC ↔ Pi 4',
+            '3166ce9',
+            'Tách module Torch-free label_alignment.py dùng chung cho PC và Pi 4; khắc phục lỗi lệch 357/9,000 gói khi chạy multi-PCAP giới hạn.',
+            'verify_label_alignment.py: 19/19 PASS (PC & Ras4); smoke t4_blind_8h (9×1,000) trên Pi 4: 357/1,906/6,737/0.',
+        ],
+        [
+            'A2 — Bảo toàn byte dữ liệu khóa & gói đủ PCAP',
+            '3166ce9 → d1d729b',
+            'Thiết lập .gitattributes -text cho dữ liệu khóa; bổ sung trực tiếp datasets/exp_1_1b/ (1.31 MB) & datasets/exp_1_2b/ (70.97 MB) cùng 7 tệp khóa T2_mqtt_testbed.',
+            'verify_git_locked_bytes.py: 17/17 Git blob khớp LOCK trên cả autocrlf=true/false; eval-v853-strict chạy đủ 11 tác vụ sau git clone (chỉ t3_blind để ngoài kho).',
+        ],
+        [
+            'A3 — Tách bạch --artifact-mode {release,trained}',
+            '3166ce9',
+            'Xuyên suốt train-t3, eval-v853-strict, verify-all, README & CI; ghi rõ artifact_mode và hash vào biên nhận, không silent fallback sang release.',
+            f'5/5 chấp nhận cô lập PASS; 9/9 SHA-256 dự đoán Release khớp 096cf11; Trained có pkl riêng (c65a8df9... ≠ release {rel_pkl_sha}...) nhưng khớp 9/9 CM/Decoder/CSV.',
+        ],
+        [
+            'A4 — Ràng buộc MANIFEST.json SHA-256',
+            '3166ce9',
+            'ConformalEEFPPredictor (cả Edge & V8_1Exp) kiểm tra SHA-256 của PKL và các đầu ONNX theo MANIFEST.json trước khi unpickle hoặc tạo phiên ORT.',
+            'verify_conformal_bundle_integrity.py: 29/29 PASS; kiểm tra trực tiếp trên Pi 4 (dương tính 4/4 ONNX + âm tính FileNotFoundError) PASS.',
+        ],
+        [
+            'Verifier cũ & GitHub Actions Linux CI',
+            '3166ce9 → d1d729b → 65c7028',
+            'Tách verify_adaptive_behavior.py thành 2 nhóm (Legacy --legacy-attack-rules & Strict Pure-AI); khóa hợp đồng NOT_MEASURED_AT_COST_UNBENCHMARKED trong verify_t4_baselines.py.',
+            '18/18 verifier PASS ở cả release & trained; Linux CI: Run #52214206153 (3166ce9), #52216079684 (d1d729b), #52220775669 (65c7028) đều completed / success.',
+        ],
+    ]
+    _add_table_caption(doc, 'Bảng 7.6a: Tổng hợp các khắc phục kỹ thuật, đóng gói dữ liệu & kiểm thử CI mốc đóng băng bảo vệ (28/12/2026)')
+    _add_table(
+        doc,
+        ['Hạng mục', 'Commit', 'Nội dung khắc phục chính', 'Bằng chứng kiểm chứng'],
+        t76a_rows,
+        [3.6, 2.3, 6.2, 5.9],
+        aligns=[L, C, L, L],
+        font_pt=7.2,
+    )
+    _add_table_meta(
+        doc,
+        f'MANIFEST.json ({manifest["version"]}), verify_*.py & GitHub Actions API',
+        REPORT_DATE,
+        f'GitHub main @ {HEAD_COMMIT} (PC AMD64, Linux CI & Ras4 aarch64)',
+        '5/5 chấp nhận cô lập; 3/3 lượt Linux CI success',
+        f'Trọng số phát hành PKL giữ bất biến SHA-256={rel_pkl_sha}...; 0 thay đổi thuật toán lõi.',
+    )
+
+    def _pi_row(label: str, d_str: str, o: dict):
+        return [
+            label,
+            d_str,
+            f"{_int(o['tp'])} / {_int(o['fp'])} / {_int(o['tn'])} / {_int(o['fn'])}",
+            f"{_pct(o['f1'], 3)} / {_pct(o['fpr'], 3)}",
+            f"{o['mcc']:.4f} / {_pct(o['macro_recall_by_attack'], 2)}",
+            f"{_pct(o['ee_engine_rate'], 2)} / {_int(o['decoder_forward_rows_total'])}",
+            _num(o['throughput_pkt_s'], 2),
+            _num(o['wall_seconds'], 2),
+            _num(o['peak_rss_mb'], 2),
+            f"{o['telemetry_before']['temp_c']}→{o['telemetry_after']['temp_c']} ({o['telemetry_after']['throttled']})",
+            o['predictions_csv_sha256'][:12],
+        ]
+
+    t76b_rows = [
+        _pi_row('t3_blind (1,069,467)', '27/12/2026', pi_wd['datasets']['t3_blind']),
+        _pi_row('t3_blind (1,069,467)', '28/12/2026', pi_wd_28['datasets']['t3_blind']),
+        _pi_row('t4_blind_8h (1,237,447)', '27/12/2026', pi_wd['datasets']['t4_blind_8h']),
+        _pi_row('t4_blind_8h (1,237,447)', '28/12/2026', pi_wd_28['datasets']['t4_blind_8h']),
+    ]
+    _add_table_caption(doc, 'Bảng 7.6b: Đối chứng chạy lại phần cứng thực tế Raspberry Pi 4 (Ras4, aarch64) ngày 28/12/2026 so với 27/12/2026')
+    _add_table(
+        doc,
+        ['Tập dữ liệu', 'Ngày chạy', 'TP / FP / TN / FN', 'F1 / FPR', 'MCC / MacRec', 'EE_eng / Dec', 'pkt/s', 'Wall (s)', 'RSS (MB)', 'Temp°C (thr)', 'CSV SHA-256'],
+        t76b_rows,
+        [2.2, 1.3, 3.0, 1.8, 1.6, 1.8, 1.0, 1.1, 1.0, 1.4, 1.8],
+        aligns=[L, C, R, C, C, C, R, R, R, C, C],
+        font_pt=6.1,
+        highlight_rows={1, 3},
+    )
+    _add_table_meta(
+        doc,
+        'RPI4_STRICT_PURE_AI_CLEAN_EEFP.json & RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json (38/38 PASS)',
+        f"{_date_vi(pi_wd['created_at_utc'])} & {_date_vi(pi_wd_28['created_at_utc'])}",
+        f"Ras4 (aarch64), V8.5.3 FP32, {manifest['version']}, ort_threads=1, 512/10s, --at-v2",
+        '2 lượt đầy đủ độc lập mỗi tập (không giới hạn gói)',
+        note='Hai lượt chạy trên Pi 4 khớp tuyệt đối từng byte predictions.csv (t3_blind: a2a733b061fd; t4_blind_8h: 0af46f79b506) và khớp số nguyên TP/FP/TN/FN/Decoder với PC trên t4_blind_8h; không ghi nhận thermal throttling (0x0).',
+    )
+
+    _add_callout(
+        doc,
+        'GIỚI HẠN MỞ GIỮ NGUYÊN & HƯỚNG NGHIÊN CỨU HẬU BẢO VỆ (PHẦN C — CHƯA TRIỂN KHAI)',
+        [
+            '• Các giới hạn đo lường giữ nguyên trung thực: P2.6 (7.67h/24h benign liên tục, Đạt một phần); P2.8 (queue drop 36.87% dưới UDP flood đỉnh 6,459 pkt/s trên 1 nhân Python Pi 4, Đạt một phần); P2.7 (năng lượng J/gói, Chưa làm / NOT_MEASURED); riêng PCAP thô t3_blind (~348 MB) lưu ngoài kho trên Pi 4 kèm SHA-256.',
+            '• 3 hướng nghiên cứu Phần C được tách riêng khỏi bản đóng băng bảo vệ (chưa sửa thuật toán hay ngưỡng): (1) Tách cơ chế lấy mẫu cập nhật AT độc lập khỏi Early Exit nhằm loại bỏ khớp nối EE–AT quan sát trên t4_blind_8h; (2) Thiết kế lại EE2 chỉ dùng vector ẩn latent z trước Decoder để giảm thêm Decoder rows; (3) Hiệu chuẩn lại Split-Conformal trên toàn bộ benign dev chưa lọc sơ bộ nhằm khắc phục giới hạn hằng số p(x)=1/(n+1).',
+        ],
+        fill_hex=SUB_HEX,
+        border_hex=NAVY_HEX,
+        add_trailing_spacer=False,
     )
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

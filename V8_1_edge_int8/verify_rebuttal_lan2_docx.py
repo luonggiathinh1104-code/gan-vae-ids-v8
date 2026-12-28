@@ -69,7 +69,7 @@ def verify(docx_path: Path) -> int:
 
     # 1. Required section codes
     for sec in ['Mục 1.', 'Mục 2.', 'Mục 3.', '3.1.', '3.2.', '3.3.', '3.4.', '3.5.', '3.6.', '3.7.',
-                'Mục 4.', '4.1.', '4.2.', '4.3.', 'Mục 5.', 'Mục 6.', 'Mục 7.', '7.1.', '7.2.', '7.3.', '7.4.', '7.5.',
+                'Mục 4.', '4.1.', '4.2.', '4.3.', 'Mục 5.', 'Mục 6.', 'Mục 7.', '7.1.', '7.2.', '7.3.', '7.4.', '7.5.', '7.6.',
                 'Ưu tiên 1', 'Ưu tiên 2', 'Ưu tiên 3']:
         chk(sec in full_txt, f'Missing required section marker: {sec}')
     for idx in ('P1.1', 'P1.2', 'P1.3', 'P1.4', 'P1.5', 'P1.6', 'P1.7',
@@ -95,6 +95,7 @@ def verify(docx_path: Path) -> int:
     c6 = _jload('EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json')
     wd = _jload('V853_STRICT_PURE_AI_CLEAN_EEFP.json')
     pi_wd = _jload('RPI4_STRICT_PURE_AI_CLEAN_EEFP.json')
+    pi_wd_28 = _jload('RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json')
     c6_01 = c6['holdout_ltt_audit']['0.01']
     c6_conf = [r for r in c6['split_conformal_holdout_audit'] if abs(r['alpha'] - 0.01) < 1e-9][0]
     pa_ab = wd['preserve_source_ablation']
@@ -107,6 +108,21 @@ def verify(docx_path: Path) -> int:
     rmu_gothx = int(wd['four_ds']['per_dataset']['gothx_v1']['scorer_counts'].get('risk_model_union', 0))
 
     required_tokens = [
+        '65c7028',
+        '3166ce9',
+        'd1d729b',
+        '17/17',
+        'label_alignment.py',
+        'MANIFEST.json',
+        '52220775669',
+        'RPI4_STRICT_PURE_AI_CLEAN_EEFP_20261228.json',
+        '357/1,906/6,737/0',
+        f"{pi_wd_28['datasets']['t3_blind']['throughput_pkt_s']:.2f}",
+        f"{pi_wd_28['datasets']['t3_blind']['peak_rss_mb']:.2f}",
+        pi_wd_28['datasets']['t3_blind']['predictions_csv_sha256'][:12],
+        f"{pi_wd_28['datasets']['t4_blind_8h']['throughput_pkt_s']:.2f}",
+        f"{pi_wd_28['datasets']['t4_blind_8h']['peak_rss_mb']:.2f}",
+        pi_wd_28['datasets']['t4_blind_8h']['predictions_csv_sha256'][:12],
         c6['version'],
         f"shared_windows_total={c6['shared_windows_total']}",
         f"{c6_01['cascade_total']['ee_rate']*100:.2f}%",
@@ -261,6 +277,11 @@ def verify(docx_path: Path) -> int:
                 chk('Nguồn:' in next_txt and 'Ngày đo:' in next_txt and 'Số lần lặp:' in next_txt,
                     f'Data table #{tbl_checked} missing metadata caption (got: {next_txt[:80]!r})')
     chk(tbl_checked >= 12, f'Expected >=12 data tables checked for metadata, got {tbl_checked}')
+
+    # 5b. No standalone manual page-break elements (use w:pageBreakBefore on headings to prevent blank pages)
+    ns_w = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
+    manual_breaks = [br for br in doc.element.body.iter(f'{ns_w}br') if br.get(f'{ns_w}type') == 'page']
+    chk(len(manual_breaks) == 0, f'Found {len(manual_breaks)} standalone <w:br w:type="page"/> elements (risk of blank pages)')
 
     # 6. No unintended None / NaN tokens in table cells
     for ti, tbl in enumerate(doc.tables):

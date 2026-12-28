@@ -166,18 +166,36 @@ def main() -> int:
         chk(verified_onnx.get(rel_key) == exported[rel_key]['sha256'],
             f'Verified ONNX SHA mismatch for {rel_key}: {verified_onnx.get(rel_key)} != {exported[rel_key]["sha256"]}')
 
-    # 5: Regression Check A — exp_1_3 LOCK completeness & PCAP presence
-    exp13_lock_dir = REPO_ROOT / 'T2_mqtt_testbed' / 'exp_1_3_locked'
-    if (exp13_lock_dir / 'LOCK.json').is_file():
-        lk13 = json.loads((exp13_lock_dir / 'LOCK.json').read_text(encoding='utf-8'))
-        for fn in ('packet_labels.u8', 'packet_type_ids.u8', 'flow_labels.csv'):
-            fp = exp13_lock_dir / fn
-            exp_sha = lk13.get('artifacts', {}).get(fn)
-            chk(fp.is_file() and exp_sha is not None and _sha256(fp) == exp_sha,
-                f'exp_1_3_locked missing or SHA mismatch: {fn}')
-    if (REPO_ROOT / 'datasets' / 'exp_1_3').is_dir():
-        chk((REPO_ROOT / 'datasets' / 'exp_1_3' / 'exp_1_3_wlan0.pcap').is_file(),
-            'Missing datasets/exp_1_3/exp_1_3_wlan0.pcap')
+    # 5: Regression Check A — exp_1_1b, exp_1_2b, exp_1_3 LOCK completeness & PCAP presence
+    for lock_sub, req_arts, pcap_rel in [
+        (
+            'exp_1_1b_lan_benign_blind_locked',
+            ('packet_labels.u8', 'packet_type_ids.u8', 'flow_labels.csv', 'sample_50_flows_audit.csv'),
+            'datasets/exp_1_1b/lan_benign_blind_v2.pcap',
+        ),
+        (
+            'exp_1_2b_interleaved_blind_locked',
+            ('attack_log.csv', 'packet_labels.u8', 'packet_type_ids.u8', 'flow_labels.csv', 'sample_50_flows_audit.csv'),
+            'datasets/exp_1_2b/interleaved_blind_v2.pcap',
+        ),
+        (
+            'exp_1_3_locked',
+            ('attack_log.csv', 'benign_5tuples.json', 'packet_labels.u8', 'packet_type_ids.u8', 'flow_labels.csv', 'sample_50_flows_audit.csv'),
+            'datasets/exp_1_3/exp_1_3_wlan0.pcap',
+        ),
+    ]:
+        ld = REPO_ROOT / 'T2_mqtt_testbed' / lock_sub
+        if (ld / 'LOCK.json').is_file():
+            lk = json.loads((ld / 'LOCK.json').read_text(encoding='utf-8'))
+            for fn in req_arts:
+                fp = ld / fn
+                exp_sha = lk.get('artifacts', {}).get(fn)
+                chk(fp.is_file() and exp_sha is not None and _sha256(fp) == exp_sha,
+                    f'{lock_sub} missing or SHA mismatch: {fn}')
+            pp = REPO_ROOT / pcap_rel
+            if pp.parent.is_dir():
+                exp_p_sha = lk['inputs_pcaps'][0]['sha256']
+                chk(pp.is_file() and _sha256(pp) == exp_p_sha, f'Missing or SHA mismatch: {pcap_rel}')
 
     # 6: Regression Check B — .pkl without sibling models/ must raise FileNotFoundError
     iso_dir = out / 'isolated_pkl_only'

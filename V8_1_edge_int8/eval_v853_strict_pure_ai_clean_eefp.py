@@ -530,6 +530,16 @@ def main() -> int:
             [int(x) for x in sp['file_packets']],
         ))
 
+    exp11_candidates = [
+        T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'lan_benign_blind_v2.pcap',
+        DATN / 'datasets' / 'exp_1_1b' / 'lan_benign_blind_v2.pcap',
+    ]
+    exp11_pcap = next((p for p in exp11_candidates if p.is_file()), exp11_candidates[0])
+    exp12_candidates = [
+        T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'interleaved_blind_v2.pcap',
+        DATN / 'datasets' / 'exp_1_2b' / 'interleaved_blind_v2.pcap',
+    ]
+    exp12_pcap = next((p for p in exp12_candidates if p.is_file()), exp12_candidates[0])
     exp13_candidates = [
         T2_ROOT / 'exp_1_3_run_logs' / 'exp_1_3_wlan0.pcap',
         DATN / 'datasets' / 'exp_1_3' / 'exp_1_3_wlan0.pcap',
@@ -537,8 +547,8 @@ def main() -> int:
     exp13_pcap = next((p for p in exp13_candidates if p.is_file()), exp13_candidates[0])
 
     for name, lock_sub, pcap_p in [
-        ('exp_1_1b', 'exp_1_1b_lan_benign_blind_locked', T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'lan_benign_blind_v2.pcap'),
-        ('exp_1_2b', 'exp_1_2b_interleaved_blind_locked', T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'interleaved_blind_v2.pcap'),
+        ('exp_1_1b', 'exp_1_1b_lan_benign_blind_locked', exp11_pcap),
+        ('exp_1_2b', 'exp_1_2b_interleaved_blind_locked', exp12_pcap),
         ('exp_1_3', 'exp_1_3_locked', exp13_pcap),
     ]:
         ld = T2_ROOT / lock_sub

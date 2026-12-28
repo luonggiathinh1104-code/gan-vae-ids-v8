@@ -10,7 +10,10 @@ results/** -text
 *.pdf binary
 *.docx binary
 # Preserve exact raw bytes (CRLF/LF) of SHA-256 locked testbed artifacts across Git checkouts
+T2_mqtt_testbed/exp_1_1b_lan_benign_blind_locked/flow_labels.csv -text
 T2_mqtt_testbed/exp_1_1b_lan_benign_blind_locked/sample_50_flows_audit.csv -text
+T2_mqtt_testbed/exp_1_2b_interleaved_blind_locked/attack_log.csv -text
+T2_mqtt_testbed/exp_1_2b_interleaved_blind_locked/flow_labels.csv -text
 T2_mqtt_testbed/exp_1_2b_interleaved_blind_locked/sample_50_flows_audit.csv -text
 T2_mqtt_testbed/exp_1_3_locked/attack_log.csv -text
 T2_mqtt_testbed/exp_1_3_locked/benign_5tuples.json -text

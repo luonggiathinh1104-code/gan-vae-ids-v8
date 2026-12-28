@@ -73,9 +73,12 @@ def verify(json_path: Path) -> int:
     if is_full:
         chk(po['total_packets'] == 1243801, f'4DS pooled total != 1243801: {po["total_packets"]}')
 
-    for lk in ('exp_1_1b', 'exp_1_2b', 'exp_1_3', 't4_blind_8h'):
+    in_repo_only = bool(rep.get('in_repo_only', False))
+    req_lan = ('exp_1_3', 't4_blind_8h') if in_repo_only else ('exp_1_1b', 'exp_1_2b', 'exp_1_3', 't4_blind_8h')
+    for lk in req_lan:
         chk(lk in rep['lan_suites'], f'Missing LAN {lk}')
-        _check_entry(f'LAN/{lk}', rep['lan_suites'][lk])
+        if lk in rep['lan_suites']:
+            _check_entry(f'LAN/{lk}', rep['lan_suites'][lk])
 
     ab = rep.get('t4_ee_ablation', {})
     for ak, cv in [('no_ee', False), ('strict_clean_eefp_full', True), ('strict_clean_eefp_no_exit2', True)]:

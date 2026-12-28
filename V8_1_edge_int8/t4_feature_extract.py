@@ -189,6 +189,7 @@ def load_4ds_specs() -> list:
             'y_u8': ids_y,
             'expected_sha256s': [sha256_file(ids_pcap)],
             'packets': int(len(ids_y)),
+            'file_packets': [int(len(ids_y))],
         }
     ]
 
@@ -198,6 +199,7 @@ def load_4ds_specs() -> list:
         pcaps = []
         y_parts = []
         shas = []
+        file_packets = []
         for f in case['files']:
             p = (cross_dir / f['test_pcap']) if not Path(f['test_pcap']).is_absolute() else Path(f['test_pcap'])
             n_pkt = int(f['packets'])
@@ -205,6 +207,7 @@ def load_4ds_specs() -> list:
             pcaps.append(p)
             shas.append(f.get('test_sha256') or sha256_file(p))
             y_parts.append(np.full(n_pkt, lbl, dtype=np.uint8))
+            file_packets.append(n_pkt)
         y_ds = np.concatenate(y_parts)
         specs.append(
             {
@@ -213,6 +216,7 @@ def load_4ds_specs() -> list:
                 'y_u8': y_ds,
                 'expected_sha256s': shas,
                 'packets': int(len(y_ds)),
+                'file_packets': file_packets,
             }
         )
     return specs

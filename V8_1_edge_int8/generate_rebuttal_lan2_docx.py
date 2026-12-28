@@ -1246,7 +1246,8 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_p(
         doc,
-        '• Giới hạn phát biểu α và ε: Bảo đảm α=1% chỉ phát biểu cho Exit-1 trên dữ liệu khả hoán (exchangeable). '
+        '• Giới hạn phát biểu α và ε: Trên artifact hiện hành, do tập hiệu chuẩn Conformal lọc nom_cal = conf_cal & (~def_atk) & (~y) '
+        '(loại các mẫu benign có dự đoán sơ bộ là Attack), nhóm KHÔNG tuyên bố bảo đảm FPR ≤ 1% cho nhánh Attack bằng cổng p-value (xem kiểm toán chi tiết tại Bảng 7.5a). '
         f"Với ε=1% trên nhánh Clean-6Split độc lập (T3_CLEAN_LTT_ABLATION.json, 11,200 gói dev_audit_holdout chưa từng chạm), "
         f"Exit-1 có R_joint={_pct(ha['exit1']['r_joint'], 3)} (R_cond={_pct(ha['exit1']['r_conditional'], 3)}) và "
         f"Exit-2 có R_joint={_pct(ha['exit2']['r_joint'], 3)} (R_cond={_pct(ha['exit2']['r_conditional'], 3)}). "
@@ -1603,6 +1604,12 @@ def build_report(out_path: Path, root_copy: Path = None):
             f"Ex1={c6_sim['exit1_benign_fp']}/{_int(c6_sim['exit1_benign_exited'])} ({_pct(c6_sim['exit1_benign_fpr'], 3)})",
             f"Ex2={c6_sim['exit2_benign_fp']}/{_int(c6_sim['exit2_benign_exited'])} ({_pct(c6_sim['exit2_benign_fpr'], 3)})",
         ],
+        [
+            'Hạn chế cổng p-value (kiểm toán dev 140k)',
+            'nom_cal = conf_cal & (~def_atk) & (~y)',
+            'Ex1: max s_cal=0.914290 < min s_atk=1.619313 (95,147/95,147 qua, p=0.0001725)',
+            'Ex2: max s_cal=1.050210 < min s_atk=1.074508 (64,844/64,844 qua, p=0.0001042)',
+        ],
     ]
     _add_table_caption(doc, 'Bảng 7.5a: Kiểm toán Clean-6Split WinDisjoint EEFP & 3 thước đo Split-Conformal (Strict Pure-AI)')
     _add_table(
@@ -1615,10 +1622,18 @@ def build_report(out_path: Path, root_copy: Path = None):
     )
     _add_table_meta(
         doc,
-        'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json (63/63 PASS)',
+        'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json (63/63 PASS); review_3740e71/conformal/gates.json',
         _date_vi(c6['created_at_utc']),
         f"Artifact {c6['version']}, seed={c6['seed']}, {c6['window_config']}",
         '1 lần huấn luyện rời cửa sổ (0 nhãn tấn công, 0 cửa sổ chung)',
+        note=(
+            'Công khai hạn chế thuật toán Conformal: do tập hiệu chuẩn loại mẫu benign bị dự đoán sơ bộ là Attack (y=1), '
+            'toàn bộ ứng viên Attack trên dev có điểm lớn hơn max(s_cal) và nhận hằng số p(x)=1/(n+1) ≤ 0.01 — '
+            'cổng p-value hiện KHÔNG lọc được ứng viên Attack nào trên tập dev đã kiểm tra. '
+            'Vì vậy, báo cáo KHÔNG tuyên bố bảo đảm FPR ≤ 1% cho nhánh Attack; Conformal chỉ đóng vai trò tín hiệu phụ, '
+            'việc kiểm soát thoát sớm dựa vào EEFP MLP + LTT (tau_low, tau_high) + các điều kiện exit3_rescuable/own_risk/normal_ok. '
+            'Hiệu chuẩn lại Split-Conformal trên toàn bộ benign chưa lọc được ghi nhận là hướng phát triển tiếp theo.'
+        ),
     )
 
     # Table 7.5b — Full fresh PC + Pi 4 WinDisjoint benchmark + exp_1_3 preserve_source ablation

@@ -116,7 +116,8 @@ def _resolve_t4_lock() -> tuple:
 def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndarray,
              attack_table: list, run_dir: Path, no_freeze: Path,
              extra_flags: list[str] = None, expect_strict_eefp: bool = True,
-             limit_per_file: int = 0, use_direct_runtime: bool = False) -> dict:
+             limit_per_file: int = 0, use_direct_runtime: bool = False,
+             file_packets: list[int] = None) -> dict:
     if run_dir.exists():
         shutil.rmtree(run_dir)
     if use_direct_runtime:
@@ -149,30 +150,45 @@ def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndar
     pred_csv = run_dir / 'predictions.csv'
     pred_sha = _sha256(pred_csv)
 
-    preds, ex_list = [], []
+    if file_packets is None:
+        if len(pcaps) == 1:
+            file_packets = [int(len(y_true))]
+        else:
+            raise ValueError(f'file_packets required for multi-PCAP job {name}')
+    if len(file_packets) != len(pcaps):
+        raise ValueError(f'file_packets length mismatch in {name}: {len(file_packets)} != {len(pcaps)}')
+    if int(sum(file_packets)) != int(len(y_true)):
+        raise ValueError(f'sum(file_packets) mismatch in {name}: {sum(file_packets)} != {len(y_true)}')
+    file_offsets = np.cumsum([0] + [int(x) for x in file_packets[:-1]], dtype=np.int64)
+
+    preds, ex_list, global_indices = [], [], []
     sc_counts = collections.Counter()
     with pred_csv.open('r', encoding='utf-8', newline='') as f:
         rdr = csv.reader(f)
         hdr = next(rdr)
         i_atk = hdr.index('operational_attack')
         i_sc = hdr.index('scorer')
+        i_fi = hdr.index('input_file_index')
+        i_loc = hdr.index('packet_index_in_file')
         for row in rdr:
             preds.append(1 if int(row[i_atk]) == 1 else 0)
             sc = row[i_sc]
             sc_counts[sc] += 1
             ex_list.append(canonical_exit_bucket(sc))
+            fi = int(row[i_fi])
+            loc = int(row[i_loc])
+            global_indices.append(int(file_offsets[fi] + loc))
 
     yp_all = np.asarray(preds, dtype=np.uint8)
     ex_all = np.asarray(ex_list, dtype=np.uint8)
+    idx_arr = np.asarray(global_indices, dtype=np.int64)
     n_em = len(yp_all)
-    if limit_per_file > 0:
-        yt_all = y_true[:n_em]
-        tid_all = pkt_tids[:n_em] if pkt_tids is not None else None
-    else:
-        if n_em != len(y_true):
-            raise RuntimeError(f'Row mismatch in {name}: {n_em} != {len(y_true)}')
-        yt_all = y_true
-        tid_all = pkt_tids
+    if n_em and (int(idx_arr.min()) < 0 or int(idx_arr.max()) >= len(y_true)):
+        raise RuntimeError(f'Out-of-bounds global index in {name}: [{idx_arr.min()}, {idx_arr.max()}] vs {len(y_true)}')
+    if limit_per_file == 0 and n_em != len(y_true):
+        raise RuntimeError(f'Row mismatch in {name}: {n_em} != {len(y_true)}')
+    yt_all = y_true[idx_arr]
+    tid_all = pkt_tids[idx_arr] if pkt_tids is not None else None
 
     valid = yt_all != 255
     yt, yp, ex = yt_all[valid], yp_all[valid], ex_all[valid]
@@ -320,6 +336,8 @@ def _render_md(rep: dict) -> str:
         '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ])
     for name in ('exp_1_1b', 'exp_1_2b', 'exp_1_3', 't4_blind_8h'):
+        if name not in rep['lan_suites']:
+            continue
         r = rep['lan_suites'][name]
         f1s = f"{r['f1']*100:.3f}%" if (r['tp'] + r['fn']) > 0 else 'N/A (benign)'
         recs = f"{r['recall']*100:.3f}%" if (r['tp'] + r['fn']) > 0 else 'N/A'
@@ -350,14 +368,16 @@ def _render_md(rep: dict) -> str:
     pa = rep.get('preserve_source_ablation')
     if pa:
         on_r, off_r = pa['exp_1_3_on'], pa['exp_1_3_off']
+        on_mr = f"{on_r['macro_recall_by_attack']*100:.2f}%" if on_r.get('macro_recall_by_attack') is not None else 'N/A'
+        off_mr = f"{off_r['macro_recall_by_attack']*100:.2f}%" if off_r.get('macro_recall_by_attack') is not None else 'N/A'
         lines.extend([
             '',
             '## 4. Đối chứng `preserve_unverified_source_alerts` ON vs OFF trên `exp_1_3`',
             '',
             '| Cấu hình | TP/FP/TN/FN | F1 | Recall | FPR | MacRec(8) |',
             '|---|---|---:|---:|---:|---:|',
-            f"| ON (giữ cảnh báo GAN-VAE nguồn) | {on_r['tp']:,}/{on_r['fp']:,}/{on_r['tn']:,}/{on_r['fn']:,} | {on_r['f1']*100:.3f}% | {on_r['recall']*100:.3f}% | {on_r['fpr']*100:.3f}% | {on_r['macro_recall_by_attack']*100:.2f}% |",
-            f"| OFF (tắt bảo lưu nguồn) | {off_r['tp']:,}/{off_r['fp']:,}/{off_r['tn']:,}/{off_r['fn']:,} | {off_r['f1']*100:.3f}% | {off_r['recall']*100:.3f}% | {off_r['fpr']*100:.3f}% | {off_r['macro_recall_by_attack']*100:.2f}% |",
+            f"| ON (giữ cảnh báo GAN-VAE nguồn) | {on_r['tp']:,}/{on_r['fp']:,}/{on_r['tn']:,}/{on_r['fn']:,} | {on_r['f1']*100:.3f}% | {on_r['recall']*100:.3f}% | {on_r['fpr']*100:.3f}% | {on_mr} |",
+            f"| OFF (tắt bảo lưu nguồn) | {off_r['tp']:,}/{off_r['fp']:,}/{off_r['tn']:,}/{off_r['fn']:,} | {off_r['f1']*100:.3f}% | {off_r['recall']*100:.3f}% | {off_r['fpr']*100:.3f}% | {off_mr} |",
             '',
             f"- **Chênh lệch (OFF − ON):** `ΔFP={pa['delta_fp']:+,}`, `ΔFN={pa['delta_fn']:+,}`, `ΔF1={pa['delta_f1_pp']:+.3f} pp`, `ΔMacro-Recall={pa['delta_macro_recall_pp']:+.2f} pp`.",
         ])
@@ -381,39 +401,48 @@ def main() -> int:
     specs_4ds = load_4ds_specs()
     jobs = []
     for sp in specs_4ds:
-        jobs.append(('4ds', sp['name'], [Path(p) for p in sp['pcaps']], np.asarray(sp['y_u8'], dtype=np.uint8), None, None, [], True, False))
+        jobs.append((
+            '4ds', sp['name'], [Path(p) for p in sp['pcaps']],
+            np.asarray(sp['y_u8'], dtype=np.uint8), None, None, [], True, False,
+            [int(x) for x in sp['file_packets']],
+        ))
+
+    exp13_candidates = [
+        T2_ROOT / 'exp_1_3_run_logs' / 'exp_1_3_wlan0.pcap',
+        DATN / 'datasets' / 'exp_1_3' / 'exp_1_3_wlan0.pcap',
+    ]
+    exp13_pcap = next((p for p in exp13_candidates if p.is_file()), exp13_candidates[0])
 
     for name, lock_sub, pcap_p in [
         ('exp_1_1b', 'exp_1_1b_lan_benign_blind_locked', T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'lan_benign_blind_v2.pcap'),
         ('exp_1_2b', 'exp_1_2b_interleaved_blind_locked', T2_ROOT / 'exp_1_1b_1_2b_pcaps' / 'interleaved_blind_v2.pcap'),
-        ('exp_1_3', 'exp_1_3_locked', T2_ROOT / 'exp_1_3_run_logs' / 'exp_1_3_wlan0.pcap'),
+        ('exp_1_3', 'exp_1_3_locked', exp13_pcap),
     ]:
         ld = T2_ROOT / lock_sub
         if args.in_repo_only and name in ('exp_1_1b', 'exp_1_2b') and not pcap_p.is_file():
             print(f'[SKIP --in-repo-only] external PCAP absent for {name}: {pcap_p}', flush=True)
             continue
         lock = json.loads((ld / 'LOCK.json').read_text(encoding='utf-8'))
+        y_lan = np.fromfile(ld / 'packet_labels.u8', dtype=np.uint8)
+        tid_lan = np.fromfile(ld / 'packet_type_ids.u8', dtype=np.uint8)
         jobs.append((
-            'lan', name, [pcap_p],
-            np.fromfile(ld / 'packet_labels.u8', dtype=np.uint8),
-            np.fromfile(ld / 'packet_type_ids.u8', dtype=np.uint8),
-            list(lock.get('attack_type_table', [])), [], True, False,
+            'lan', name, [pcap_p], y_lan, tid_lan,
+            list(lock.get('attack_type_table', [])), [], True, False, [int(len(y_lan))],
         ))
         if name == 'exp_1_3':
             jobs.append((
-                'ab', 'exp_1_3_no_preserve', [pcap_p],
-                np.fromfile(ld / 'packet_labels.u8', dtype=np.uint8),
-                np.fromfile(ld / 'packet_type_ids.u8', dtype=np.uint8),
-                list(lock.get('attack_type_table', [])), [], True, True,
+                'ab', 'exp_1_3_no_preserve', [pcap_p], y_lan, tid_lan,
+                list(lock.get('attack_type_table', [])), [], True, True, [int(len(y_lan))],
             ))
 
     t4_lock_dir, t4_lock, t4_pcaps = _resolve_t4_lock()
     t4_y = np.fromfile(t4_lock_dir / 'packet_labels.u8', dtype=np.uint8)
     t4_tid = np.fromfile(t4_lock_dir / 'packet_type_ids.u8', dtype=np.uint8)
     t4_table = list(t4_lock.get('attack_type_table', []))
-    jobs.append(('lan', 't4_blind_8h', t4_pcaps, t4_y, t4_tid, t4_table, [], True, False))
-    jobs.append(('ab', 'no_ee', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-early-exit', '--disable-eefp'], False, False))
-    jobs.append(('ab', 'strict_clean_eefp_no_exit2', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-eefp-exit2'], True, False))
+    t4_fpkts = [int(e['packets']) for e in t4_lock['inputs_pcaps']]
+    jobs.append(('lan', 't4_blind_8h', t4_pcaps, t4_y, t4_tid, t4_table, [], True, False, t4_fpkts))
+    jobs.append(('ab', 'no_ee', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-early-exit', '--disable-eefp'], False, False, t4_fpkts))
+    jobs.append(('ab', 'strict_clean_eefp_no_exit2', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-eefp-exit2'], True, False, t4_fpkts))
 
     four_ds_map, lan_map, ab_map = {}, {}, {}
     print(f'[STRICT CLEAN-EEFP] Running {len(jobs)} fresh jobs with workers={args.workers}...', flush=True)
@@ -421,7 +450,7 @@ def main() -> int:
         futs = {
             ex.submit(
                 _run_job, j[1], j[2], j[3], j[4], j[5],
-                out / f'_tmp_{j[0]}_{j[1]}', no_freeze, j[6], j[7], args.limit_per_file, j[8],
+                out / f'_tmp_{j[0]}_{j[1]}', no_freeze, j[6], j[7], args.limit_per_file, j[8], j[9],
             ): (j[0], j[1])
             for j in jobs
         }
@@ -476,6 +505,7 @@ def main() -> int:
         'flags_fixed': ' '.join(BASE_FLAGS),
         'workers': int(args.workers),
         'limit_per_file': int(args.limit_per_file),
+        'in_repo_only': bool(args.in_repo_only),
         'four_ds': {
             'per_dataset': four_ds_map,
             'pooled': _pool(four_ds_map),

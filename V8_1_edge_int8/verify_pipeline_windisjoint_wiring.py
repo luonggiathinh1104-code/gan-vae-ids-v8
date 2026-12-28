@@ -10,6 +10,13 @@ Checks (deterministic, non-zero exit on failure):
   4. Live 500-pkt FP32 smoke inference (`run_v8_edge.py`) loads the exact released
      `T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227` artifact whose SHA-256 matches
      `EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json['exported_files']` (pkl + 2 FP32 ONNX heads).
+  5. Regression Check A: `T2_mqtt_testbed/exp_1_3_locked/{packet_labels.u8,packet_type_ids.u8,flow_labels.csv}`
+     exist and match `LOCK.json['artifacts']` SHA-256, and `datasets/exp_1_3/exp_1_3_wlan0.pcap` exists.
+  6. Regression Check B: copying `eefp_conformal_strict_pure_ai.pkl` WITHOUT its sibling `models/`
+     directory raises `FileNotFoundError` in `ConformalEEFPPredictor` (no silent ONNX fallback).
+  7. Regression Check C: `eval_v853_strict_pure_ai_clean_eefp.py --in-repo-only --limit-per-file 100`
+     completes end-to-end, passes `verify_v853_strict_pure_ai_clean_eefp.py`, and produces exact
+     per-file `mqttset` ground-truth counts (`tp+fn == 500`, `tn+fp == 200`, `total == 700`).
 """
 import argparse
 import hashlib
@@ -17,6 +24,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tarfile
 from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
@@ -127,6 +135,66 @@ def main() -> int:
         exp_key = 'models/fp32/' + Path(rel_key).name
         chk(ch.get(rel_key) == exported[exp_key]['sha256'],
             f'Loaded ONNX SHA mismatch for {rel_key}: {ch.get(rel_key)} != {exported[exp_key]["sha256"]}')
+
+    # 5: Regression Check A — exp_1_3 LOCK completeness & PCAP presence
+    exp13_lock_dir = REPO_ROOT / 'T2_mqtt_testbed' / 'exp_1_3_locked'
+    if (exp13_lock_dir / 'LOCK.json').is_file():
+        lk13 = json.loads((exp13_lock_dir / 'LOCK.json').read_text(encoding='utf-8'))
+        for fn in ('packet_labels.u8', 'packet_type_ids.u8', 'flow_labels.csv'):
+            fp = exp13_lock_dir / fn
+            exp_sha = lk13.get('artifacts', {}).get(fn)
+            chk(fp.is_file() and exp_sha is not None and _sha256(fp) == exp_sha,
+                f'exp_1_3_locked missing or SHA mismatch: {fn}')
+    if (REPO_ROOT / 'datasets' / 'exp_1_3').is_dir():
+        chk((REPO_ROOT / 'datasets' / 'exp_1_3' / 'exp_1_3_wlan0.pcap').is_file(),
+            'Missing datasets/exp_1_3/exp_1_3_wlan0.pcap')
+
+    # 6: Regression Check B — .pkl without sibling models/ must raise FileNotFoundError
+    iso_dir = out / 'isolated_pkl_only'
+    iso_dir.mkdir(parents=True, exist_ok=True)
+    iso_pkl = iso_dir / 'eefp_conformal_strict_pure_ai.pkl'
+    shutil.copy2(loaded_pkl, iso_pkl)
+    if str(EDGE_ROOT) not in sys.path:
+        sys.path.insert(0, str(EDGE_ROOT))
+    from runtime.early_exit.conformal_eefp import ConformalEEFPPredictor
+    raised_fnf = False
+    try:
+        ConformalEEFPPredictor(iso_pkl)
+    except FileNotFoundError:
+        raised_fnf = True
+    chk(raised_fnf, 'ConformalEEFPPredictor did NOT raise FileNotFoundError when sibling models/ was missing')
+
+    # 7: Regression Check C — --in-repo-only --limit-per-file 100 exact multi-PCAP label alignment
+    t4_archive = REPO_ROOT / 'datasets' / 't4_blind_8h' / 't4_blind_8h_locked_dataset.tar.gz'
+    t4_extract_dir = REPO_ROOT / 'outputs' / 't4_blind_8h_data'
+    extracted_here = False
+    if t4_archive.is_file() and (REPO_ROOT / 'datasets' / 'eval_4ds').is_dir():
+        try:
+            if not (t4_extract_dir / 'locked' / 'LOCK.json').is_file():
+                t4_extract_dir.mkdir(parents=True, exist_ok=True)
+                with tarfile.open(t4_archive, 'r:gz') as tf:
+                    tf.extractall(t4_extract_dir)
+                extracted_here = True
+            eval_out = out / 'eval_in_repo_100'
+            subprocess.check_call([
+                sys.executable, str(EDGE_ROOT / 'eval_v853_strict_pure_ai_clean_eefp.py'),
+                '--in-repo-only', '--limit-per-file', '100', '--workers', '2',
+                '--out', str(eval_out),
+            ], stdout=subprocess.DEVNULL)
+            eval_json = eval_out / 'V853_STRICT_PURE_AI_CLEAN_EEFP.json'
+            subprocess.check_call([
+                sys.executable, str(EDGE_ROOT / 'verify_v853_strict_pure_ai_clean_eefp.py'),
+                '--json', str(eval_json),
+            ])
+            ev = json.loads(eval_json.read_text(encoding='utf-8'))
+            chk(ev.get('in_repo_only') is True, 'eval JSON missing in_repo_only=True')
+            mq = ev['four_ds']['per_dataset']['mqttset']
+            chk(int(mq['total_packets']) == 700, f"mqttset limit 100x7 total != 700: {mq['total_packets']}")
+            chk(int(mq['tp'] + mq['fn']) == 500, f"mqttset limit 100x7 attack GT != 500: {mq['tp'] + mq['fn']}")
+            chk(int(mq['tn'] + mq['fp']) == 200, f"mqttset limit 100x7 benign GT != 200: {mq['tn'] + mq['fp']}")
+        finally:
+            if extracted_here and t4_extract_dir.exists():
+                shutil.rmtree(t4_extract_dir, ignore_errors=True)
 
     # Clean up smoke output on default temp path
     if out == DEFAULT_OUT.resolve() and not fails:

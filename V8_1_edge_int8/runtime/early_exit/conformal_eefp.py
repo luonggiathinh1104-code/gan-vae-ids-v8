@@ -174,7 +174,20 @@ class ConformalEEFPPredictor:
         if self.artifact.get('attack_labels_used', True):
             raise ValueError('ConformalEEFPPredictor refuses artifact trained with attack labels')
         self.artifact_version = str(self.artifact.get('version', 'legacy_t3_conformal'))
-        onnx_base_dir = self.path.parent if (self.path.parent / 'models').is_dir() else None
+        is_default_legacy = (
+            self.path.resolve() == default_path.resolve()
+            and not bool(self.artifact.get('strict_pure_ai_trained', False))
+        )
+        if is_default_legacy:
+            onnx_base_dir = None
+        else:
+            sibling_models = self.path.parent / 'models'
+            if not sibling_models.is_dir():
+                raise FileNotFoundError(
+                    f'Conformal EEFP artifact requires co-located sibling models/ directory next to {self.path} '
+                    f'(no silent fallback to default runtime/models/)'
+                )
+            onnx_base_dir = self.path.parent
 
         self.alpha = float(self.artifact.get('default_alpha', 0.01) if alpha is None else alpha)
         self.epsilon = float(self.artifact.get('default_epsilon', 0.01) if epsilon is None else epsilon)

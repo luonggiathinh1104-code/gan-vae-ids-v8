@@ -130,6 +130,14 @@ def verify(docx_path: Path) -> int:
         'own_risk_freeze_updates',
         'giả thuyết',
         'bảo lưu cảnh báo mô hình nguồn theo ngữ cảnh phiên',
+        '0.914290',
+        '1.050210',
+        '95,147',
+        '64,844',
+        '0.0001725',
+        '0.0001042',
+        'KHÔNG lọc được',
+        'KHÔNG tuyên bố bảo đảm FPR ≤ 1%',
         f"{p_full['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_strict['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_pi4['datasets']['t3_blind']['f1']*100:.3f}%",
@@ -222,6 +230,9 @@ def verify(docx_path: Path) -> int:
     chk('chỉ neural + AT' not in full_txt.lower(), 'Forbidden phrase "chỉ neural + AT" found')
     chk('chống đầu độc at' not in full_txt.lower(), 'Overstated phrase "chống đầu độc AT" found')
     chk('mất tín hiệu own_risk_freeze_updates' not in full_txt.lower(), 'Inaccurate causal claim "mất tín hiệu own_risk_freeze_updates" found')
+    txt_no_neg_fpr = full_txt.replace('KHÔNG tuyên bố bảo đảm FPR ≤ 1%', '').replace('không tuyên bố bảo đảm FPR ≤ 1%', '')
+    chk('bảo đảm fpr ≤ 1%' not in txt_no_neg_fpr.lower() and 'bảo đảm fpr <= 1%' not in txt_no_neg_fpr.lower(),
+        'Overstated Conformal Attack-branch FPR <= 1% guarantee claim found')
     chk('thuần ai 100% không điều kiện phiên' not in full_txt.replace('Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên"', '').lower(),
         'Overstated "thuần AI 100% không điều kiện phiên" claim found')
     # Allow explicit negation "không gọi là W8A8" while forbidding asserting Q8_0 IS W8A8

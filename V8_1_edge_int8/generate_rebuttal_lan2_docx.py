@@ -1549,13 +1549,22 @@ def build_report(out_path: Path, root_copy: Path = None):
     pa_ab = wd['preserve_source_ablation']
     t4_ab = wd['t4_ee_ablation']
     t4_abs = wd['t4_ee_ablation_summary']
+    t4_no_ee = t4_ab['no_ee']
+    t4_full = t4_ab['strict_clean_eefp_full']
+    t4_syn_no_ee = t4_no_ee['per_attack_recall']['tcp_syn_flood']
+    t4_syn_full = t4_full['per_attack_recall']['tcp_syn_flood']
+    delta_fn_total = int(t4_full['fn'] - t4_no_ee['fn'])
+    delta_fn_syn = int(t4_syn_no_ee['detected'] - t4_syn_full['detected'])
+    delta_fn_other = int(delta_fn_total - delta_fn_syn)
+    rmu_mqttset = int(wd['four_ds']['per_dataset']['mqttset']['scorer_counts'].get('risk_model_union', 0))
+    rmu_gothx = int(wd['four_ds']['per_dataset']['gothx_v1']['scorer_counts'].get('risk_model_union', 0))
 
     _add_h2(doc, '7.5. Chuẩn hóa WinDisjoint 6-Split EEFP, fail-fast & đối chứng điều phối bảo lưu nguồn (T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227)')
     _add_callout(
         doc,
-        'Thuật ngữ chính xác (không phóng đại)',
+        'Thuật ngữ chính xác (theo đúng phạm vi bằng chứng)',
         [
-            'Phiên bản mặc định mới được mô tả chính xác là: "Phát hiện không luật (0 luật ép Attack, 0 nhánh phụ giảm FP) + Điều phối bảo lưu GAN-VAE nguồn chống đầu độc AT (preserve_unverified_source_alerts)". Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên".',
+            'Phiên bản mặc định mới được mô tả chính xác là: "Phát hiện bất thường dựa trên GAN-VAE kết hợp Early-Exit, thích nghi miền trực tuyến và cơ chế bảo lưu cảnh báo mô hình nguồn theo ngữ cảnh phiên (preserve_unverified_source_alerts)". Hệ thống không sử dụng luật giao thức để tự động gán nhãn Attack khi không có bằng chứng bất thường từ mô hình (0 luật ép Attack, 0 nhánh phụ giảm FP). Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên".',
             'Khắc phục kỹ thuật không nhìn dữ liệu mù: (1) Chia 6 tập hoàn toàn rời nhau theo nguyên cửa sổ (shared_windows_total = 0); (2) Bắt buộc fail-fast (raise FileNotFoundError, KHÔNG fallback im lặng về artifact cũ) trong cả ConformalEEFP và EEFPPredictor; (3) Tự động bật Conformal WinDisjoint cho mọi chế độ Pure-AI trong run.py; (4) Thống nhất đường dẫn artifact mặc định trong rpi4_live_capture_eval.py.',
         ],
         fill_hex=HL_HEX,
@@ -1662,11 +1671,13 @@ def build_report(out_path: Path, root_copy: Path = None):
         'V853_STRICT_PURE_AI_CLEAN_EEFP.json (178/178 PASS); RPI4_STRICT_PURE_AI_CLEAN_EEFP.json (38/38 PASS)',
         _date_vi(wd['created_at_utc']),
         f"V8.5.3 FP32, {wd['eefp_artifact_version']}, ort_threads=1, 512/10s, --at-v2; Pi 4 throttled={pi_wd['datasets']['t4_blind_8h']['telemetry_after']['throttled']}",
-        '1 lượt đầy đủ/tập; khớp tuyệt đối số nguyên TP/FP/TN/FN giữa PC và Pi 4 trên t4_blind_8h',
+        '1 lượt đầy đủ/tập; khớp tuyệt đối số nguyên TP/FP/TN/FN/Decoder giữa PC và Pi 4 trên t4_blind_8h (SHA-256 predictions.csv khác nhau nên không kết luận trùng từng byte CSV)',
         note=(
-            f"OFF−ON trên exp_1_3: ΔFP={pa_ab['delta_fp']}, ΔFN=+{_int(pa_ab['delta_fn'])}, ΔF1={pa_ab['delta_f1_pp']:.3f} pp, "
-            f"ΔMacro-Recall={pa_ab['delta_macro_recall_pp']:.2f} pp (mqtt_bruteforce {pa_ab['per_attack_delta_pp']['mqtt_bruteforce']:.2f} pp; "
-            f"tcp_syn_flood {pa_ab['per_attack_delta_pp']['tcp_syn_flood']:.2f} pp). Giữ preserve_unverified_source_alerts giúp chống đầu độc AT mà không thêm FP."
+            f"GAN-VAE cung cấp điểm bất thường; trên các phiên chưa đủ bằng chứng xác thực, cơ chế bảo lưu giữ cảnh báo của mô hình nguồn nếu chính mô hình này đã phát hiện bất thường (điều kiện phiên ảnh hưởng đến việc kết hợp các dự đoán). "
+            f"Trên exp_1_3 (giữ nguyên trọng số, OFF−ON): ΔFP={pa_ab['delta_fp']} (FP={_int(pa_ab['exp_1_3_on']['fp'])}), FN tăng từ {_int(pa_ab['exp_1_3_on']['fn'])} lên {_int(pa_ab['exp_1_3_off']['fn'])} (ΔFN=+{_int(pa_ab['delta_fn'])}), "
+            f"ΔF1={pa_ab['delta_f1_pp']:.3f} pp, ΔMacro-Recall={pa_ab['delta_macro_recall_pp']:.2f} pp (mqtt_bruteforce {pa_ab['per_attack_delta_pp']['mqtt_bruteforce']:.2f} pp; "
+            f"tcp_syn_flood {pa_ab['per_attack_delta_pp']['tcp_syn_flood']:.2f} pp); reference_updates={pa_ab['exp_1_3_on']['reference_updates']} và rollbacks={pa_ab['exp_1_3_on']['rollbacks']} giữ nguyên ở cả hai chế độ. "
+            f"Kết quả này chỉ định lượng tác động đến phát hiện trên kịch bản đã đo; khả năng ngăn chặn đầu độc trạng thái tham chiếu của AT cần được kiểm chứng riêng."
         ),
     )
 
@@ -1683,7 +1694,7 @@ def build_report(out_path: Path, root_copy: Path = None):
             _pct(ra['ee_engine_rate'], 2),
             f"{_int(ra['decoder_forward_rows_total'])} ({'0.00%' if key=='no_ee' else '-' + str(t4_abs['full_decoder_saved_pct' if key=='strict_clean_eefp_full' else 'no_exit2_decoder_saved_pct']) + '%'})",
         ])
-    _add_table_caption(doc, 'Bảng 7.5c: Khớp nối EE–AT & giới hạn bỏ BehaviorScorer (own_risk) trên t4_blind_8h (không chỉnh ngưỡng hậu nghiệm)')
+    _add_table_caption(doc, 'Bảng 7.5c: Khớp nối EE–AT & phân rã FN trên t4_blind_8h (không chỉnh ngưỡng hậu nghiệm)')
     _add_table(
         doc,
         ['Cấu hình t4_blind_8h', 'TP / FP / TN / FN', 'F1', 'FPR', 'tcp_syn_flood Rec', 'EE_eng', 'Decoder (vs no_ee)'],
@@ -1699,10 +1710,16 @@ def build_report(out_path: Path, root_copy: Path = None):
         f"V8.5.3 FP32, {wd['eefp_artifact_version']}, ort_threads=1, 512/10s, --at-v2",
         '1 lượt đầy đủ/cấu hình (giữ nguyên causal_reference.py và engine.py đóng băng)',
         note=(
-            'Khi tắt BehaviorScorer (session_risk_packets=0), LifecycleIDS mất tín hiệu own_risk_freeze_updates nên ngay cả no_ee cũng bị suy giảm ở các đợt bắt tay ngắn '
-            '(connect_flood, mqtt_bruteforce, slowite_dos). Chênh lệch +5,360 FN (tcp_syn_flood 100.00% -> 41.30%) phát sinh do gói benign thoát sớm eefp_exit1_normal làm đổi tỷ lệ '
-            'anchor_mass/novelty của cửa sổ còn lại. Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm KHÔNG chỉnh sửa AT hậu nghiệm theo t4_blind_8h; '
-            'đây là hướng phát triển tiếp theo (AI-only own_risk freeze & thống kê AT bất biến với EE). Các mục mở giữ nguyên: P2.6 (7.67h/24h, Đạt một phần), P2.8 (36.87% rơi live, Đạt một phần), P2.7 (J/gói, Chưa làm / NOT_MEASURED).'
+            f"Trên {_int(t4_full['total_packets'])} gói T4, khi bật Early Exit, tổng FN tăng từ {_int(t4_no_ee['fn'])} lên {_int(t4_full['fn'])} (+{_int(delta_fn_total)} FN trên toàn tập). "
+            f"Riêng tcp_syn_flood giảm từ {_int(t4_syn_no_ee['detected'])}/{_int(t4_syn_no_ee['total'])} ({_pct(t4_syn_no_ee['recall'], 2)}) xuống {_int(t4_syn_full['detected'])}/{_int(t4_syn_full['total'])} ({_pct(t4_syn_full['recall'], 2)}), "
+            f"tương ứng +{ _int(delta_fn_syn) } FN; 7 nhóm tấn công còn lại tăng +{_int(delta_fn_other)} FN. Tắt riêng EE2 cho cùng số đếm tổng hợp và cùng Recall từng nhóm như cấu hình bật đầy đủ. "
+            f"Số lần cập nhật tham chiếu đổi từ {t4_no_ee['reference_updates']} (no_ee) lên {t4_full['reference_updates']} (Full). "
+            f"Lưu ý phạm vi nhân quả: cả no_ee và Full cùng chạy chính sách Pure-AI nên không cô lập riêng tác động của BehaviorScorer; "
+            f"hơn nữa, session_stream.py (dòng 197) và causal_reference.py (own_risk_freeze_updates) vẫn hoạt động trong chế độ Strict "
+            f"(biên nhận PC ghi nhận nhánh risk_model_union trên {_int(rmu_mqttset)} gói mqttset và {_int(rmu_gothx)} gói gothx_v1 — số gói đi qua nhánh, chưa đo riêng số nhãn thay đổi). "
+            f"Sự thay đổi thành phần gói chuyển đến tầng thích nghi là một giả thuyết giải thích cơ chế. "
+            f"Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm giữ nguyên cấu hình sau phân tích T4 và xem phân tích nguyên nhân là hậu nghiệm. "
+            f"Các mục mở giữ nguyên: P2.6 (7.67h/24h, Đạt một phần), P2.8 (36.87% rơi live, Đạt một phần), P2.7 (J/gói, Chưa làm / NOT_MEASURED)."
         ),
     )
 

@@ -18,8 +18,10 @@ on:
           - train-base
           - export-q8
           - train-t3
+          - train-t3-legacy
           - train-t4
           - eval-4ds
+          - eval-v853-strict
           - eval-t4-blind
           - eval-t4-baselines
           - eval-t5

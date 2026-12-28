@@ -7,7 +7,14 @@ import sys
 from pathlib import Path
 
 EDGE_ROOT = Path(__file__).resolve().parent
-DEFAULT_JSON = EDGE_ROOT / 'outputs' / 'rpi4_v853_pure_ai' / 'RPI4_V853_PURE_AI.json'
+_RPI_CLEAN_LOCAL = EDGE_ROOT / 'outputs' / 'rpi4_strict_pure_ai_clean_eefp' / 'RPI4_STRICT_PURE_AI_CLEAN_EEFP.json'
+_RPI_CLEAN_REPO = EDGE_ROOT.parent / 'reports' / 'receipts' / 'RPI4_STRICT_PURE_AI_CLEAN_EEFP.json'
+_RPI_LEGACY_LOCAL = EDGE_ROOT / 'outputs' / 'rpi4_v853_pure_ai' / 'RPI4_V853_PURE_AI.json'
+_RPI_LEGACY_REPO = EDGE_ROOT.parent / 'reports' / 'receipts' / 'RPI4_V853_PURE_AI.json'
+DEFAULT_JSON = next(
+    (p for p in (_RPI_CLEAN_LOCAL, _RPI_CLEAN_REPO, _RPI_LEGACY_LOCAL, _RPI_LEGACY_REPO) if p.is_file()),
+    _RPI_CLEAN_LOCAL,
+)
 _TT_LOCAL = EDGE_ROOT / 'outputs' / 'v853_pure_ai_3tier' / 'V853_PURE_AI_3TIER.json'
 _TT_REPO = EDGE_ROOT.parent / 'reports' / 'receipts' / 'V853_PURE_AI_3TIER.json'
 THREE_TIER_JSON = _TT_LOCAL if _TT_LOCAL.is_file() else _TT_REPO

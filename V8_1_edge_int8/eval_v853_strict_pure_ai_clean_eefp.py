@@ -370,6 +370,8 @@ def main() -> int:
     ap.add_argument('--out', type=Path, default=DEFAULT_OUT)
     ap.add_argument('--workers', type=int, default=4)
     ap.add_argument('--limit-per-file', type=int, default=0)
+    ap.add_argument('--in-repo-only', action='store_true',
+                    help='Skip external-only exp_1_1b/exp_1_2b PCAPs when absent (self-contained GitHub CI/clone reproduction)')
     args = ap.parse_args()
 
     out = args.out.resolve()
@@ -387,6 +389,9 @@ def main() -> int:
         ('exp_1_3', 'exp_1_3_locked', T2_ROOT / 'exp_1_3_run_logs' / 'exp_1_3_wlan0.pcap'),
     ]:
         ld = T2_ROOT / lock_sub
+        if args.in_repo_only and name in ('exp_1_1b', 'exp_1_2b') and not pcap_p.is_file():
+            print(f'[SKIP --in-repo-only] external PCAP absent for {name}: {pcap_p}', flush=True)
+            continue
         lock = json.loads((ld / 'LOCK.json').read_text(encoding='utf-8'))
         jobs.append((
             'lan', name, [pcap_p],

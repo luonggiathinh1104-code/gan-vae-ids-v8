@@ -24,7 +24,9 @@ EDGE_ROOT = Path(__file__).resolve().parent
 WS_ROOT = EDGE_ROOT.parent.parent.parent
 _LOCAL_RECEIPTS = EDGE_ROOT.parent / 'reports' / 'receipts'
 RECEIPTS = _LOCAL_RECEIPTS if _LOCAL_RECEIPTS.is_dir() else (WS_ROOT / 'GAN_VAE_IDS_V8_GitHub' / 'reports' / 'receipts')
-DEFAULT_DOCX = EDGE_ROOT / 'outputs' / 'BAO_CAO_TRA_LOI_NHAN_XET_LAN2_GANVAE_IDS_V8.docx'
+_DOCX_LOCAL = EDGE_ROOT / 'outputs' / 'BAO_CAO_TRA_LOI_NHAN_XET_LAN2_GANVAE_IDS_V8.docx'
+_DOCX_REPO = EDGE_ROOT.parent / 'reports' / 'BAO_CAO_TRA_LOI_NHAN_XET_LAN2_GANVAE_IDS_V8.docx'
+DEFAULT_DOCX = _DOCX_LOCAL if _DOCX_LOCAL.is_file() else _DOCX_REPO
 
 PROTECTED_PDF = EDGE_ROOT / 'outputs' / 'BAO_CAO_SO_SANH_NHAN_XET_GANVAE_IDS_V8.pdf'
 PROTECTED_PDF_BYTES = 1493722
@@ -96,6 +98,13 @@ def verify(docx_path: Path) -> int:
     c6_01 = c6['holdout_ltt_audit']['0.01']
     c6_conf = [r for r in c6['split_conformal_holdout_audit'] if abs(r['alpha'] - 0.01) < 1e-9][0]
     pa_ab = wd['preserve_source_ablation']
+    t4_no_ee = wd['t4_ee_ablation']['no_ee']
+    t4_full = wd['t4_ee_ablation']['strict_clean_eefp_full']
+    d_fn_tot = int(t4_full['fn'] - t4_no_ee['fn'])
+    d_fn_syn = int(t4_no_ee['per_attack_recall']['tcp_syn_flood']['detected'] - t4_full['per_attack_recall']['tcp_syn_flood']['detected'])
+    d_fn_oth = int(d_fn_tot - d_fn_syn)
+    rmu_mqttset = int(wd['four_ds']['per_dataset']['mqttset']['scorer_counts'].get('risk_model_union', 0))
+    rmu_gothx = int(wd['four_ds']['per_dataset']['gothx_v1']['scorer_counts'].get('risk_model_union', 0))
 
     required_tokens = [
         c6['version'],
@@ -106,12 +115,21 @@ def verify(docx_path: Path) -> int:
         f"{pa_ab['exp_1_3_off']['f1']*100:.3f}%",
         f"+{pa_ab['delta_fn']:,}",
         f"{pa_ab['delta_f1_pp']:.3f} pp",
+        f"reference_updates={pa_ab['exp_1_3_on']['reference_updates']}",
         f"{pi_wd['datasets']['t3_blind']['f1']*100:.3f}%",
         f"{pi_wd['datasets']['t4_blind_8h']['f1']*100:.3f}%",
-        f"{wd['t4_ee_ablation']['no_ee']['f1']*100:.3f}%",
+        f"{t4_no_ee['f1']*100:.3f}%",
+        f"{d_fn_tot:,}",
+        f"{d_fn_syn:,}",
+        f"{d_fn_oth:,}",
+        f"{t4_no_ee['reference_updates']}",
+        f"{t4_full['reference_updates']}",
+        f"{rmu_mqttset:,}",
+        f"{rmu_gothx:,}",
         'preserve_unverified_source_alerts',
         'own_risk_freeze_updates',
-        'Phát hiện không luật',
+        'giả thuyết',
+        'bảo lưu cảnh báo mô hình nguồn theo ngữ cảnh phiên',
         f"{p_full['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_strict['four_ds']['pooled']['f1']*100:.3f}%",
         f"{p_pi4['datasets']['t3_blind']['f1']*100:.3f}%",
@@ -202,6 +220,8 @@ def verify(docx_path: Path) -> int:
 
     # 4. Anti-regression guards
     chk('chỉ neural + AT' not in full_txt.lower(), 'Forbidden phrase "chỉ neural + AT" found')
+    chk('chống đầu độc at' not in full_txt.lower(), 'Overstated phrase "chống đầu độc AT" found')
+    chk('mất tín hiệu own_risk_freeze_updates' not in full_txt.lower(), 'Inaccurate causal claim "mất tín hiệu own_risk_freeze_updates" found')
     chk('thuần ai 100% không điều kiện phiên' not in full_txt.replace('Không tuyên bố hệ thống "thuần AI 100% không điều kiện phiên"', '').lower(),
         'Overstated "thuần AI 100% không điều kiện phiên" claim found')
     # Allow explicit negation "không gọi là W8A8" while forbidding asserting Q8_0 IS W8A8

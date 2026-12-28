@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Unified end-to-end runner for GAN-VAE IDS V8.5.2+T3 (train -> export -> eval -> T4/T5/T8/T9 -> verify)."""
 import argparse
+import hashlib
+import json
 import os
 import shutil
 import subprocess
@@ -32,6 +34,44 @@ def _ensure_t4_blind_extracted() -> Path:
     return extract_dir
 
 
+def _verify_trained_windisjoint_loaded(trained_dir: Path, py: str):
+    """Run a 500-pkt FP32 smoke inference and assert the runtime loads the exact freshly trained WinDisjoint artifact."""
+    report_path = trained_dir / 'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json'
+    rep = json.loads(report_path.read_text(encoding='utf-8'))
+    smoke_dir = trained_dir / 'smoke_load_check'
+    shutil.rmtree(smoke_dir, ignore_errors=True)
+    _run([
+        py, EDGE / 'run_v8_edge.py',
+        '--precision', 'fp32', '--ort-threads', '1',
+        '--conformal-eefp', '--adaptive-behavior', '--at-v2', '--continuous-stream',
+        '--max-packets', '512', '--max-buffer-seconds', '10.0',
+        '--limit-per-file', '500',
+        '--pcap', ROOT / 'datasets' / 'eval_4ds' / 'gothx_v1' / '00_mqttset_repro_normal.pcap',
+        '--out', smoke_dir,
+    ])
+    summ = json.loads((smoke_dir / 'summary.json').read_text(encoding='utf-8'))
+    cfg = json.loads((smoke_dir / 'config.json').read_text(encoding='utf-8'))
+    exp_ver = 'T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227'
+    if summ.get('eefp_artifact_version') != exp_ver:
+        raise RuntimeError(f"Smoke load version mismatch: {summ.get('eefp_artifact_version')!r} != {exp_ver!r}")
+    exported = rep['exported_files']
+    pkl_sha_actual = hashlib.sha256(Path(summ['eefp_artifact_path']).read_bytes()).hexdigest()
+    pkl_sha_expected = exported['eefp_conformal_strict_pure_ai.pkl']['sha256']
+    if pkl_sha_actual != pkl_sha_expected:
+        raise RuntimeError(f'Loaded EEFP pkl SHA mismatch: {pkl_sha_actual} != {pkl_sha_expected}')
+    code_hashes = cfg.get('code_hashes', {})
+    for rel_key in (
+        'artifacts/eefp_strict_pure_ai/models/fp32/eefp_exit1_conformal.onnx',
+        'artifacts/eefp_strict_pure_ai/models/fp32/eefp_exit2_conformal.onnx',
+    ):
+        exp_key = 'models/fp32/' + Path(rel_key).name
+        if code_hashes.get(rel_key) != exported[exp_key]['sha256']:
+            raise RuntimeError(
+                f'Loaded ONNX SHA mismatch for {rel_key}: {code_hashes.get(rel_key)} != {exported[exp_key]["sha256"]}'
+            )
+    print(f'[TRAIN-T3 SHA CHECK PASS] Runtime loaded exact freshly trained {exp_ver} (pkl + 2 FP32 ONNX heads).', flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -39,8 +79,8 @@ def main():
         default='quick',
         choices=[
             'quick', 'all',
-            'train-base', 'export-q8', 'train-t3', 'train-t4',
-            'eval-4ds', 'eval-t4-blind', 'eval-t4-baselines', 'eval-t5', 'eval-t8', 'eval-t9',
+            'train-base', 'export-q8', 'train-t3', 'train-t3-legacy', 'train-t4',
+            'eval-4ds', 'eval-v853-strict', 'eval-t4-blind', 'eval-t4-baselines', 'eval-t5', 'eval-t8', 'eval-t9',
             'xai', 't2-verify', 'verify-all',
         ],
     )
@@ -72,12 +112,27 @@ def main():
     if args.stage in ('export-q8', 'all'):
         _run([py, EDGE / 'export_and_quantize.py'])
     if args.stage in ('train-t3', 'all'):
+        t3_out = ROOT / 'outputs' / 'eefp_strict_pure_ai_clean6_trained'
+        _run([py, EDGE / 'train_eefp_strict_pure_ai_clean6.py', '--out', t3_out, '--install-runtime'])
+        t3_rep = t3_out / 'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json'
+        _run([py, EDGE / 'verify_eefp_strict_pure_ai_clean6.py', '--json', t3_rep, '--artifact-dir', EDGE / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai'])
+        _run([py, EDGE / 'verify_eefp_strict_pure_ai_clean6.py', '--json', t3_rep, '--artifact-dir', EXP / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai'])
+        _verify_trained_windisjoint_loaded(t3_out, py)
+    if args.stage == 'train-t3-legacy':
         _run([py, EDGE / 'train_conformal_eefp.py'])
         _run([py, EDGE / 'verify_conformal_eefp.py', '--out', ROOT / 'outputs' / 'verify_conformal_eefp'])
     if args.stage in ('train-t4', 'all'):
         _run([py, EDGE / 't4_train_baselines.py', '--out-dir', ROOT / 'outputs' / 't4_baselines_trained'])
     if args.stage in ('eval-4ds', 'all'):
         _run([py, EDGE / 'benchmark_all_4_datasets.py', '--precision', 'int8_ptq_mixed', '--adaptive-behavior', '--conformal-eefp', '--out', ROOT / 'outputs' / 'eval_4ds_t3'])
+    workers = str(min(4, max(1, os.cpu_count() or 2)))
+    if args.stage in ('eval-v853-strict', 'all'):
+        _ensure_t4_blind_extracted()
+        _run([
+            py, EDGE / 'eval_v853_strict_pure_ai_clean_eefp.py',
+            '--in-repo-only', '--workers', workers,
+            '--out', ROOT / 'outputs' / 'eval_v853_strict_windisjoint',
+        ])
     if args.stage in ('eval-t4-blind', 'all'):
         extract_dir = _ensure_t4_blind_extracted()
         _run([
@@ -134,7 +189,6 @@ def main():
             '--lock-dir', extract_dir / 'locked',
             '--out', t5_root / 'detection_latency',
         ])
-    workers = str(min(4, max(1, os.cpu_count() or 2)))
     if args.stage in ('eval-t8', 'all'):
         _run([py, EDGE / 't8_at_analysis.py', '--workers', workers, '--out', ROOT / 'outputs' / 't8_at_analysis'])
     if args.stage in ('eval-t9', 'all'):
@@ -152,6 +206,12 @@ def main():
         _run([py, EDGE / 'verify_t4_baselines.py', '--quick-smoke'])
         _run([py, EDGE / 'verify_t5_rpi4_suite.py'])
         _run([py, EDGE / 'verify_t12_results_bundle.py', '--dir', ROOT / 'results'])
+        _run([py, EDGE / 'verify_eefp_strict_pure_ai_clean6.py'])
+        _run([py, EDGE / 'verify_v853_strict_pure_ai_clean_eefp.py'])
+        _run([py, EDGE / 'verify_rpi4_v853_pure_ai.py'])
+        _run([py, EDGE / 'verify_pure_ai.py'])
+        _run([py, EDGE / 'verify_rebuttal_lan2_docx.py'])
+        _run([py, EDGE / 'verify_pipeline_windisjoint_wiring.py'])
         _run([py, EXP / 'test_v8_1exp.py'])
         _run([py, T2 / 'verify_t2_toolkit.py'])
         _run([py, T2 / 'verify_t2_eval.py'])

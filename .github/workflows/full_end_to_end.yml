@@ -34,7 +34,7 @@ jobs:
       - name: Export ONNX FP32 & Q8_0 (from frozen checkpoint runtime_bundle.joblib)
         run: python run_pipeline.py --stage export-q8
 
-      - name: Train & verify T3 Conformal+LTT EEFP
+      - name: Train & verify T3 WinDisjoint 6-Split Strict Pure-AI EEFP
         run: python run_pipeline.py --stage train-t3
 
       - name: Train 11 T4 baseline models
@@ -49,12 +49,12 @@ jobs:
           path: |
             V8_1_edge_int8/runtime/models/**
             V8_1_edge_int8/runtime/artifacts/**
-            V8_1_edge_int8/outputs/conformal_eefp/dev_unlabeled_3exit.npz
+            V8_1_edge_int8/runtime/artifacts/eefp_strict_pure_ai/**
+            V8_1Exp/runtime/artifacts/eefp_strict_pure_ai/**
+            outputs/eefp_strict_pure_ai_clean6_trained/**
             outputs/t4_baselines_trained/**
             outputs/base_ganvae_trained/**
             V8_1_edge_int8/QUANTIZATION_EXPORT_REPORT.json
-            V8_1_edge_int8/CONFORMAL_EEFP_CALIBRATION_REPORT.json
-            outputs/verify_conformal_eefp/**
 
   evaluate:
     needs: train-and-export
@@ -65,6 +65,7 @@ jobs:
       matrix:
         stage:
           - eval-4ds
+          - eval-v853-strict
           - eval-t4-blind
           - eval-t4-baselines
           - eval-t5

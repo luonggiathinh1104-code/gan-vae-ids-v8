@@ -6,12 +6,12 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 
 > **Bản khuyên dùng (Recommended — `T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227` theo chỉ đạo GVHD 27/12/2026)**
 >
-> - **Thuật ngữ chính xác:** **Phát hiện không luật (`0` luật ép Attack, `0` nhánh phụ giảm FP) + Điều phối bảo lưu GAN-VAE nguồn chống đầu độc AT (`preserve_unverified_source_alerts`)**. *(Không tuyên bố "thuần AI 100% không điều kiện phiên".)*
+> - **Thuật ngữ chính xác:** **Phát hiện bất thường dựa trên GAN-VAE kết hợp Early-Exit, thích nghi miền trực tuyến và cơ chế bảo lưu cảnh báo mô hình nguồn theo ngữ cảnh phiên (`preserve_unverified_source_alerts`)**. Hệ thống không sử dụng luật giao thức để tự động gán nhãn Attack khi không có bằng chứng bất thường từ mô hình (`0` luật ép Attack, `0` nhánh phụ giảm FP). *(Không tuyên bố "thuần AI 100% không điều kiện phiên".)*
 > - **Chuẩn hóa `WinDisjoint` 6-Split EEFP (`T3-Clean-6Split-WinDisjoint-StrictPureAI-20261227`):** `140,000` gói dev (`definite_attack=0`, `shared_windows_total=0` giữa toàn bộ 6 phân vùng rời nguyên cửa sổ); kiểm toán holdout `8,627` gói (`ε=0.01`, `α=0.01`): `Cascade=78.68%` (`5` lệch, `r_joint=0.058%`, `r_cond=0.074%`); kiểm toán Split-Conformal 3 thước đo (`p≤α` trong `~y`: Ex1 `0.000%`, Ex2 `0.841%`; trên toàn `hold_ben`: công khai `227/227` benign `y2=1` qua cổng p-value; FPR mô phỏng tại Exit: Ex1 `0.000%`, Ex2 `3.827%`). Đã bật **fail-fast** (`FileNotFoundError`, không fallback im lặng về artifact cũ) trong cả `ConformalEEFP` và `EEFPPredictor`.
 > - **Kết quả chính thức `V8.5.3 FP32` + `WinDisjoint EEFP` (`182.33 KiB`):**
->   - PC: `4DS` gộp `F1=97.675%, Recall=99.065%, FPR=2.532%, MCC=0.9611, EE=51.56%`; `Exp 1.1b FPR=7.731%`; `Exp 1.2b F1=96.762%`; `Exp 1.3 (preserve=ON) F1=96.020%, MacRec=76.58%` *(vs `preserve=OFF`: `F1=94.686%, MacRec=68.50%, ΔFP=0, ΔFN=+4,253, ΔF1=-1.334 pp, ΔMacro-Recall=-8.08 pp`)*; `t4_blind_8h F1=95.798%, FPR=1.582%, Dec=147,004 (-18.58% vs no_ee 180,561)`.
->   - Raspberry Pi 4 (`Ras4`, `aarch64`, `throttled=0x0`): `t3_blind F1=96.752%, FPR=5.818%, 989.3 pkt/s, RSS=248.06 MB`; `t4_blind_8h F1=95.798%, FPR=1.582%, 937.1 pkt/s, RSS=244.67 MB` *(khớp tuyệt đối số nguyên `TP=649,739 / FP=8,532 / TN=530,710 / FN=48,466` với PC)*.
->   - **Công khai giới hạn khớp nối EE–AT trên `t4_blind_8h`:** Khi tắt `BehaviorScorer` (`session_risk_packets=0`), `LifecycleIDS` mất tín hiệu `own_risk_freeze_updates` nên ngay cả `no_ee` (`F1=96.208%`) cũng giảm Recall ở các đợt bắt tay ngắn; riêng `tcp_syn_flood` giảm từ `100.00%` (`no_ee`) xuống `41.30%` (`Full`, `ΔFN=+5,360`) do gói benign thoát sớm `eefp_exit1_normal` làm đổi tỷ lệ `anchor_mass/novelty` của cửa sổ còn lại. Để bảo toàn tính khách quan của tập kiểm thử mù, nhóm **không** chỉnh sửa AT hậu nghiệm theo `t4_blind_8h`.
+>   - PC: `4DS` gộp `F1=97.675%, Recall=99.065%, FPR=2.532%, MCC=0.9611, EE=51.56%`; `Exp 1.1b FPR=7.731%`; `Exp 1.2b F1=96.762%`; `Exp 1.3 (preserve=ON) F1=96.020%, MacRec=76.58%` *(vs `preserve=OFF`: `F1=94.686%, MacRec=68.50%, ΔFP=0, ΔFN=+4,253, ΔF1=-1.334 pp, ΔMacro-Recall=-8.08 pp`; `FP=2,388`, `reference_updates=24`, `rollbacks=2` giữ nguyên — định lượng tác động phát hiện trên kịch bản đã đo, khả năng ngăn chặn đầu độc trạng thái tham chiếu AT cần kiểm chứng riêng)*; `t4_blind_8h F1=95.798%, FPR=1.582%, Dec=147,004 (-18.58% vs no_ee 180,561)`.
+>   - Raspberry Pi 4 (`Ras4`, `aarch64`, `throttled=0x0`): `t3_blind F1=96.752%, FPR=5.818%, 989.3 pkt/s, RSS=248.06 MB`; `t4_blind_8h F1=95.798%, FPR=1.582%, 937.1 pkt/s, RSS=244.67 MB` *(khớp tuyệt đối số nguyên `TP=649,739 / FP=8,532 / TN=530,710 / FN=48,466 / Decoder=147,004` với PC; SHA-256 `predictions.csv` khác nhau nên không kết luận trùng từng byte CSV)*.
+>   - **Công khai giới hạn & phân rã FN trên `t4_blind_8h`:** Khi bật Early Exit, tổng FN trên `1,237,447` gói T4 tăng từ `43,106` lên `48,466` (**`+5,360` FN toàn tập**). Riêng `tcp_syn_flood` giảm từ `8,799/8,799` (`100.00%`) xuống `3,634/8,799` (`41.30%`, **`+5,165` FN**); 7 nhóm tấn công còn lại tăng **`+195` FN**. Tắt riêng EE2 cho cùng số đếm tổng hợp và cùng Recall từng nhóm như Full; `reference_updates` đổi từ `137` (`no_ee`) lên `154` (`Full`). Cả `no_ee` và `Full` cùng chạy chính sách Pure-AI nên không cô lập riêng `BehaviorScorer`; `session_stream.py` (dòng 197) và `causal_reference.py` (`own_risk_freeze_updates`) vẫn hoạt động trong chế độ Strict (`risk_model_union` ghi nhận `4,147` gói `mqttset` và `108` gói `gothx_v1`). Sự thay đổi thành phần gói chuyển đến tầng thích nghi là một **giả thuyết** giải thích cơ chế; nhóm **không** chỉnh sửa AT hậu nghiệm theo `t4_blind_8h` để bảo toàn tính khách quan của tập kiểm thử mù.
 > - **Mốc lịch sử Pure-AI trước khi chuẩn hóa WinDisjoint (`265eff6`):** `4DS` gộp `F1=97.934%` (Pure-AI Tier-2) / `97.859%` (Strict); dùng `--legacy-attack-rules` **chỉ** khi muốn tái lập số liệu trước ngày 27/12/2026.
 >   ```bash
 >   python V8_1_edge_int8/run_v8_edge.py --precision fp32 --ort-threads 1 \
@@ -84,14 +84,19 @@ pip install -r requirements.txt
 python run_pipeline.py --stage quick
 ```
 
+- **Luồng 1 — Tái lập từ trọng số phát hành:** chạy `python run_pipeline.py --stage verify-all` hoặc `--stage eval-v853-strict`.
+- **Luồng 2 — Huấn luyện lại WinDisjoint EEFP từ đầu:** chạy `python run_pipeline.py --stage train-t3` (xuất ra `outputs/eefp_strict_pure_ai_clean6_trained/`, cài đặt vào cả `V8_1_edge_int8/` & `V8_1Exp/`, và tự động kiểm tra SHA-256 tệp `.pkl` + 2 đầu ONNX FP32 thực sự được `run_v8_edge.py` nạp khi suy luận).
+
 ### Các giai đoạn đầy đủ (từ train tới cuối)
 
 ```bash
 python run_pipeline.py --stage train-base         # 1. Train GAN-VAE benign-only từ đầu
 python run_pipeline.py --stage export-q8          # 2. Xuất ONNX FP32 & nén trọng số Q8_0 (W8A32)
-python run_pipeline.py --stage train-t3           # 3. Huấn luyện, hiệu chỉnh & verify T3 Conformal+LTT
+python run_pipeline.py --stage train-t3           # 3. Huấn luyện, kiểm toán SHA-256 & nạp WinDisjoint 6-Split EEFP mới
+python run_pipeline.py --stage train-t3-legacy    # 3b. (Chỉ lịch sử) Huấn luyện T3 Conformal+LTT 20261217 cũ
 python run_pipeline.py --stage train-t4           # 4. Train lại 11 mô hình đối chứng T4
-python run_pipeline.py --stage eval-4ds           # 5. Đánh giá 1,243,801 gói (4 dataset)
+python run_pipeline.py --stage eval-4ds           # 5. Đánh giá 4 dataset (legacy int8_ptq_mixed)
+python run_pipeline.py --stage eval-v853-strict   # 5b. Đánh giá chính thức V8.5.3 FP32 512/10s --at-v2 WinDisjoint (in-repo: 4DS + exp_1_3 + t4_blind_8h)
 python run_pipeline.py --stage eval-t4-blind      # 6. Giải nén & đánh giá tập mù độc lập t4_blind_8h (1,237,447 gói, khóa SHA-256)
 python run_pipeline.py --stage eval-t4-baselines  # 7. Benchmark 11 mô hình T4 trên cả 4DS & t4_blind_8h
 python run_pipeline.py --stage eval-t5            # 8. T5: cProfile breakdown, stress throughput & latency p50/p95/p99

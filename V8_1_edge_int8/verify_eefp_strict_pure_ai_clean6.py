@@ -80,6 +80,21 @@ def verify(json_path: Path, artifact_dir: Path = INSTALLED_DIR) -> int:
             chk(int(fp.stat().st_size) == int(meta['bytes']), f'Size mismatch on {rel}')
             chk(_sha256(fp) == meta['sha256'], f'SHA-256 mismatch on {rel}')
 
+    # Verify co-located MANIFEST.json matches exported_files exactly
+    man_path = artifact_dir / 'MANIFEST.json'
+    chk(man_path.is_file(), f'Missing MANIFEST.json in {artifact_dir}')
+    if man_path.is_file():
+        man = json.loads(man_path.read_text(encoding='utf-8'))
+        chk(man.get('schema') == 'eefp_bundle_manifest_v1', f'Invalid MANIFEST.json schema: {man.get("schema")}')
+        chk(man.get('version') == rep.get('version'), f'MANIFEST.json version mismatch: {man.get("version")} != {rep.get("version")}')
+        mfiles = man.get('files', {})
+        for rel, meta in rep.get('exported_files', {}).items():
+            m_ent = mfiles.get(rel)
+            chk(m_ent is not None, f'MANIFEST.json missing entry {rel}')
+            if m_ent is not None:
+                chk(int(m_ent.get('bytes', -1)) == int(meta['bytes']), f'MANIFEST.json bytes mismatch on {rel}')
+                chk(m_ent.get('sha256') == meta['sha256'], f'MANIFEST.json SHA-256 mismatch on {rel}')
+
     # Verify pickle metadata directly
     pkl = artifact_dir / 'eefp_conformal_strict_pure_ai.pkl'
     if pkl.is_file():
@@ -105,10 +120,21 @@ def verify(json_path: Path, artifact_dir: Path = INSTALLED_DIR) -> int:
 
 def main():
     ap = argparse.ArgumentParser(description='Verify Clean-6Split Strict Pure-AI EEFP training & artifacts.')
-    ap.add_argument('--json', type=Path, default=DEFAULT_JSON)
-    ap.add_argument('--artifact-dir', type=Path, default=INSTALLED_DIR)
+    ap.add_argument('--mode', choices=['release', 'trained'], default='release',
+                    help='release: verify released runtime bundle against release receipt; trained: require explicit --json and --artifact-dir of the same training run (no auto-discovery or fallback)')
+    ap.add_argument('--json', type=Path, default=None)
+    ap.add_argument('--artifact-dir', type=Path, default=None)
     args = ap.parse_args()
-    sys.exit(verify(args.json, args.artifact_dir))
+    if args.mode == 'trained':
+        if args.json is None or args.artifact_dir is None:
+            print('[FAIL] --mode trained requires BOTH explicit --json and --artifact-dir (no silent fallback to release)', flush=True)
+            sys.exit(2)
+        json_path = args.json
+        artifact_dir = args.artifact_dir
+    else:
+        json_path = DEFAULT_JSON if args.json is None else args.json
+        artifact_dir = INSTALLED_DIR if args.artifact_dir is None else args.artifact_dir
+    sys.exit(verify(json_path, artifact_dir))
 
 
 if __name__ == '__main__':

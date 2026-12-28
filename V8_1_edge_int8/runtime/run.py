@@ -315,6 +315,8 @@ def main():
                     engine.eefp = ConformalEEFPPredictor(conf_path, alpha=a.conformal_alpha, epsilon=a.conformal_epsilon)
                     config['eefp_artifact_path'] = str(Path(conf_path).resolve())
                     config['eefp_artifact_version'] = str(getattr(engine.eefp, 'artifact_version', 'legacy_t3_conformal'))
+                    config['eefp_manifest_sha256'] = getattr(engine.eefp, 'manifest_sha256', None)
+                    config['eefp_verified_onnx_sha256'] = dict(getattr(engine.eefp, 'verified_onnx_sha256', {}))
                     (out / 'config.json').write_text(json.dumps(config, indent=2), encoding='utf-8')
                 else:
                     engine.eefp = None

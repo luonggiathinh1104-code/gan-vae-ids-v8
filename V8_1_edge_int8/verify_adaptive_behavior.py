@@ -441,6 +441,9 @@ def check_single_ip_benign_startup_no_burst_fp():
         assert not anom, f'Empty burst leaked onto healthy publishing session: {why}'
 
 
+FORBIDDEN_ATTACK_RULE_SCORERS = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
+
+
 def eval_run(out_dir: Path, truth: list) -> dict:
     summary = json.loads((out_dir / 'summary.json').read_text(encoding='utf-8'))
     rows = list(csv.DictReader((out_dir / 'predictions.csv').open('r', encoding='utf-8')))
@@ -448,12 +451,15 @@ def eval_run(out_dir: Path, truth: list) -> dict:
     max_benign_win = max(int(row['window']) for row, (yt, _) in zip(rows, truth) if yt == 0)
     b_fp = b_n = atk_tp = atk_n = post_fp = post_n = late_fp = late_n = 0
     syn_tp = syn_n = slow_tp = slow_n = 0
-    rot2_beh_fp = post_ex2_fp = 0
+    rot2_beh_fp = post_ex2_fp = forbidden_rule_rows = 0
+    attack_windows = set()
     for row, (y_true, kind) in zip(rows, truth):
         pred = int(row['operational_attack'])
         win = int(row['window'])
         f_idx = int(row['input_file_index'])
         scorer = row['scorer']
+        if scorer in FORBIDDEN_ATTACK_RULE_SCORERS:
+            forbidden_rule_rows += 1
         if y_true == 0:
             b_n += 1
             b_fp += pred
@@ -468,6 +474,7 @@ def eval_run(out_dir: Path, truth: list) -> dict:
                 late_n += 1
                 late_fp += pred
         else:
+            attack_windows.add(win)
             atk_n += 1
             atk_tp += pred
             if kind == 'tcp_syn_flood':
@@ -478,11 +485,25 @@ def eval_run(out_dir: Path, truth: list) -> dict:
                 slow_tp += pred
 
     deployed = set()
+    update_events = []
     with (out_dir / 'windows.jsonl').open('r', encoding='utf-8') as wf:
         for line in wf:
-            tr_info = json.loads(line).get('target_reference', {})
-            for dep in tr_info.get('deployments_for_next_window', []):
+            rec = json.loads(line)
+            tr_info = rec.get('target_reference', {})
+            deps = list(tr_info.get('deployments_for_next_window', []))
+            for dep in deps:
                 deployed.add(dep)
+            if tr_info.get('updated') or deps:
+                update_events.append({
+                    'window': int(rec.get('window', -1)),
+                    'pure_ai': rec.get('pure_ai'),
+                    'strict_pure_ai': rec.get('strict_pure_ai'),
+                    'pseudo_benign_only': tr_info.get('pseudo_benign_only'),
+                    'labels_used': tr_info.get('labels_used'),
+                    'deployments_for_next_window': deps,
+                    'rejections': dict(tr_info.get('rejections', {})),
+                    'cohorts': dict(tr_info.get('cohorts', {})),
+                })
 
     return {
         'benign_packets': b_n,
@@ -496,7 +517,10 @@ def eval_run(out_dir: Path, truth: list) -> dict:
         'late_steady_benign_fpr': round(late_fp / max(1, late_n), 6),
         'rot2_mqtt_behavior_context_fp': rot2_beh_fp,
         'post_warmup_eefp_exit2_attack_fp': post_ex2_fp,
+        'forbidden_attack_rule_rows': forbidden_rule_rows,
         'deployed_cohorts': sorted(deployed),
+        'attack_windows': sorted(attack_windows),
+        'reference_update_events': update_events,
         'attack_packets': atk_n,
         'attack_tp': atk_tp,
         'attack_recall': round(atk_tp / max(1, atk_n), 6),
@@ -510,6 +534,28 @@ def eval_run(out_dir: Path, truth: list) -> dict:
         'session_core_excluded': int(summary.get('session_core_excluded', 0)),
         'windows': int(summary.get('windows', 0)),
     }
+
+
+def _assert_update_events_benign_pure(label: str, metrics: dict) -> None:
+    """Verify every TargetReference update occurred in Strict Pure-AI mode on label-free benign warmup windows."""
+    atk_wins = set(metrics['attack_windows'])
+    events = metrics['reference_update_events']
+    assert len(events) >= 1, f'{label}: expected at least 1 reference update event'
+    for ev in events:
+        assert ev['pure_ai'] is True, f'{label}: update window {ev["window"]} pure_ai != True'
+        assert ev['strict_pure_ai'] is True, f'{label}: update window {ev["window"]} strict_pure_ai != True'
+        assert ev['pseudo_benign_only'] is True, f'{label}: update window {ev["window"]} pseudo_benign_only != True'
+        assert ev['labels_used'] is False, f'{label}: update window {ev["window"]} labels_used != False'
+        for dep in ev['deployments_for_next_window']:
+            cinfo = ev['cohorts'].get(dep, {})
+            used_wins = (
+                list(cinfo.get('fit_windows', []))
+                + list(cinfo.get('calibration_windows', []))
+                + list(cinfo.get('validation_windows', []))
+            )
+            assert used_wins, f'{label}: cohort {dep} deployed without fit/cal/val windows'
+            overlap = sorted(set(used_wins) & atk_wins)
+            assert not overlap, f'{label}: cohort {dep} touched attack windows {overlap}'
 
 
 def main() -> int:
@@ -532,45 +578,93 @@ def main() -> int:
     rot2 = out_root / 'benign_rot2.pcap'
     truth = build_rotated_stream(rot1, rot2)
 
-    v81_out = out_root / 'run_v81_default'
-    v83_out = out_root / 'run_v83_adaptive_continuous'
+    def _run_pair(tag: str, base_flags: list[str]):
+        d_def = out_root / f'{tag}_v81_default'
+        d_adp = out_root / f'{tag}_v83_adaptive_continuous'
+        subprocess.check_call([
+            sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
+            '--precision', args.precision, '--ort-threads', '1',
+            *base_flags,
+            '--pcap', str(rot1), str(rot2), '--out', str(d_def),
+        ], cwd=str(DATN_ROOT))
+        subprocess.check_call([
+            sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
+            '--precision', args.precision, '--ort-threads', '1',
+            *base_flags,
+            '--adaptive-behavior', '--continuous-stream',
+            '--pcap', str(rot1), str(rot2), '--out', str(d_adp),
+        ], cwd=str(DATN_ROOT))
+        return eval_run(d_def, truth), eval_run(d_adp, truth)
 
-    subprocess.check_call([
-        sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
-        '--precision', args.precision, '--ort-threads', '1',
-        '--pcap', str(rot1), str(rot2), '--out', str(v81_out),
-    ], cwd=str(DATN_ROOT))
+    # Group A — Legacy regression (--legacy-attack-rules): keeps ALL historical assertions unmodified.
+    m_leg81, m_leg83 = _run_pair('legacy', ['--legacy-attack-rules'])
+    # Group B — Strict Pure-AI regression (default, zero attack-detection rules / zero BehaviorScorer).
+    m_p81, m_p83 = _run_pair('pure_ai', [])
 
-    subprocess.check_call([
-        sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
-        '--precision', args.precision, '--ort-threads', '1',
-        '--adaptive-behavior', '--continuous-stream',
-        '--pcap', str(rot1), str(rot2), '--out', str(v83_out),
-    ], cwd=str(DATN_ROOT))
-
-    m81 = eval_run(v81_out, truth)
-    m83 = eval_run(v83_out, truth)
-    receipt = {'precision': args.precision, 'v81_default': m81, 'v83_adaptive_continuous': m83}
+    receipt = {
+        'precision': args.precision,
+        'legacy': {'v81_default': m_leg81, 'v83_adaptive_continuous': m_leg83},
+        'strict_pure_ai': {'v81_default': m_p81, 'v83_adaptive_continuous': m_p83},
+    }
     (out_root / 'VERIFY_ADAPTIVE_BEHAVIOR.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
-    print('[VERIFY ADAPTIVE BEHAVIOR V8.3]', json.dumps(receipt))
+    print('[VERIFY ADAPTIVE BEHAVIOR LEGACY + STRICT PURE-AI]', json.dumps({
+        'legacy_v81_updates': m_leg81['reference_updates'],
+        'legacy_v83_cohorts': m_leg83['deployed_cohorts'],
+        'legacy_v83_late_fpr': m_leg83['late_steady_benign_fpr'],
+        'legacy_v83_attack_recall': m_leg83['attack_recall'],
+        'pure_v81_updates': m_p81['reference_updates'],
+        'pure_v81_cohorts': m_p81['deployed_cohorts'],
+        'pure_v81_late_fpr': m_p81['late_steady_benign_fpr'],
+        'pure_v83_cohorts': m_p83['deployed_cohorts'],
+        'pure_v83_late_fpr': m_p83['late_steady_benign_fpr'],
+        'pure_v83_attack_recall': m_p83['attack_recall'],
+    }))
 
-    assert m81['benign_fpr'] > 0.50 and m81['reference_updates'] == 0, f'Expected V8.1 bottleneck: {m81}'
-    assert '(4, 40, 24, 1)' in m83['deployed_cohorts'], f'Missing PUBLISH cohort in V8.3: {m83}'
-    assert '(4, 44, 24, 1)' in m83['deployed_cohorts'], f'Missing PUBACK cohort in V8.3: {m83}'
-    assert m83['rot2_mqtt_behavior_context_fp'] == 0, f'Expected 0 rotation mqtt_behavior_context FPs: {m83}'
-    assert m83['post_warmup_eefp_exit2_attack_fp'] == 0, f'Expected 0 post-warmup eefp_exit2_attack FPs: {m83}'
-    assert m83['post_warmup_benign_fpr'] < 0.25, f'Expected post-warmup benign FPR < 25% (incl. 1-win step transition): {m83}'
-    assert m83['late_steady_benign_fpr'] <= 0.02, f'Expected late steady benign FPR <= 2%: {m83}'
-    assert m83['syn_flood_recall'] >= 0.85, f'Expected tcp_syn_flood recall >= 85%: {m83}'
-    assert m83['slowite_recall'] >= 0.80, f'Expected slowite_dos recall >= 80%: {m83}'
-    assert m83['attack_recall'] >= 0.90, f'Expected high attack recall: {m83}'
+    # Group A assertions — exact historical V8.1/V8.3 contract under --legacy-attack-rules
+    assert m_leg81['benign_fpr'] > 0.50 and m_leg81['reference_updates'] == 0, f'Expected Legacy V8.1 bottleneck: {m_leg81}'
+    assert '(4, 40, 24, 1)' in m_leg83['deployed_cohorts'], f'Missing Legacy PUBLISH cohort: {m_leg83}'
+    assert '(4, 44, 24, 1)' in m_leg83['deployed_cohorts'], f'Missing Legacy PUBACK cohort: {m_leg83}'
+    assert m_leg83['rot2_mqtt_behavior_context_fp'] == 0, f'Expected 0 Legacy rot2 behavior FPs: {m_leg83}'
+    assert m_leg83['post_warmup_eefp_exit2_attack_fp'] == 0, f'Expected 0 Legacy post-warmup ex2 FPs: {m_leg83}'
+    assert m_leg83['post_warmup_benign_fpr'] < 0.25, f'Expected Legacy post-warmup benign FPR < 25%: {m_leg83}'
+    assert m_leg83['late_steady_benign_fpr'] <= 0.02, f'Expected Legacy late steady benign FPR <= 2%: {m_leg83}'
+    assert m_leg83['syn_flood_recall'] >= 0.85, f'Expected Legacy tcp_syn_flood recall >= 85%: {m_leg83}'
+    assert m_leg83['slowite_recall'] >= 0.80, f'Expected Legacy slowite_dos recall >= 80%: {m_leg83}'
+    assert m_leg83['attack_recall'] >= 0.90, f'Expected Legacy high attack recall: {m_leg83}'
+
+    # Group B assertions — Strict Pure-AI default (validates WHY reference_updates == 1 in pure_v81)
+    assert m_p81['forbidden_attack_rule_rows'] == 0, f'Forbidden rule scorer in pure_v81: {m_p81["forbidden_attack_rule_rows"]}'
+    assert m_p83['forbidden_attack_rule_rows'] == 0, f'Forbidden rule scorer in pure_v83: {m_p83["forbidden_attack_rule_rows"]}'
+    _assert_update_events_benign_pure('pure_v81', m_p81)
+    _assert_update_events_benign_pure('pure_v83', m_p83)
+    # Without BehaviorScorer hard-veto, PUBLISH (4,40,24,1) adapts cleanly in window 6 while PUBACK (4,44,24,1)
+    # MUST still be rejected for insufficient_session_actor_diversity without --adaptive-behavior.
+    assert m_p81['deployed_cohorts'] == ['(4, 40, 24, 1)'], f'Unexpected pure_v81 cohorts: {m_p81["deployed_cohorts"]}'
+    assert any(
+        ev['rejections'].get('(4, 44, 24, 1)') == 'insufficient_session_actor_diversity'
+        for ev in m_p81['reference_update_events']
+    ), f'Expected PUBACK diversity rejection in pure_v81: {m_p81["reference_update_events"]}'
+    assert m_p81['post_warmup_benign_fpr'] > 0.80 and m_p81['late_steady_benign_fpr'] >= 0.95, (
+        f'Expected pure_v81 session-reset bottleneck on rotated PCAPs: {m_p81}'
+    )
+    assert '(4, 40, 24, 1)' in m_p83['deployed_cohorts'], f'Missing Pure-AI PUBLISH cohort: {m_p83}'
+    assert '(4, 44, 24, 1)' in m_p83['deployed_cohorts'], f'Missing Pure-AI PUBACK cohort: {m_p83}'
+    assert m_p83['rot2_mqtt_behavior_context_fp'] == 0, f'Expected 0 Pure-AI rot2 behavior FPs: {m_p83}'
+    assert m_p83['post_warmup_eefp_exit2_attack_fp'] == 0, f'Expected 0 Pure-AI post-warmup ex2 FPs: {m_p83}'
+    assert m_p83['post_warmup_benign_fpr'] < 0.25, f'Expected Pure-AI post-warmup benign FPR < 25%: {m_p83}'
+    assert m_p83['late_steady_benign_fpr'] <= 0.02, f'Expected Pure-AI late steady benign FPR <= 2%: {m_p83}'
+    assert m_p83['attack_tp'] >= m_p81['attack_tp'], f'Pure-AI V8.3 degraded overall attack TP: {m_p83["attack_tp"]} < {m_p81["attack_tp"]}'
+    assert m_p83['syn_flood_tp'] >= m_p81['syn_flood_tp'], f'Pure-AI V8.3 degraded SYN TP: {m_p83["syn_flood_tp"]} < {m_p81["syn_flood_tp"]}'
+    assert m_p83['slowite_tp'] >= m_p81['slowite_tp'], f'Pure-AI V8.3 degraded SlowITe TP: {m_p83["slowite_tp"]} < {m_p81["slowite_tp"]}'
+    assert m_p83['attack_recall'] >= 0.85, f'Expected Pure-AI attack recall >= 85%: {m_p83}'
+    assert m_p83['slowite_recall'] >= 0.80, f'Expected Pure-AI slowite_dos recall >= 80%: {m_p83}'
+    assert m_p83['syn_flood_recall'] >= 0.70, f'Expected Pure-AI tcp_syn_flood recall >= 70%: {m_p83}'
 
     print(
-        f"[PASS] V8.5 (--adaptive-behavior --continuous-stream) deployed {m83['deployed_cohorts']}, "
-        f"rot2_beh_fp=0, post_ex2_fp=0, post-warmup FPR={m83['post_warmup_benign_fpr']*100:.2f}% "
-        f"(late_steady={m83['late_steady_benign_fpr']*100:.2f}%), "
-        f"syn_flood_recall={m83['syn_flood_recall']*100:.2f}%, slowite_recall={m83['slowite_recall']*100:.2f}%, "
-        f"attack_recall={m83['attack_recall']*100:.2f}%!"
+        f"[PASS] verify_adaptive_behavior.py: Legacy (v81_upd=0 -> v83 late_FPR={m_leg83['late_steady_benign_fpr']*100:.2f}%, "
+        f"atk_rec={m_leg83['attack_recall']*100:.2f}%) AND Strict Pure-AI "
+        f"(v81 PUBLISH-only benign upd validated / PUBACK rejected, v83 both cohorts late_FPR={m_p83['late_steady_benign_fpr']*100:.2f}%, "
+        f"atk_rec={m_p83['attack_recall']*100:.2f}%, forbidden_rule_rows=0) PASSED!"
     )
     return 0
 

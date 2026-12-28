@@ -100,7 +100,13 @@ jobs:
           merge-multiple: false
 
       - name: Run evaluation stage (${{ matrix.stage }})
-        run: python run_pipeline.py --stage ${{ matrix.stage }}
+        run: |
+          if [ "${{ matrix.stage }}" = "eval-v853-strict" ]; then
+            python run_pipeline.py --stage eval-v853-strict --artifact-mode release
+            python run_pipeline.py --stage eval-v853-strict --artifact-mode trained
+          else
+            python run_pipeline.py --stage ${{ matrix.stage }}
+          fi
 
       - name: Upload evaluation results
         if: always()
@@ -148,8 +154,12 @@ jobs:
           path: .
           merge-multiple: false
 
-      - name: Run full verification suite
-        run: python run_pipeline.py --stage verify-all
+      - name: Run full verification suite (release & trained separately)
+        run: |
+          python run_pipeline.py --stage verify-all --artifact-mode release --verify-out-dir outputs/verify_ci_release
+          python run_pipeline.py --stage verify-all --artifact-mode trained --verify-out-dir outputs/verify_ci_trained
+          python V8_1_edge_int8/verify_git_locked_bytes.py --repo . --out outputs/verify_ci_git_locked_bytes
+          python V8_1_edge_int8/verify_release_vs_trained_split.py --repo . --out outputs/verify_ci_release_vs_trained
 
       - name: Upload verification reports
         if: always()

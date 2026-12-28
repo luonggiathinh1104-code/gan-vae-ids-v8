@@ -11,13 +11,108 @@ Zero-attack-label self-supervised consistency + nominal-benign split-conformal e
   4. Window-level AT reservation count uses finite-population Serfling-Hoeffding
      sampling bounds instead of a hard-coded `128` constant.
 """
+import hashlib
+import json
 import math
 from pathlib import Path
 import numpy as np
 from runtime.paths import RUNTIME_DIR
-from runtime.core.onnx_backend import OnnxRunner
+from runtime.core.onnx_backend import OnnxRunner, get_precision
 from runtime.io.portable_io import load_portable
 from runtime.early_exit.eefp_predictor import _sigmoid
+
+
+MANIFEST_SCHEMA = 'eefp_bundle_manifest_v1'
+CONFORMAL_HEAD_NAMES = ('eefp_exit1_conformal.onnx', 'eefp_exit2_conformal.onnx')
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open('rb') as f:
+        for blk in iter(lambda: f.read(4 * 1024 * 1024), b''):
+            h.update(blk)
+    return h.hexdigest()
+
+
+def _verify_strict_manifest_before_unpickle(path: Path) -> tuple[dict, str]:
+    manifest_path = path.parent / 'MANIFEST.json'
+    if not manifest_path.is_file():
+        raise FileNotFoundError(
+            f'Missing required Strict Conformal EEFP MANIFEST.json next to {path} '
+            f'(no silent fallback)'
+        )
+    raw_manifest = manifest_path.read_bytes()
+    manifest = json.loads(raw_manifest.decode('utf-8'))
+    if not isinstance(manifest, dict) or manifest.get('schema') != MANIFEST_SCHEMA:
+        raise ValueError(f'Invalid MANIFEST.json schema in {manifest_path}: {manifest.get("schema")!r}')
+    if not manifest.get('version'):
+        raise ValueError(f'MANIFEST.json missing version in {manifest_path}')
+    files_map = manifest.get('files')
+    if not isinstance(files_map, dict) or not files_map:
+        raise ValueError(f'MANIFEST.json missing non-empty files map in {manifest_path}')
+    if path.name not in files_map:
+        raise ValueError(f'Artifact filename {path.name!r} is not listed in {manifest_path}')
+    pkl_meta = files_map[path.name]
+    exp_bytes = int(pkl_meta['bytes'])
+    exp_sha = str(pkl_meta['sha256']).lower()
+    act_bytes = int(path.stat().st_size)
+    act_sha = _sha256_file(path).lower()
+    if act_bytes != exp_bytes or act_sha != exp_sha:
+        raise ValueError(
+            f'Strict Conformal EEFP pkl integrity mismatch BEFORE unpickle ({path}): '
+            f'bytes {act_bytes} vs {exp_bytes}, sha256 {act_sha} vs {exp_sha}'
+        )
+    return manifest, hashlib.sha256(raw_manifest).hexdigest()
+
+
+def _verify_strict_onnx_heads(onnx_base_dir: Path, manifest: dict, active_prec: str) -> dict[str, str]:
+    models_root = onnx_base_dir / 'models'
+    if not models_root.is_dir():
+        raise FileNotFoundError(
+            f'Conformal EEFP artifact requires co-located sibling models/ directory under {onnx_base_dir} '
+            f'(no silent fallback to default runtime/models/)'
+        )
+    files_map = manifest['files']
+    certified_precs = sorted({
+        k.split('/')[1]
+        for k in files_map
+        if k.startswith('models/') and len(k.split('/')) == 3
+    })
+    for hname in CONFORMAL_HEAD_NAMES:
+        rel_active = f'models/{active_prec}/{hname}'
+        if rel_active not in files_map:
+            raise ValueError(
+                f'Active precision {active_prec!r} head {rel_active!r} is not certified in MANIFEST.json'
+            )
+
+    present_precs = sorted(p.name for p in models_root.iterdir() if p.is_dir())
+    precs_to_check = sorted(set(present_precs) | {active_prec})
+    verified: dict[str, str] = {}
+    for prec in precs_to_check:
+        if prec not in certified_precs:
+            raise ValueError(
+                f'Uncertified precision directory models/{prec}/ present under {onnx_base_dir} '
+                f'(certified={certified_precs})'
+            )
+        for hname in CONFORMAL_HEAD_NAMES:
+            rel = f'models/{prec}/{hname}'
+            if rel not in files_map:
+                raise ValueError(f'Missing manifest entry for {rel}')
+            meta = files_map[rel]
+            fp = onnx_base_dir / rel
+            if not fp.is_file():
+                raise FileNotFoundError(f'Missing required ONNX head for Strict Conformal EEFP: {fp}')
+            exp_bytes = int(meta['bytes'])
+            exp_sha = str(meta['sha256']).lower()
+            act_bytes = int(fp.stat().st_size)
+            act_sha = _sha256_file(fp).lower()
+            if act_bytes != exp_bytes or act_sha != exp_sha:
+                raise ValueError(
+                    f'ONNX head integrity mismatch BEFORE session creation ({rel}): '
+                    f'bytes {act_bytes} vs {exp_bytes}, sha256 {act_sha} vs {exp_sha}'
+                )
+            verified[rel] = act_sha
+    return verified
 
 
 def conformal_pvalues(scores: np.ndarray, cal_scores_sorted: np.ndarray) -> np.ndarray:
@@ -170,24 +265,50 @@ class ConformalEEFPPredictor:
         if not path.is_file():
             raise FileNotFoundError(f'Conformal EEFP artifact not found (no silent fallback): {path}')
         self.path = path
-        self.artifact = load_portable(path)
-        if self.artifact.get('attack_labels_used', True):
-            raise ValueError('ConformalEEFPPredictor refuses artifact trained with attack labels')
-        self.artifact_version = str(self.artifact.get('version', 'legacy_t3_conformal'))
-        is_default_legacy = (
-            self.path.resolve() == default_path.resolve()
-            and not bool(self.artifact.get('strict_pure_ai_trained', False))
+        self.manifest_sha256 = None
+        self.verified_onnx_sha256 = {}
+        is_default_path = (self.path.resolve() == default_path.resolve())
+        is_strict_bundle = (not is_default_path) and (
+            (self.path.parent / 'MANIFEST.json').is_file()
+            or self.path.name == 'eefp_conformal_strict_pure_ai.pkl'
+            or 'strict_pure_ai' in self.path.as_posix().lower()
         )
-        if is_default_legacy:
-            onnx_base_dir = None
-        else:
-            sibling_models = self.path.parent / 'models'
-            if not sibling_models.is_dir():
-                raise FileNotFoundError(
-                    f'Conformal EEFP artifact requires co-located sibling models/ directory next to {self.path} '
-                    f'(no silent fallback to default runtime/models/)'
+        if is_strict_bundle:
+            # Verify pkl AND co-located ONNX heads against MANIFEST.json BEFORE unpickling / ORT session init.
+            manifest, man_sha = _verify_strict_manifest_before_unpickle(self.path)
+            verified_onnx = _verify_strict_onnx_heads(self.path.parent, manifest, get_precision())
+            self.artifact = load_portable(path)
+            if self.artifact.get('attack_labels_used', True):
+                raise ValueError('ConformalEEFPPredictor refuses artifact trained with attack labels')
+            self.artifact_version = str(self.artifact.get('version', ''))
+            if self.artifact_version != str(manifest['version']):
+                raise ValueError(
+                    f'Strict Conformal EEFP version mismatch: pkl={self.artifact_version!r} '
+                    f'vs MANIFEST.json={manifest["version"]!r}'
                 )
+            self.manifest_sha256 = man_sha
+            self.verified_onnx_sha256 = verified_onnx
             onnx_base_dir = self.path.parent
+        else:
+            self.artifact = load_portable(path)
+            if self.artifact.get('attack_labels_used', True):
+                raise ValueError('ConformalEEFPPredictor refuses artifact trained with attack labels')
+            if bool(self.artifact.get('strict_pure_ai_trained', False)):
+                raise FileNotFoundError(
+                    f'Strict Pure-AI Conformal EEFP artifact requires co-located MANIFEST.json next to {self.path} '
+                    f'(no silent fallback)'
+                )
+            self.artifact_version = str(self.artifact.get('version', 'legacy_t3_conformal'))
+            if is_default_path:
+                onnx_base_dir = None
+            else:
+                sibling_models = self.path.parent / 'models'
+                if not sibling_models.is_dir():
+                    raise FileNotFoundError(
+                        f'Conformal EEFP artifact requires co-located sibling models/ directory next to {self.path} '
+                        f'(no silent fallback to default runtime/models/)'
+                    )
+                onnx_base_dir = self.path.parent
 
         self.alpha = float(self.artifact.get('default_alpha', 0.01) if alpha is None else alpha)
         self.epsilon = float(self.artifact.get('default_epsilon', 0.01) if epsilon is None else epsilon)

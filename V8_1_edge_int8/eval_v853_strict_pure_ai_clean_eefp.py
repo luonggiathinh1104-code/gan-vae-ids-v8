@@ -45,6 +45,7 @@ if str(EDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(EDGE_ROOT))
 from t4_feature_extract import load_4ds_specs
 from exit_bucket_utils import EXIT_BUCKET_SCHEMA, canonical_exit_bucket
+from label_alignment import extract_lock_file_packets, read_and_align_predictions_csv
 
 FORBIDDEN_ATTACK_RULE_SCORERS = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
 BENIGN_HELPER_EXACT = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
@@ -113,18 +114,112 @@ def _resolve_t4_lock() -> tuple:
     raise FileNotFoundError('Could not locate t4_blind_8h locked directory')
 
 
+def _resolve_eval_artifact(
+    artifact_mode: str,
+    eefp_model: Path = None,
+    eefp_report: Path = None,
+) -> dict:
+    """Strictly resolve and validate the EEFP artifact bundle before launching evaluation (no silent fallback)."""
+    release_pkl = (EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai' / 'eefp_conformal_strict_pure_ai.pkl').resolve()
+    fp32_keys = ('models/fp32/eefp_exit1_conformal.onnx', 'models/fp32/eefp_exit2_conformal.onnx')
+
+    if artifact_mode == 'trained':
+        if eefp_model is None:
+            raise ValueError('--artifact-mode trained requires explicit --eefp-model (no silent fallback to release)')
+        pkl_path = Path(eefp_model).resolve()
+        if not pkl_path.is_file():
+            raise FileNotFoundError(f'Trained EEFP artifact not found (no silent fallback): {pkl_path}')
+        report_path = Path(eefp_report).resolve() if eefp_report is not None else None
+        if report_path is not None and not report_path.is_file():
+            raise FileNotFoundError(f'Trained EEFP report not found: {report_path}')
+        pass_cli = True
+    elif artifact_mode == 'release':
+        if eefp_model is not None:
+            raise ValueError('--eefp-model is forbidden with --artifact-mode release; pass --artifact-mode trained')
+        pkl_path = release_pkl
+        if not pkl_path.is_file():
+            raise FileNotFoundError(f'Released EEFP artifact not found: {pkl_path}')
+        report_path = Path(eefp_report).resolve() if eefp_report is not None else None
+        if report_path is not None and not report_path.is_file():
+            raise FileNotFoundError(f'Release EEFP report not found: {report_path}')
+        pass_cli = False
+    else:
+        raise ValueError(f'Unsupported artifact_mode: {artifact_mode!r}')
+
+    man_path = pkl_path.parent / 'MANIFEST.json'
+    if not man_path.is_file():
+        raise FileNotFoundError(f'Missing required MANIFEST.json next to EEFP artifact: {man_path}')
+    man_sha = _sha256(man_path)
+    man = json.loads(man_path.read_text(encoding='utf-8'))
+    if man.get('schema') != 'eefp_bundle_manifest_v1':
+        raise ValueError(f'Invalid MANIFEST.json schema in {man_path}: {man.get("schema")!r}')
+    mfiles = man.get('files', {})
+    if pkl_path.name not in mfiles:
+        raise ValueError(f'{pkl_path.name!r} missing from {man_path}')
+
+    exp_pkl_sha = str(mfiles[pkl_path.name]['sha256']).lower()
+    act_pkl_sha = _sha256(pkl_path).lower()
+    if act_pkl_sha != exp_pkl_sha:
+        raise ValueError(f'EEFP pkl SHA-256 mismatch vs MANIFEST.json ({pkl_path}): {act_pkl_sha} != {exp_pkl_sha}')
+
+    onnx_fp32_sha = {}
+    for rk in fp32_keys:
+        if rk not in mfiles:
+            raise ValueError(f'MANIFEST.json missing {rk}: {man_path}')
+        fp = pkl_path.parent / rk
+        if not fp.is_file():
+            raise FileNotFoundError(f'Missing required FP32 ONNX head: {fp}')
+        exp_h = str(mfiles[rk]['sha256']).lower()
+        act_h = _sha256(fp).lower()
+        if act_h != exp_h:
+            raise ValueError(f'ONNX SHA-256 mismatch vs MANIFEST.json ({fp}): {act_h} != {exp_h}')
+        onnx_fp32_sha[rk] = act_h
+
+    if report_path is not None:
+        rep_data = json.loads(report_path.read_text(encoding='utf-8'))
+        exported = rep_data.get('exported_files', {})
+        rep_pkl_sha = str(exported.get(pkl_path.name, {}).get('sha256', '')).lower()
+        if rep_pkl_sha != act_pkl_sha:
+            raise ValueError(
+                f'EEFP pkl SHA-256 mismatch vs report {report_path}: actual={act_pkl_sha} != report={rep_pkl_sha}'
+            )
+        for rk in fp32_keys:
+            rep_h = str(exported.get(rk, {}).get('sha256', '')).lower()
+            if rep_h != onnx_fp32_sha[rk]:
+                raise ValueError(
+                    f'ONNX SHA-256 mismatch for {rk} vs report {report_path}: '
+                    f'actual={onnx_fp32_sha[rk]} != report={rep_h}'
+                )
+
+    return {
+        'artifact_mode': artifact_mode,
+        'pkl_path': pkl_path,
+        'pkl_sha256': act_pkl_sha,
+        'manifest_sha256': man_sha,
+        'onnx_fp32_sha256': onnx_fp32_sha,
+        'report_path': report_path,
+        'pass_cli_eefp_model': pass_cli,
+    }
+
+
 def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndarray,
              attack_table: list, run_dir: Path, no_freeze: Path,
              extra_flags: list[str] = None, expect_strict_eefp: bool = True,
              limit_per_file: int = 0, use_direct_runtime: bool = False,
-             file_packets: list[int] = None) -> dict:
+             file_packets: list[int] = None, artifact_meta: dict = None) -> dict:
     if run_dir.exists():
         shutil.rmtree(run_dir)
+    eefp_cli = (
+        ['--eefp-model', str(artifact_meta['pkl_path'])]
+        if (expect_strict_eefp and artifact_meta is not None and artifact_meta.get('pass_cli_eefp_model'))
+        else []
+    )
     if use_direct_runtime:
         cmd = [
             sys.executable, str(RUNTIME_RUN),
             '--pcap', *[str(p) for p in pcaps],
             *BASE_FLAGS,
+            *eefp_cli,
             '--early-session-alerts', '--early-probe-policy', 'event',
             *(extra_flags or []),
             '--freeze-marker', str(no_freeze),
@@ -135,6 +230,7 @@ def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndar
             sys.executable, str(RUN_V8),
             '--pcap', *[str(p) for p in pcaps],
             *BASE_FLAGS,
+            *eefp_cli,
             *(extra_flags or []),
             '--freeze-marker', str(no_freeze),
             '--out', str(run_dir),
@@ -147,50 +243,59 @@ def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndar
     wall = time.perf_counter() - t0
 
     summ = json.loads((run_dir / 'summary.json').read_text(encoding='utf-8'))
+    cfg = json.loads((run_dir / 'config.json').read_text(encoding='utf-8'))
     pred_csv = run_dir / 'predictions.csv'
     pred_sha = _sha256(pred_csv)
 
-    if file_packets is None:
-        if len(pcaps) == 1:
-            file_packets = [int(len(y_true))]
-        else:
-            raise ValueError(f'file_packets required for multi-PCAP job {name}')
-    if len(file_packets) != len(pcaps):
-        raise ValueError(f'file_packets length mismatch in {name}: {len(file_packets)} != {len(pcaps)}')
-    if int(sum(file_packets)) != int(len(y_true)):
-        raise ValueError(f'sum(file_packets) mismatch in {name}: {sum(file_packets)} != {len(y_true)}')
-    file_offsets = np.cumsum([0] + [int(x) for x in file_packets[:-1]], dtype=np.int64)
+    loaded_art_path = None
+    loaded_art_sha = None
+    loaded_man_sha = cfg.get('eefp_manifest_sha256')
+    loaded_onnx_sha = None
+    if expect_strict_eefp and artifact_meta is not None:
+        raw_loaded = summ.get('eefp_artifact_path')
+        if not raw_loaded:
+            raise RuntimeError(f'Missing eefp_artifact_path in summary.json for {name}')
+        loaded_art_path = Path(raw_loaded).resolve()
+        if loaded_art_path != artifact_meta['pkl_path'].resolve():
+            raise RuntimeError(
+                f'Loaded EEFP path mismatch in {name}: {loaded_art_path} != {artifact_meta["pkl_path"].resolve()}'
+            )
+        loaded_art_sha = _sha256(loaded_art_path).lower()
+        if loaded_art_sha != artifact_meta['pkl_sha256']:
+            raise RuntimeError(
+                f'Loaded EEFP SHA-256 mismatch in {name}: {loaded_art_sha} != {artifact_meta["pkl_sha256"]}'
+            )
+        if loaded_man_sha != artifact_meta['manifest_sha256']:
+            raise RuntimeError(
+                f'Loaded MANIFEST.json SHA-256 mismatch in {name}: {loaded_man_sha} != {artifact_meta["manifest_sha256"]}'
+            )
+        cfg_onnx = cfg.get('eefp_verified_onnx_sha256') or {}
+        loaded_onnx_sha = {}
+        for rk, exp_h in artifact_meta['onnx_fp32_sha256'].items():
+            act_h = str(cfg_onnx.get(rk, '')).lower()
+            if act_h != exp_h:
+                raise RuntimeError(
+                    f'Loaded ONNX SHA-256 mismatch in {name} for {rk}: {act_h} != {exp_h}'
+                )
+            loaded_onnx_sha[rk] = act_h
 
-    preds, ex_list, global_indices = [], [], []
-    sc_counts = collections.Counter()
-    with pred_csv.open('r', encoding='utf-8', newline='') as f:
-        rdr = csv.reader(f)
-        hdr = next(rdr)
-        i_atk = hdr.index('operational_attack')
-        i_sc = hdr.index('scorer')
-        i_fi = hdr.index('input_file_index')
-        i_loc = hdr.index('packet_index_in_file')
-        for row in rdr:
-            preds.append(1 if int(row[i_atk]) == 1 else 0)
-            sc = row[i_sc]
-            sc_counts[sc] += 1
-            ex_list.append(canonical_exit_bucket(sc))
-            fi = int(row[i_fi])
-            loc = int(row[i_loc])
-            global_indices.append(int(file_offsets[fi] + loc))
-
-    yp_all = np.asarray(preds, dtype=np.uint8)
-    ex_all = np.asarray(ex_list, dtype=np.uint8)
-    idx_arr = np.asarray(global_indices, dtype=np.int64)
+    aligned = read_and_align_predictions_csv(
+        pred_csv,
+        y_true=y_true,
+        file_packets=file_packets,
+        pkt_tids=pkt_tids,
+        limit_per_file=limit_per_file,
+        num_pcaps=len(pcaps),
+        name=name,
+        exit_bucket_fn=canonical_exit_bucket,
+    )
+    sc_counts = collections.Counter(aligned['scorers'])
+    yp_all = aligned['y_pred']
+    ex_all = aligned['exits']
+    yt_all = aligned['y_true']
+    tid_all = aligned['pkt_tids']
     n_em = len(yp_all)
-    if n_em and (int(idx_arr.min()) < 0 or int(idx_arr.max()) >= len(y_true)):
-        raise RuntimeError(f'Out-of-bounds global index in {name}: [{idx_arr.min()}, {idx_arr.max()}] vs {len(y_true)}')
-    if limit_per_file == 0 and n_em != len(y_true):
-        raise RuntimeError(f'Row mismatch in {name}: {n_em} != {len(y_true)}')
-    yt_all = y_true[idx_arr]
-    tid_all = pkt_tids[idx_arr] if pkt_tids is not None else None
-
-    valid = yt_all != 255
+    valid = aligned['valid_mask']
     yt, yp, ex = yt_all[valid], yp_all[valid], ex_all[valid]
     out = _metrics(
         int(np.sum((yt == 1) & (yp == 1))),
@@ -259,6 +364,10 @@ def _run_job(name: str, pcaps: list[Path], y_true: np.ndarray, pkt_tids: np.ndar
     n_em_s = max(1, int(summ.get('packets_emitted', n_em)))
     out.update({
         'eefp_artifact_version': summ.get('eefp_artifact_version'),
+        'eefp_artifact_path': str(loaded_art_path) if loaded_art_path is not None else summ.get('eefp_artifact_path'),
+        'eefp_artifact_sha256': loaded_art_sha,
+        'eefp_manifest_sha256': loaded_man_sha,
+        'eefp_verified_onnx_sha256': loaded_onnx_sha,
         'engine_exits': {'exit_1': e1, 'exit_2': e2, 'exit_3': e3},
         'ee_engine_rate': float((e1 + e2) / n_em_s),
         'ee_scorer_rate': float(np.sum(ex_all < 2) / max(1, n_em)),
@@ -308,6 +417,7 @@ def _render_md(rep: dict) -> str:
         f"# Kết Quả Chính Thức `V8.5.3 FP32 Strict Pure-AI + Clean-6Split EEFP` (`{ARTIFACT_VER}`)",
         '',
         f"- **Thời điểm (UTC):** `{rep['created_at_utc']}` | **Host:** `{rep['hardware_host']}`",
+        f"- **Artifact mode:** `{rep.get('artifact_mode', 'release')}` | **PKL SHA-256:** `{(rep.get('eefp_artifact_sha256') or '')[:16]}...`",
         '- **Mặc định mới:** `0` luật tấn công + `0` nhánh phụ giảm báo giả + EEFP huấn luyện lại trên `dev_unlabeled_3exit_strict_pure_ai.npz` (`definite_attack=0`, 6-split rời nhau).',
         '',
         '## 1. Bảng 4DS (`1,243,801` lượt xử lý)',
@@ -392,7 +502,20 @@ def main() -> int:
     ap.add_argument('--limit-per-file', type=int, default=0)
     ap.add_argument('--in-repo-only', action='store_true',
                     help='Skip external-only exp_1_1b/exp_1_2b PCAPs when absent (self-contained GitHub CI/clone reproduction)')
+    ap.add_argument('--artifact-mode', choices=['release', 'trained'], default='release',
+                    help='release (default): evaluate untouched released bundle; trained: require explicit --eefp-model (no silent fallback)')
+    ap.add_argument('--eefp-model', type=Path, default=None,
+                    help='Explicit trained EEFP .pkl path (required for --artifact-mode trained; forbidden for --artifact-mode release)')
+    ap.add_argument('--eefp-report', type=Path, default=None,
+                    help='Optional EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json to cross-check exported_files SHA-256s')
     args = ap.parse_args()
+
+    artifact_meta = _resolve_eval_artifact(args.artifact_mode, args.eefp_model, args.eefp_report)
+    print(
+        f"[STRICT CLEAN-EEFP] artifact_mode={artifact_meta['artifact_mode']} "
+        f"pkl={artifact_meta['pkl_path']} sha256={artifact_meta['pkl_sha256'][:16]}...",
+        flush=True,
+    )
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -439,7 +562,7 @@ def main() -> int:
     t4_y = np.fromfile(t4_lock_dir / 'packet_labels.u8', dtype=np.uint8)
     t4_tid = np.fromfile(t4_lock_dir / 'packet_type_ids.u8', dtype=np.uint8)
     t4_table = list(t4_lock.get('attack_type_table', []))
-    t4_fpkts = [int(e['packets']) for e in t4_lock['inputs_pcaps']]
+    t4_fpkts = extract_lock_file_packets(t4_lock, expected_total=len(t4_y), name='t4_blind_8h')
     jobs.append(('lan', 't4_blind_8h', t4_pcaps, t4_y, t4_tid, t4_table, [], True, False, t4_fpkts))
     jobs.append(('ab', 'no_ee', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-early-exit', '--disable-eefp'], False, False, t4_fpkts))
     jobs.append(('ab', 'strict_clean_eefp_no_exit2', t4_pcaps, t4_y, t4_tid, t4_table, ['--disable-eefp-exit2'], True, False, t4_fpkts))
@@ -450,7 +573,7 @@ def main() -> int:
         futs = {
             ex.submit(
                 _run_job, j[1], j[2], j[3], j[4], j[5],
-                out / f'_tmp_{j[0]}_{j[1]}', no_freeze, j[6], j[7], args.limit_per_file, j[8], j[9],
+                out / f'_tmp_{j[0]}_{j[1]}', no_freeze, j[6], j[7], args.limit_per_file, j[8], j[9], artifact_meta,
             ): (j[0], j[1])
             for j in jobs
         }
@@ -501,7 +624,13 @@ def main() -> int:
         'created_at_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'hardware_host': f'{platform.node()} ({platform.machine()})',
         'mode': 'default_strict_pure_ai_clean6_eefp',
+        'artifact_mode': artifact_meta['artifact_mode'],
         'eefp_artifact_version': ARTIFACT_VER,
+        'eefp_artifact_path': str(artifact_meta['pkl_path']),
+        'eefp_artifact_sha256': artifact_meta['pkl_sha256'],
+        'eefp_manifest_sha256': artifact_meta['manifest_sha256'],
+        'eefp_verified_onnx_sha256': artifact_meta['onnx_fp32_sha256'],
+        'eefp_report_path': str(artifact_meta['report_path']) if artifact_meta['report_path'] else None,
         'flags_fixed': ' '.join(BASE_FLAGS),
         'workers': int(args.workers),
         'limit_per_file': int(args.limit_per_file),

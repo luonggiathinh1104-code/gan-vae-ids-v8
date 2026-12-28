@@ -685,6 +685,18 @@ def main() -> int:
         'models/fp32/eefp_exit2_conformal.onnx': {'bytes': int(fp32_2_b), 'sha256': sha256_file(fp32_2)},
         'models/int8_ptq_mixed/eefp_exit2_conformal.onnx': {'bytes': int(q8_2_b), 'sha256': sha256_file(q8_2)},
     }
+    created_at_utc = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    manifest = {
+        'schema': 'eefp_bundle_manifest_v1',
+        'version': ARTIFACT_VERSION,
+        'strict_pure_ai_trained': True,
+        'attack_labels_used': False,
+        'source_report': 'EEFP_STRICT_PURE_AI_CLEAN6_REPORT.json',
+        'created_at_utc': created_at_utc,
+        'precisions': ['fp32', 'int8_ptq_mixed'],
+        'files': exported_files,
+    }
+    (art_dir / 'MANIFEST.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
 
     installed_paths = []
     if args.install_runtime:
@@ -700,7 +712,7 @@ def main() -> int:
 
     rep = {
         'schema': 'eefp_strict_pure_ai_clean6_v1',
-        'created_at_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'created_at_utc': created_at_utc,
         'version': ARTIFACT_VERSION,
         'attack_labels_used': False,
         'strict_pure_ai_trained': True,

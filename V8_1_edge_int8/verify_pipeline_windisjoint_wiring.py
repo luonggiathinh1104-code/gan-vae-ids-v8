@@ -66,7 +66,21 @@ def _find_report() -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', type=Path, default=DEFAULT_OUT)
+    ap.add_argument('--mode', choices=['release', 'trained'], default='release',
+                    help='release: verify released runtime bundle; trained: require explicit --json and --artifact-dir (no auto-discovery or fallback)')
+    ap.add_argument('--json', type=Path, default=None)
+    ap.add_argument('--artifact-dir', type=Path, default=None)
     args = ap.parse_args()
+
+    if args.mode == 'trained':
+        if args.json is None or args.artifact_dir is None:
+            print('[FAIL] --mode trained requires BOTH explicit --json and --artifact-dir (no silent fallback to release)', flush=True)
+            return 2
+        report_path = args.json.resolve()
+        artifact_dir = args.artifact_dir.resolve()
+    else:
+        report_path = _find_report() if args.json is None else args.json.resolve()
+        artifact_dir = (EDGE_ROOT / 'runtime' / 'artifacts' / 'eefp_strict_pure_ai') if args.artifact_dir is None else args.artifact_dir.resolve()
 
     fails, checks = [], 0
 
@@ -83,7 +97,13 @@ def main() -> int:
     if rp_file.is_file():
         rp_txt = rp_file.read_text(encoding='utf-8')
         chk('train_eefp_strict_pure_ai_clean6.py' in rp_txt, 'run_pipeline.py missing train_eefp_strict_pure_ai_clean6.py')
-        chk('--install-runtime' in rp_txt, 'run_pipeline.py missing --install-runtime for train-t3')
+        chk('--artifact-mode' in rp_txt, 'run_pipeline.py missing --artifact-mode selector')
+        chk('--install-trained-runtime' in rp_txt, 'run_pipeline.py missing opt-in --install-trained-runtime')
+        chk('eval_v853_strict_windisjoint_trained' in rp_txt, 'run_pipeline.py missing separate trained eval output dir')
+        chk('verify_label_alignment.py' in rp_txt, 'run_pipeline.py missing verify_label_alignment.py in verify-all')
+        chk('verify_conformal_bundle_integrity.py' in rp_txt, 'run_pipeline.py missing verify_conformal_bundle_integrity.py in verify-all')
+        chk('verify_eval_artifact_mode.py' in rp_txt, 'run_pipeline.py missing verify_eval_artifact_mode.py in verify-all')
+        chk('verify_git_locked_bytes.py' in rp_txt, 'run_pipeline.py missing verify_git_locked_bytes.py in verify-all')
         chk('_verify_trained_windisjoint_loaded' in rp_txt, 'run_pipeline.py missing loaded SHA-256 verification')
         chk("'train-t3-legacy'" in rp_txt, 'run_pipeline.py missing separate train-t3-legacy stage')
         chk("'eval-v853-strict'" in rp_txt, 'run_pipeline.py missing eval-v853-strict stage')
@@ -92,12 +112,16 @@ def main() -> int:
         chk('eefp_strict_pure_ai/**' in wf_txt, 'full_end_to_end.yml missing eefp_strict_pure_ai/** upload')
         chk('eefp_strict_pure_ai_clean6_trained/**' in wf_txt, 'full_end_to_end.yml missing trained report upload')
         chk('- eval-v853-strict' in wf_txt, 'full_end_to_end.yml missing eval-v853-strict matrix job')
+        chk('--stage eval-v853-strict --artifact-mode trained' in wf_txt, 'full_end_to_end.yml missing trained eval-v853-strict step')
+        chk('verify_release_vs_trained_split.py' in wf_txt, 'full_end_to_end.yml missing verify_release_vs_trained_split.py step')
     if wf_one.is_file():
         wo_txt = wf_one.read_text(encoding='utf-8')
         chk('- train-t3-legacy' in wo_txt, 'run_pipeline.yml missing train-t3-legacy option')
         chk('- eval-v853-strict' in wo_txt, 'run_pipeline.yml missing eval-v853-strict option')
+        chk("inputs.artifact_mode == 'trained'" in wo_txt and 'python run_pipeline.py --stage train-t3' in wo_txt,
+            'run_pipeline.yml missing trained EEFP preparation step for artifact_mode=trained')
 
-    # 4: Live 500-pkt FP32 smoke load verifying exact SHA-256 of pkl + 2 FP32 ONNX heads
+    # 4: Live 500-pkt FP32 smoke load verifying exact SHA-256 of pkl + 2 FP32 ONNX heads + MANIFEST.json
     out = args.out.resolve()
     if out.exists():
         shutil.rmtree(out)
@@ -105,8 +129,15 @@ def main() -> int:
     smoke_dir = out / 'smoke'
     no_freeze = out / '_no_freeze_absent.flag'
     pcap = _find_demo_pcap()
-    rep = json.loads(_find_report().read_text(encoding='utf-8'))
+    chk(report_path.is_file(), f'Missing report JSON: {report_path}')
+    if not report_path.is_file():
+        print(f'[FAIL] {fails[-1]}', flush=True)
+        return 1
+    rep = json.loads(report_path.read_text(encoding='utf-8'))
     exported = rep['exported_files']
+    target_pkl = artifact_dir / 'eefp_conformal_strict_pure_ai.pkl'
+    chk(target_pkl.is_file(), f'Missing target pkl: {target_pkl}')
+    chk((artifact_dir / 'MANIFEST.json').is_file(), f'Missing MANIFEST.json in {artifact_dir}')
 
     cmd = [
         sys.executable, str(EDGE_ROOT / 'run_v8_edge.py'),
@@ -118,23 +149,22 @@ def main() -> int:
         '--pcap', str(pcap),
         '--out', str(smoke_dir),
     ]
+    if args.mode == 'trained':
+        cmd.extend(['--eefp-model', str(target_pkl)])
     subprocess.check_call(cmd, stdout=subprocess.DEVNULL)
     summ = json.loads((smoke_dir / 'summary.json').read_text(encoding='utf-8'))
     cfg = json.loads((smoke_dir / 'config.json').read_text(encoding='utf-8'))
 
     chk(summ.get('eefp_artifact_version') == EXP_VER, f"Bad loaded version: {summ.get('eefp_artifact_version')}")
     chk(summ.get('pure_ai') is True and summ.get('strict_pure_ai') is True, 'Expected pure_ai=True & strict_pure_ai=True')
-    loaded_pkl = Path(summ['eefp_artifact_path'])
+    loaded_pkl = Path(summ['eefp_artifact_path']).resolve()
+    chk(loaded_pkl == target_pkl.resolve(), f'Loaded pkl path mismatch: {loaded_pkl} != {target_pkl.resolve()}')
     chk(loaded_pkl.is_file() and _sha256(loaded_pkl) == exported['eefp_conformal_strict_pure_ai.pkl']['sha256'],
         f'Loaded pkl SHA mismatch: {loaded_pkl}')
-    ch = cfg.get('code_hashes', {})
-    for rel_key in (
-        'artifacts/eefp_strict_pure_ai/models/fp32/eefp_exit1_conformal.onnx',
-        'artifacts/eefp_strict_pure_ai/models/fp32/eefp_exit2_conformal.onnx',
-    ):
-        exp_key = 'models/fp32/' + Path(rel_key).name
-        chk(ch.get(rel_key) == exported[exp_key]['sha256'],
-            f'Loaded ONNX SHA mismatch for {rel_key}: {ch.get(rel_key)} != {exported[exp_key]["sha256"]}')
+    verified_onnx = cfg.get('eefp_verified_onnx_sha256', {})
+    for rel_key in ('models/fp32/eefp_exit1_conformal.onnx', 'models/fp32/eefp_exit2_conformal.onnx'):
+        chk(verified_onnx.get(rel_key) == exported[rel_key]['sha256'],
+            f'Verified ONNX SHA mismatch for {rel_key}: {verified_onnx.get(rel_key)} != {exported[rel_key]["sha256"]}')
 
     # 5: Regression Check A — exp_1_3 LOCK completeness & PCAP presence
     exp13_lock_dir = REPO_ROOT / 'T2_mqtt_testbed' / 'exp_1_3_locked'

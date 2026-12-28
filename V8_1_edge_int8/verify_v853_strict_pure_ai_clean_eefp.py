@@ -31,7 +31,7 @@ def _recompute(tp: int, fp: int, tn: int, fn: int) -> dict:
     return dict(precision=prec, recall=rec, f1=f1, fpr=fpr, balanced_accuracy=0.5 * (rec + tnr), mcc=mcc)
 
 
-def verify(json_path: Path) -> int:
+def verify(json_path: Path, expected_artifact_mode: str = None, expected_eefp_report: Path = None) -> int:
     fails, checks = [], 0
 
     def chk(cond: bool, msg: str):
@@ -48,6 +48,33 @@ def verify(json_path: Path) -> int:
     is_full = int(rep.get('limit_per_file', 0)) == 0
     chk(rep.get('eefp_artifact_version') == ARTIFACT_VER, f'Bad artifact version: {rep.get("eefp_artifact_version")}')
 
+    check_art_meta = ('artifact_mode' in rep) or (expected_artifact_mode is not None) or (expected_eefp_report is not None)
+    top_pkl_sha = None
+    top_onnx_sha = None
+    if check_art_meta:
+        amode = rep.get('artifact_mode')
+        chk(amode in ('release', 'trained'), f'Invalid or missing artifact_mode: {amode!r}')
+        if expected_artifact_mode is not None:
+            chk(amode == expected_artifact_mode, f'artifact_mode mismatch: {amode!r} != {expected_artifact_mode!r}')
+        top_pkl_sha = rep.get('eefp_artifact_sha256')
+        top_onnx_sha = rep.get('eefp_verified_onnx_sha256')
+        chk(bool(top_pkl_sha), 'Missing top-level eefp_artifact_sha256')
+        chk(isinstance(top_onnx_sha, dict) and len(top_onnx_sha) == 2, 'Missing top-level eefp_verified_onnx_sha256 (2 FP32 heads)')
+        if expected_eefp_report is not None:
+            chk(expected_eefp_report.is_file(), f'Missing expected EEFP report: {expected_eefp_report}')
+            if expected_eefp_report.is_file():
+                exp_rep = json.loads(expected_eefp_report.read_text(encoding='utf-8'))
+                exported = exp_rep.get('exported_files', {})
+                chk(
+                    top_pkl_sha == exported.get('eefp_conformal_strict_pure_ai.pkl', {}).get('sha256'),
+                    f'eefp_artifact_sha256 mismatch vs report {expected_eefp_report.name}',
+                )
+                for rk in ('models/fp32/eefp_exit1_conformal.onnx', 'models/fp32/eefp_exit2_conformal.onnx'):
+                    chk(
+                        (top_onnx_sha or {}).get(rk) == exported.get(rk, {}).get('sha256'),
+                        f'eefp_verified_onnx_sha256 mismatch for {rk} vs report {expected_eefp_report.name}',
+                    )
+
     def _check_entry(tag: str, r: dict, check_ver: bool = True):
         rc = _recompute(r['tp'], r['fp'], r['tn'], r['fn'])
         for k, v in rc.items():
@@ -56,6 +83,9 @@ def verify(json_path: Path) -> int:
         chk(r['windows_strict_pure_ai_true'] == r['windows_total'], f'{tag} strict_pure_ai window mismatch')
         if check_ver:
             chk(r.get('eefp_artifact_version') == ARTIFACT_VER, f'{tag} eefp version mismatch')
+            if check_art_meta:
+                chk(r.get('eefp_artifact_sha256') == top_pkl_sha, f'{tag} eefp_artifact_sha256 mismatch')
+                chk(r.get('eefp_verified_onnx_sha256') == top_onnx_sha, f'{tag} eefp_verified_onnx_sha256 mismatch')
         for s in FORBIDDEN:
             chk(r['scorer_counts'].get(s, 0) == 0, f'{tag} forbidden attack scorer {s}')
         for sc, cnt in r['scorer_counts'].items():
@@ -106,8 +136,10 @@ def verify(json_path: Path) -> int:
 def main():
     ap = argparse.ArgumentParser(description='Verify V853_STRICT_PURE_AI_CLEAN_EEFP.json')
     ap.add_argument('--json', type=Path, default=DEFAULT_JSON)
+    ap.add_argument('--expected-artifact-mode', choices=['release', 'trained'], default=None)
+    ap.add_argument('--expected-eefp-report', type=Path, default=None)
     args = ap.parse_args()
-    sys.exit(verify(args.json))
+    sys.exit(verify(args.json, args.expected_artifact_mode, args.expected_eefp_report))
 
 
 if __name__ == '__main__':

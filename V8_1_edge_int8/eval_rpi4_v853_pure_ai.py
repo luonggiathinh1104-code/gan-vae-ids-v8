@@ -31,6 +31,7 @@ RUN_V8 = EDGE_ROOT / 'run_v8_edge.py'
 if str(EDGE_ROOT) not in sys.path:
     sys.path.insert(0, str(EDGE_ROOT))
 from exit_bucket_utils import EXIT_BUCKET_SCHEMA, canonical_exit_bucket
+from label_alignment import extract_lock_file_packets, read_and_align_predictions_csv
 
 FORBIDDEN_ATTACK_RULE_SCORERS = {'mqtt_behavior_context', 'risk_control_calibrated', 'diversity_mqtt_recheck'}
 BENIGN_HELPER_EXACT = {'session_quality_packet_control', 'empty_push_source', 'rtp_prior_reference'}
@@ -202,27 +203,26 @@ def main() -> int:
         pred_csv = run_dir / 'predictions.csv'
         pred_sha = _sha256(pred_csv)
 
-        preds, ex_list = [], []
-        sc_counts = collections.Counter()
-        with pred_csv.open('r', encoding='utf-8', newline='') as f:
-            rdr = csv.reader(f)
-            hdr = next(rdr)
-            i_atk, i_sc = hdr.index('operational_attack'), hdr.index('scorer')
-            for row in rdr:
-                preds.append(1 if int(row[i_atk]) == 1 else 0)
-                sc = row[i_sc]
-                sc_counts[sc] += 1
-                ex_list.append(canonical_exit_bucket(sc))
-
-        yp_all = np.asarray(preds, dtype=np.uint8)
-        ex_all = np.asarray(ex_list, dtype=np.uint8)
+        file_packets = extract_lock_file_packets(lock, expected_total=len(y_true), name=ds_name)
+        if len(file_packets) != len(pcaps):
+            raise ValueError(f'file_packets length mismatch ({ds_name}): {len(file_packets)} != {len(pcaps)}')
+        aligned = read_and_align_predictions_csv(
+            pred_csv,
+            y_true=y_true,
+            file_packets=file_packets,
+            pkt_tids=pkt_tids,
+            limit_per_file=args.limit_per_file,
+            num_pcaps=len(pcaps),
+            name=ds_name,
+            exit_bucket_fn=canonical_exit_bucket,
+        )
+        sc_counts = collections.Counter(aligned['scorers'])
+        yp_all = aligned['y_pred']
+        ex_all = aligned['exits']
+        yt_all = aligned['y_true']
+        tid_all = aligned['pkt_tids']
         n_em = len(yp_all)
-        yt_all = y_true[:n_em] if args.limit_per_file > 0 else y_true
-        tid_all = (pkt_tids[:n_em] if args.limit_per_file > 0 else pkt_tids) if pkt_tids is not None else None
-        if args.limit_per_file == 0 and n_em != len(y_true):
-            raise RuntimeError(f'Row mismatch {ds_name}: {n_em} != {len(y_true)}')
-
-        valid = yt_all != 255
+        valid = aligned['valid_mask']
         yt, yp, ex = yt_all[valid], yp_all[valid], ex_all[valid]
         res = _metrics(
             int(np.sum((yt == 1) & (yp == 1))),

@@ -30,6 +30,14 @@ on:
           - xai
           - t2-verify
           - verify-all
+      artifact_mode:
+        description: 'EEFP artifact mode (release = untouched released bundle; trained = outputs/eefp_strict_pure_ai_clean6_trained/artifact)'
+        required: false
+        default: 'release'
+        type: choice
+        options:
+          - release
+          - trained
 
 jobs:
   run-pipeline:
@@ -56,11 +64,18 @@ jobs:
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 
+      - name: Prepare isolated trained EEFP bundle (when artifact_mode=trained requires it)
+        if: ${{ inputs.artifact_mode == 'trained' && (inputs.stage == 'eval-v853-strict' || inputs.stage == 'verify-all') }}
+        run: |
+          echo "Preparing isolated trained EEFP artifact via train-t3 (release runtime stays untouched)..."
+          python run_pipeline.py --stage train-t3
+
       - name: Run pipeline stage
         run: |
           STAGE="${{ inputs.stage || 'quick' }}"
-          echo "Running pipeline stage: $STAGE"
-          python run_pipeline.py --stage "$STAGE"
+          ART_MODE="${{ inputs.artifact_mode || 'release' }}"
+          echo "Running pipeline stage: $STAGE (artifact-mode: $ART_MODE)"
+          python run_pipeline.py --stage "$STAGE" --artifact-mode "$ART_MODE"
 
       - name: Upload results and logs
         if: always()

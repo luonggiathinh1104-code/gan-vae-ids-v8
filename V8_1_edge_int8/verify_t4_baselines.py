@@ -175,6 +175,92 @@ def _make_mqtt_publish_frame(src_ip: str, sport: int, dst_ip: str, dport: int, p
     return bytes(eth)
 
 
+def _is_finite_pos(val) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val) and val > 0
+
+
+def validate_throughput_and_rss(r: dict) -> None:
+    """Enforce honest throughput/RSS contract:
+      - `peak_rss_mb` must always be finite and > 0.
+      - Only explicitly marked unmeasured adaptive variants (`*_adapt`,
+        `supervision='unsupervised_benign_only_adaptive'`,
+        `throughput_status='NOT_MEASURED_AT_COST_UNBENCHMARKED'`) may have `None`
+        model/end-to-end throughput, AND must NOT carry fabricated numeric speeds,
+        AND must carry a finite positive `base_model_end_to_end_pkt_s_ref`.
+      - All other variants (including all 11 measured base models) MUST have finite
+        positive `model_only_pkt_s_median` and `end_to_end_pkt_s_median`.
+    """
+    name = str(r.get('name', '<unknown>'))
+    if not _is_finite_pos(r.get('peak_rss_mb')):
+        raise AssertionError(f'{name}: invalid peak_rss_mb={r.get("peak_rss_mb")!r}')
+
+    is_unmeasured_adapt = (
+        name.endswith('_adapt')
+        and r.get('supervision') == 'unsupervised_benign_only_adaptive'
+        and r.get('throughput_status') == 'NOT_MEASURED_AT_COST_UNBENCHMARKED'
+    )
+    if is_unmeasured_adapt:
+        if r.get('model_only_pkt_s_median') is not None or r.get('end_to_end_pkt_s_median') is not None:
+            raise AssertionError(
+                f'{name}: marked NOT_MEASURED_AT_COST_UNBENCHMARKED but contains numeric throughput '
+                f'(model={r.get("model_only_pkt_s_median")!r}, e2e={r.get("end_to_end_pkt_s_median")!r})'
+            )
+        if not _is_finite_pos(r.get('base_model_end_to_end_pkt_s_ref')):
+            raise AssertionError(
+                f'{name}: invalid base_model_end_to_end_pkt_s_ref={r.get("base_model_end_to_end_pkt_s_ref")!r}'
+            )
+        return
+
+    if not _is_finite_pos(r.get('model_only_pkt_s_median')):
+        raise AssertionError(f'{name}: invalid model_only_pkt_s_median={r.get("model_only_pkt_s_median")!r}')
+    if not _is_finite_pos(r.get('end_to_end_pkt_s_median')):
+        raise AssertionError(f'{name}: invalid end_to_end_pkt_s_median={r.get("end_to_end_pkt_s_median")!r}')
+
+
+def check_throughput_validation_contract() -> None:
+    """Unit regression tests covering valid & invalid throughput/RSS payloads."""
+    good_base = {
+        'name': 'ae_q8_0',
+        'supervision': 'unsupervised_benign_only',
+        'model_only_pkt_s_median': 10000.0,
+        'end_to_end_pkt_s_median': 5000.0,
+        'peak_rss_mb': 150.0,
+    }
+    good_adapt = {
+        'name': 'ae_q8_0_adapt',
+        'supervision': 'unsupervised_benign_only_adaptive',
+        'throughput_status': 'NOT_MEASURED_AT_COST_UNBENCHMARKED',
+        'model_only_pkt_s_median': None,
+        'end_to_end_pkt_s_median': None,
+        'base_model_end_to_end_pkt_s_ref': 5000.0,
+        'peak_rss_mb': 150.0,
+    }
+    validate_throughput_and_rss(good_base)
+    validate_throughput_and_rss(good_adapt)
+
+    bad_cases = [
+        ('base_none_e2e', {**good_base, 'end_to_end_pkt_s_median': None}),
+        ('base_zero_e2e', {**good_base, 'end_to_end_pkt_s_median': 0.0}),
+        ('base_neg_model', {**good_base, 'model_only_pkt_s_median': -1.0}),
+        ('base_nan_e2e', {**good_base, 'end_to_end_pkt_s_median': float('nan')}),
+        ('base_inf_model', {**good_base, 'model_only_pkt_s_median': float('inf')}),
+        ('adapt_missing_status', {**good_adapt, 'throughput_status': None}),
+        ('adapt_wrong_status', {**good_adapt, 'throughput_status': 'MEASURED'}),
+        ('adapt_fabricated_e2e', {**good_adapt, 'end_to_end_pkt_s_median': 5000.0}),
+        ('adapt_missing_base_ref', {**good_adapt, 'base_model_end_to_end_pkt_s_ref': None}),
+        ('base_none_rss', {**good_base, 'peak_rss_mb': None}),
+        ('base_zero_rss', {**good_base, 'peak_rss_mb': 0.0}),
+    ]
+    for label, payload in bad_cases:
+        try:
+            validate_throughput_and_rss(payload)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError(f'Throughput contract failed to reject invalid case: {label}')
+    print(f'[PASS] Throughput/NOT_MEASURED contract unit tests passed (2 valid, {len(bad_cases)} invalid rejected)')
+
+
 def check_synthetic_locked_eval(models_dir: Path):
     with tempfile.TemporaryDirectory(prefix='t4_verify_') as tmp:
         tmp_dir = Path(tmp)
@@ -270,8 +356,7 @@ def check_synthetic_locked_eval(models_dir: Path):
                 v = ov[auc_k]
                 if v is None or not (0.0 <= v <= 1.0):
                     raise AssertionError(f'{r["name"]}: invalid {auc_k}={v}')
-            if r['model_only_pkt_s_median'] <= 0 or r['end_to_end_pkt_s_median'] <= 0 or r['peak_rss_mb'] <= 0:
-                raise AssertionError(f'{r["name"]}: non-positive speed/RSS')
+            validate_throughput_and_rss(r)
         print('[PASS] End-to-end synthetic locked evaluation & CM/AUC/power checks passed')
 
 
@@ -282,6 +367,7 @@ def main():
     args = p.parse_args()
 
     check_ast_contracts()
+    check_throughput_validation_contract()
 
     models_dir = args.models_dir.resolve()
     if args.quick_smoke or not (models_dir / 'T4_MODELS_MANIFEST.json').is_file():

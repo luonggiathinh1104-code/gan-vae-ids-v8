@@ -56,8 +56,8 @@ Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hi
 
 Repo có sẵn **2 workflow**:
 - **`Run GAN-VAE IDS Pipeline`** (chạy từng giai đoạn riêng lẻ hoặc `quick`/`all`): mở tab **Actions** → **Run GAN-VAE IDS Pipeline** → **Run workflow** → chọn 1 trong **15 stage** (`quick`, `all`, `train-base`, `export-q8`, `train-t3`, `train-t4`, `eval-4ds`, `eval-t4-blind`, `eval-t4-baselines`, `eval-t5`, `eval-t8`, `eval-t9`, `xai`, `t2-verify`, `verify-all`).
-- **`Full End-to-End Pipeline (Train -> Export -> Eval)`** (hai luồng **độc lập** để giữ nguyên checkpoint đóng băng):
-  1. **Luồng tái lập từ checkpoint đóng băng:** `export-q8` đọc `checkpoints/source_v8_eefp/runtime/runtime_bundle.joblib` → xuất ONNX FP32/Q8_0 → `train-t3` → `train-t4` → 6 job đánh giá song song → `verify-all`.
+- **`Full End-to-End Pipeline (Train -> Export -> Eval)`** (hai luồng **độc lập** để giữ nguyên checkpoint và trọng số phát hành):
+  1. **Luồng tái lập & kiểm định từ checkpoint/bộ phát hành:** `export-q8` đọc `checkpoints/source_v8_eefp/runtime/runtime_bundle.joblib` → xuất ONNX FP32/Q8_0 → `train-t3` (xuất riêng vào `outputs/eefp_strict_pure_ai_clean6_trained/artifact/`, không ghi đè bộ phát hành) → `train-t4` → đánh giá song song (`eval-v853-strict` chạy cả `--artifact-mode release` lẫn `--artifact-mode trained` sang 2 thư mục tách biệt) → `verify-all` cho cả `release` và `trained` + `verify_git_locked_bytes.py` + `verify_release_vs_trained_split.py`.
   2. **Luồng thực hành huấn luyện mô hình cơ sở:** `train-base` huấn luyện độc lập và lưu `outputs/base_ganvae_trained/model.joblib` (KHÔNG tự động nạp sang `export-q8` để tránh ghi đè trọng số/ngưỡng lịch sử).
 
 Xem log trực tiếp trên máy Linux của GitHub; khi chạy xong, tải file báo cáo (`.md`, `.json`, `.csv`, `.png`, `.pdf`) tại mục **Artifacts** cuối trang.
@@ -84,19 +84,24 @@ pip install -r requirements.txt
 python run_pipeline.py --stage quick
 ```
 
-- **Luồng 1 — Tái lập từ trọng số phát hành:** chạy `python run_pipeline.py --stage verify-all` hoặc `--stage eval-v853-strict`.
-- **Luồng 2 — Huấn luyện lại WinDisjoint EEFP từ đầu:** chạy `python run_pipeline.py --stage train-t3` (xuất ra `outputs/eefp_strict_pure_ai_clean6_trained/`, cài đặt vào cả `V8_1_edge_int8/` & `V8_1Exp/`, và tự động kiểm tra SHA-256 tệp `.pkl` + 2 đầu ONNX FP32 thực sự được `run_v8_edge.py` nạp khi suy luận).
+- **Luồng 1 — Đánh giá & xác minh bộ phát hành (`--artifact-mode release`, mặc định):** giữ nguyên `runtime/artifacts/eefp_strict_pure_ai/` (có `MANIFEST.json` khóa SHA-256 `.pkl` + 4 ONNX). Chạy `python run_pipeline.py --stage eval-v853-strict --artifact-mode release` (xuất `outputs/eval_v853_strict_windisjoint/`) và `python run_pipeline.py --stage verify-all --artifact-mode release` *(không yêu cầu huấn luyện lại)*.
+- **Luồng 2 — Huấn luyện, đánh giá & xác minh bộ vừa huấn luyện (`--artifact-mode trained`):**
+  - Mặc định `python run_pipeline.py --stage train-t3` lưu trọng số mới + `MANIFEST.json` + báo cáo vào thư mục riêng **`outputs/eefp_strict_pure_ai_clean6_trained/`** (`artifact/`), **KHÔNG** ghi đè `runtime/artifacts/eefp_strict_pure_ai/`, và kiểm tra nạp runtime trực tiếp qua `--eefp-model`.
+  - Chỉ truyền thêm **`--install-trained-runtime`** (opt-in) khi chủ đích thay thế bộ runtime phát hành trong cả `V8_1_edge_int8/` & `V8_1Exp/`.
+  - Đánh giá bộ vừa huấn luyện: `python run_pipeline.py --stage eval-v853-strict --artifact-mode trained` (bắt buộc truyền tường minh `--eefp-model` & `--eefp-report`, kiểm tra SHA-256 `.pkl`/ONNX thực sự được nạp, **không fallback im lặng về release**, ghi `artifact_mode` + hash vào `outputs/eval_v853_strict_windisjoint_trained/V853_STRICT_PURE_AI_CLEAN_EEFP.json`).
+  - Xác minh bộ vừa huấn luyện: `python run_pipeline.py --stage verify-all --artifact-mode trained`.
 
 ### Các giai đoạn đầy đủ (từ train tới cuối)
 
 ```bash
 python run_pipeline.py --stage train-base         # 1. Train GAN-VAE benign-only từ đầu
 python run_pipeline.py --stage export-q8          # 2. Xuất ONNX FP32 & nén trọng số Q8_0 (W8A32)
-python run_pipeline.py --stage train-t3           # 3. Huấn luyện, kiểm toán SHA-256 & nạp WinDisjoint 6-Split EEFP mới
+python run_pipeline.py --stage train-t3           # 3. Huấn luyện WinDisjoint 6-Split EEFP vào outputs/eefp_strict_pure_ai_clean6_trained/artifact (opt-in: --install-trained-runtime)
 python run_pipeline.py --stage train-t3-legacy    # 3b. (Chỉ lịch sử) Huấn luyện T3 Conformal+LTT 20261217 cũ
 python run_pipeline.py --stage train-t4           # 4. Train lại 11 mô hình đối chứng T4
 python run_pipeline.py --stage eval-4ds           # 5. Đánh giá 4 dataset (legacy int8_ptq_mixed)
-python run_pipeline.py --stage eval-v853-strict   # 5b. Đánh giá chính thức V8.5.3 FP32 512/10s --at-v2 WinDisjoint (in-repo: 4DS + exp_1_3 + t4_blind_8h)
+python run_pipeline.py --stage eval-v853-strict --artifact-mode release  # 5b. Đánh giá bộ phát hành -> outputs/eval_v853_strict_windisjoint/
+python run_pipeline.py --stage eval-v853-strict --artifact-mode trained  # 5c. Đánh giá bộ vừa train -> outputs/eval_v853_strict_windisjoint_trained/
 python run_pipeline.py --stage eval-t4-blind      # 6. Giải nén & đánh giá tập mù độc lập t4_blind_8h (1,237,447 gói, khóa SHA-256)
 python run_pipeline.py --stage eval-t4-baselines  # 7. Benchmark 11 mô hình T4 trên cả 4DS & t4_blind_8h
 python run_pipeline.py --stage eval-t5            # 8. T5: cProfile breakdown, stress throughput & latency p50/p95/p99
@@ -104,7 +109,7 @@ python run_pipeline.py --stage eval-t8            # 9. T8: Độ nhạy AT, đ�
 python run_pipeline.py --stage eval-t9            # 10. T9: Pareto cửa sổ - độ trễ - F1
 python run_pipeline.py --stage xai                # 11. V8_1Exp: Kiểm thử parity & XAI định lượng
 python run_pipeline.py --stage t2-verify          # 12. Kiểm thử bộ công cụ Testbed Pi 4
-python run_pipeline.py --stage verify-all         # 13. Chạy toàn bộ bộ kiểm định (T2/T3/T4/T5/T7/T12/XAI/SLL2/AT)
+python run_pipeline.py --stage verify-all --artifact-mode release        # 13. Kiểm định toàn bộ + hồi quy (label_alignment, bundle_integrity, eval_artifact_mode, git_locked_bytes; thêm --include-retrain-split-test để chạy cả verify_release_vs_trained_split.py)
 python run_pipeline.py --stage all                # 14. Chạy trọn chuỗi từ train -> export -> eval -> verify-all
 ```
 

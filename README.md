@@ -2,6 +2,10 @@
 
 [![Run GAN-VAE IDS Pipeline](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml/badge.svg)](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml)
 
+> **CHỈ DẪN TẢI & SỬ DỤNG CHÍNH THỨC (Tránh tải nhầm bản cũ):**
+> - **Phiên bản chính thức mới nhất:** **[`dual_v531/`](dual_v531/)** (tag **`v5.3.1-dual-final`**) — gồm trọn bộ runtime suy luận biên (`dual_v531/ids.py`), trọng số đóng băng ONNX `FP32` & `Q8_0 W8A32` (`dual_v531/artifacts/`), và mã huấn luyện/hiệu chuẩn đầy đủ (`dual_v531/research/`).
+> - **Các thư mục `V8_1_edge_int8/`, `training/`, `checkpoints/`, `run_pipeline.py` và các tag `v8.5.3-*` là BẢN CŨ (`DEPRECATED`)** chỉ giữ lại làm đối chứng lịch sử cho báo cáo Nhận xét lần 2 & lần 3 — **KHÔNG dùng để triển khai**.
+
 ---
 
 ## Phiên bản chính thức mới nhất — `Dual V5.3.1 Deployment Clean` (`dual_v531/`)

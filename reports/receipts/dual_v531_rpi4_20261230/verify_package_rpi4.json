@@ -1,0 +1,27 @@
+{
+  "schema_version": "dual_v531_verify_package_v1",
+  "passed": true,
+  "host": {
+    "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+    "machine": "aarch64",
+    "python": "3.13.5",
+    "numpy": "2.1.3",
+    "scipy": "1.15.3",
+    "onnxruntime": "1.20.1"
+  },
+  "files_verified": 26,
+  "ast_files_checked": 9,
+  "ast_violations": 0,
+  "deployment_modes": [
+    "kish-dual-joint",
+    "kish-dual-ee-s2"
+  ],
+  "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+  "tau_kjoint": 7.843106499064831,
+  "memory_probe": {
+    "peak_rss_mib": 97.445,
+    "current_rss_mib": 97.445,
+    "ru_maxrss_mib": 97.273,
+    "peak_rss_source": "linux_proc_VmHWM"
+  }
+}

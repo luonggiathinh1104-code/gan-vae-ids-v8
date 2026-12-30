@@ -1,0 +1,50 @@
+{
+  "exp_1_1b__fp32__kish-dual-joint": {
+    "packets": 13012,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 4.366656756182863e-06
+  },
+  "exp_1_1b__fp32__kish-dual-ee-s2": {
+    "packets": 13012,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 4.36665933767344e-06
+  },
+  "exp_1_1b__q8_0_w8a32__kish-dual-joint": {
+    "packets": 13012,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 3.405108439213933e-06
+  },
+  "exp_1_1b__q8_0_w8a32__kish-dual-ee-s2": {
+    "packets": 13012,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 3.4051008195312704e-06
+  },
+  "exp_1_3__fp32__kish-dual-joint": {
+    "packets": 194883,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 4.002746513798172e-06
+  },
+  "exp_1_3__fp32__kish-dual-ee-s2": {
+    "packets": 194883,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 3.970274892850512e-06
+  },
+  "exp_1_3__q8_0_w8a32__kish-dual-joint": {
+    "packets": 194883,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 2.822862746221233e-06
+  },
+  "exp_1_3__q8_0_w8a32__kish-dual-ee-s2": {
+    "packets": 194883,
+    "pred_diff": 0,
+    "exit_diff": 0,
+    "max_score_abs_diff": 2.846626874664082e-06
+  }
+}

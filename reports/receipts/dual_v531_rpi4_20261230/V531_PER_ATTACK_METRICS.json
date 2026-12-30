@@ -1,0 +1,522 @@
+{
+  "q80_ee_s2": {
+    "t4_blind_8h": {
+      "tp": 698205,
+      "fp": 9661,
+      "tn": 529581,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 0.017915889340963796,
+      "prec": 0.9863519366659792,
+      "f1": 0.9931290809639058,
+      "mcc": 0.9842157103589773,
+      "macro_recall": 1.0,
+      "per_attack_type": {
+        "type_1": {
+          "tid": 1,
+          "packets": 62980,
+          "tp": 62980,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_2": {
+          "tid": 2,
+          "packets": 40431,
+          "tp": 40431,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_3": {
+          "tid": 3,
+          "packets": 46816,
+          "tp": 46816,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_4": {
+          "tid": 4,
+          "packets": 92498,
+          "tp": 92498,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_5": {
+          "tid": 5,
+          "packets": 8609,
+          "tp": 8609,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_6": {
+          "tid": 6,
+          "packets": 68483,
+          "tp": 68483,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_7": {
+          "tid": 7,
+          "packets": 8799,
+          "tp": 8799,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_8": {
+          "tid": 8,
+          "packets": 369589,
+          "tp": 369589,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "lock_keys": [
+        "created_at_utc",
+        "locked_before_first_model_run",
+        "policy",
+        "total_packets",
+        "total_flows",
+        "attack_packets_by_type",
+        "attack_type_table",
+        "flows_by_type",
+        "inputs_pcaps",
+        "artifacts"
+      ]
+    },
+    "exp_1_3": {
+      "tp": 171336,
+      "fp": 1886,
+      "tn": 20769,
+      "fn": 892,
+      "rec": 0.9948208189144623,
+      "fpr": 0.083248730964467,
+      "prec": 0.9891122374756093,
+      "f1": 0.99195831524099,
+      "mcc": 0.9295744015995066,
+      "macro_recall": 0.9895711491644624,
+      "per_attack_type": {
+        "type_1": {
+          "tid": 1,
+          "packets": 12695,
+          "tp": 12474,
+          "fn": 221,
+          "recall": 0.9825915714848366
+        },
+        "type_2": {
+          "tid": 2,
+          "packets": 9045,
+          "tp": 8906,
+          "fn": 139,
+          "recall": 0.9846323935876174
+        },
+        "type_3": {
+          "tid": 3,
+          "packets": 10437,
+          "tp": 10264,
+          "fn": 173,
+          "recall": 0.9834243556577561
+        },
+        "type_4": {
+          "tid": 4,
+          "packets": 27273,
+          "tp": 27273,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_5": {
+          "tid": 5,
+          "packets": 2168,
+          "tp": 2143,
+          "fn": 25,
+          "recall": 0.9884686346863468
+        },
+        "type_6": {
+          "tid": 6,
+          "packets": 14813,
+          "tp": 14479,
+          "fn": 334,
+          "recall": 0.9774522378991426
+        },
+        "type_7": {
+          "tid": 7,
+          "packets": 2891,
+          "tp": 2891,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_8": {
+          "tid": 8,
+          "packets": 92906,
+          "tp": 92906,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "lock_keys": [
+        "created_at_utc",
+        "experiment",
+        "locked_before_first_model_run",
+        "policy",
+        "datalinks",
+        "loopback_packets",
+        "same_ip_overlap_verified",
+        "overlapping_lan_ips",
+        "time_tolerance_seconds",
+        "total_packets",
+        "total_flows",
+        "reused_5tuple_segments",
+        "benign_mqtt_logged_packets",
+        "benign_background_packets",
+        "attack_packets"
+      ]
+    },
+    "exp_1_2b": {
+      "tp": 156752,
+      "fp": 251,
+      "tn": 14220,
+      "fn": 7612,
+      "rec": 0.953688155557178,
+      "fpr": 0.01734503489738097,
+      "prec": 0.9984013044336733,
+      "f1": 0.975532646475836,
+      "mcc": 0.7799861837818809,
+      "macro_recall": 0.9122139691214437,
+      "per_attack_type": {
+        "type_1": {
+          "tid": 1,
+          "packets": 12516,
+          "tp": 11980,
+          "fn": 536,
+          "recall": 0.9571748162352189
+        },
+        "type_2": {
+          "tid": 2,
+          "packets": 7776,
+          "tp": 7603,
+          "fn": 173,
+          "recall": 0.9777520576131687
+        },
+        "type_3": {
+          "tid": 3,
+          "packets": 11517,
+          "tp": 4963,
+          "fn": 6554,
+          "recall": 0.4309281931058435
+        },
+        "type_4": {
+          "tid": 4,
+          "packets": 22691,
+          "tp": 22691,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_5": {
+          "tid": 5,
+          "packets": 2102,
+          "tp": 2004,
+          "fn": 98,
+          "recall": 0.9533777354900095
+        },
+        "type_6": {
+          "tid": 6,
+          "packets": 11663,
+          "tp": 11412,
+          "fn": 251,
+          "recall": 0.9784789505273086
+        },
+        "type_7": {
+          "tid": 7,
+          "packets": 2379,
+          "tp": 2379,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "type_8": {
+          "tid": 8,
+          "packets": 93720,
+          "tp": 93720,
+          "fn": 0,
+          "recall": 1.0
+        }
+      },
+      "lock_keys": [
+        "created_at_utc",
+        "locked_before_first_model_run",
+        "policy",
+        "total_packets",
+        "total_flows",
+        "attack_packets_by_type",
+        "attack_type_table",
+        "flows_by_type",
+        "inputs_pcaps",
+        "artifacts"
+      ]
+    },
+    "exp_1_1b": {
+      "tp": 0,
+      "fp": 335,
+      "tn": 12677,
+      "fn": 0,
+      "rec": null,
+      "fpr": 0.025745465723947127,
+      "prec": 0.0,
+      "f1": null,
+      "mcc": null,
+      "macro_recall": null,
+      "per_attack_type": {},
+      "lock_keys": [
+        "created_at_utc",
+        "locked_before_first_model_run",
+        "policy",
+        "total_packets",
+        "total_flows",
+        "attack_packets_by_type",
+        "attack_type_table",
+        "flows_by_type",
+        "inputs_pcaps",
+        "artifacts"
+      ]
+    },
+    "edge": {
+      "tp": 200000,
+      "fp": 17613,
+      "tn": 182387,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 0.088065,
+      "prec": 0.9190627398179336,
+      "f1": 0.9578245887939312,
+      "mcc": 0.9154919331353321,
+      "macro_recall": 1.0,
+      "per_attack_type": {
+        "P10": {
+          "packets": 50000,
+          "tp": 50000,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P11": {
+          "packets": 50000,
+          "tp": 50000,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P12": {
+          "packets": 50000,
+          "tp": 50000,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P13": {
+          "packets": 50000,
+          "tp": 50000,
+          "fn": 0,
+          "recall": 1.0
+        }
+      }
+    },
+    "mqttset": {
+      "tp": 85240,
+      "fp": 3892,
+      "tn": 196108,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 0.01946,
+      "prec": 0.9563344253466768,
+      "f1": 0.9776799027366779,
+      "mcc": 0.9683615840322409,
+      "macro_recall": 1.0,
+      "per_attack_type": {
+        "P1": {
+          "packets": 14501,
+          "tp": 14501,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P2": {
+          "packets": 10924,
+          "tp": 10924,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P3": {
+          "packets": 613,
+          "tp": 613,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P4": {
+          "packets": 50000,
+          "tp": 50000,
+          "fn": 0,
+          "recall": 1.0
+        },
+        "P5": {
+          "packets": 9202,
+          "tp": 9202,
+          "fn": 0,
+          "recall": 1.0
+        }
+      }
+    },
+    "mqtt_ids2020_260k": {
+      "tp": 104832,
+      "fp": 998,
+      "tn": 141248,
+      "fn": 8446,
+      "rec": 0.9254400677978072,
+      "fpr": 0.007016014510074097,
+      "prec": 0.9905697817254087,
+      "f1": 0.956897968125308,
+      "mcc": 0.9262526685462981,
+      "macro_recall": 0.9507618547883429,
+      "per_attack_type": {
+        "P1": {
+          "packets": 49892,
+          "tp": 48021,
+          "fn": 1871,
+          "recall": 0.9624989978353243
+        },
+        "P2": {
+          "packets": 12705,
+          "tp": 12646,
+          "fn": 59,
+          "recall": 0.9953561589925226
+        },
+        "P3": {
+          "packets": 2991,
+          "tp": 2933,
+          "fn": 58,
+          "recall": 0.980608492143096
+        },
+        "P4": {
+          "packets": 47690,
+          "tp": 41232,
+          "fn": 6458,
+          "recall": 0.8645837701824282
+        }
+      }
+    },
+    "gothx_v1": {
+      "tp": 98462,
+      "fp": 5811,
+      "tn": 194189,
+      "fn": 99,
+      "rec": 0.9989955459055813,
+      "fpr": 0.029055,
+      "prec": 0.944271287869343,
+      "f1": 0.9708628730883383,
+      "mcc": 0.9567616069272598,
+      "macro_recall": 0.9716224605156265,
+      "per_attack_type": {
+        "P1": {
+          "packets": 1093,
+          "tp": 1001,
+          "fn": 92,
+          "recall": 0.9158279963403476
+        },
+        "P2": {
+          "packets": 7287,
+          "tp": 7280,
+          "fn": 7,
+          "recall": 0.9990393852065321
+        },
+        "P3": {
+          "packets": 90181,
+          "tp": 90181,
+          "fn": 0,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "all_attack_baseline": {
+    "t4_blind_8h": {
+      "tp": 698205,
+      "fp": 539242,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.5642302256177436,
+      "f1": 0.7214158330113057,
+      "mcc": null
+    },
+    "exp_1_3": {
+      "tp": 172228,
+      "fp": 22655,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.8837507632784799,
+      "f1": 0.9382884195788195,
+      "mcc": null
+    },
+    "exp_1_2b": {
+      "tp": 164364,
+      "fp": 14471,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.9190818352112282,
+      "f1": 0.9578349587265698,
+      "mcc": null
+    },
+    "exp_1_1b": {
+      "tp": 0,
+      "fp": 13012,
+      "tn": 0,
+      "fn": 0,
+      "rec": null,
+      "fpr": 1.0,
+      "prec": 0.0,
+      "f1": null,
+      "mcc": null
+    },
+    "edge": {
+      "tp": 200000,
+      "fp": 200000,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.5,
+      "f1": 0.6666666666666666,
+      "mcc": null
+    },
+    "mqttset": {
+      "tp": 85240,
+      "fp": 200000,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.29883606787266864,
+      "f1": 0.46015979270136037,
+      "mcc": null
+    },
+    "mqtt_ids2020_260k": {
+      "tp": 113278,
+      "fp": 142246,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.4433164790782862,
+      "f1": 0.6143025254743738,
+      "mcc": null
+    },
+    "gothx_v1": {
+      "tp": 98561,
+      "fp": 200000,
+      "tn": 0,
+      "fn": 0,
+      "rec": 1.0,
+      "fpr": 1.0,
+      "prec": 0.3301201429523615,
+      "f1": 0.49637642840235496,
+      "mcc": null
+    }
+  }
+}

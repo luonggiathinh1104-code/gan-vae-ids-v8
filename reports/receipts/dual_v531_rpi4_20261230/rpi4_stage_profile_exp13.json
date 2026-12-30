@@ -1,0 +1,48 @@
+{
+  "exp_1_3_q80_ee_off": {
+    "packets": 194883,
+    "total_s": 17.4458,
+    "dec_rows": 194883,
+    "stages_s": {
+      "pcap_read_parse": 4.2477,
+      "feat_extract": 8.212,
+      "onnx_stage1": 0.4703,
+      "flow_graph": 0.6146,
+      "onnx_tail": 0.6051,
+      "onnx_decoder": 0.923,
+      "at_scoring_update": 2.0615
+    },
+    "stages_pct": {
+      "pcap_read_parse": 24.35,
+      "feat_extract": 47.07,
+      "onnx_stage1": 2.7,
+      "flow_graph": 3.52,
+      "onnx_tail": 3.47,
+      "onnx_decoder": 5.29,
+      "at_scoring_update": 11.82
+    }
+  },
+  "exp_1_3_q80_ee_s2": {
+    "packets": 194883,
+    "total_s": 16.5023,
+    "dec_rows": 45401,
+    "stages_s": {
+      "pcap_read_parse": 4.2233,
+      "feat_extract": 8.3092,
+      "onnx_stage1": 0.4773,
+      "flow_graph": 0.6331,
+      "onnx_tail": 0.5998,
+      "onnx_decoder": 0.253,
+      "at_scoring_update": 1.6967
+    },
+    "stages_pct": {
+      "pcap_read_parse": 25.59,
+      "feat_extract": 50.35,
+      "onnx_stage1": 2.89,
+      "flow_graph": 3.84,
+      "onnx_tail": 3.63,
+      "onnx_decoder": 1.53,
+      "at_scoring_update": 10.28
+    }
+  }
+}

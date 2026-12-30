@@ -1,0 +1,88 @@
+{
+  "schema_version": "dual_v531_pc_build_summary_v1",
+  "created_at_utc": "2026-12-30T12:40:57.702523+00:00",
+  "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+  "release_lock_sha256": "f031d868d84fa0aa9ce3f79d9d373d524ecdb1eac7451996feba00a30d93a831",
+  "zip_path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\dual_v531_deploy_clean_20261230_1938\\release\\DUAL_V531_RPI4_CLEAN.zip",
+  "zip_bytes": 273891,
+  "zip_sha256": "3cc1814bdb6759661bad12f7a433de8b31bf6278c6cf450733550399cc58adc8",
+  "verify_package_pc": {
+    "schema_version": "dual_v531_verify_package_v1",
+    "passed": true,
+    "host": {
+      "platform": "Windows-10-10.0.26100-SP0",
+      "machine": "AMD64",
+      "python": "3.9.4",
+      "numpy": "2.0.2",
+      "scipy": "1.13.1",
+      "onnxruntime": "1.19.2"
+    },
+    "files_verified": 26,
+    "ast_files_checked": 9,
+    "ast_violations": 0,
+    "deployment_modes": [
+      "kish-dual-joint",
+      "kish-dual-ee-s2"
+    ],
+    "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+    "tau_kjoint": 7.843106499064831,
+    "memory_probe": {
+      "peak_rss_mib": 76.305,
+      "current_rss_mib": 76.086,
+      "ru_maxrss_mib": null,
+      "peak_rss_source": "win32_PeakWorkingSetSize"
+    }
+  },
+  "parity_vs_v53": {
+    "exp_1_1b__fp32__kish-dual-joint": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 77.543,
+      "wall_s": 0.3476
+    },
+    "exp_1_1b__fp32__kish-dual-ee-s2": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 77.758,
+      "wall_s": 0.3967
+    },
+    "exp_1_1b__q8_0_w8a32__kish-dual-joint": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 78.137,
+      "wall_s": 0.3492
+    },
+    "exp_1_1b__q8_0_w8a32__kish-dual-ee-s2": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 77.66,
+      "wall_s": 0.3512
+    },
+    "exp_1_3__fp32__kish-dual-joint": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 95.906,
+      "wall_s": 4.0403
+    },
+    "exp_1_3__fp32__kish-dual-ee-s2": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 95.598,
+      "wall_s": 3.7423
+    },
+    "exp_1_3__q8_0_w8a32__kish-dual-joint": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 94.977,
+      "wall_s": 2.6447
+    },
+    "exp_1_3__q8_0_w8a32__kish-dual-ee-s2": {
+      "bit_exact": true,
+      "max_diff": 0.0,
+      "peak_rss_mib": 95.512,
+      "wall_s": 2.3915
+    }
+  },
+  "ckpt_22500_parity": true,
+  "elapsed_seconds": 29.459
+}

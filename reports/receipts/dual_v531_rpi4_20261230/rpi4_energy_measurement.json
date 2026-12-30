@@ -1,0 +1,47 @@
+{
+  "schema_version": "dual_v531_rpi4_energy_v1",
+  "date_local": "2026-12-30",
+  "meter_hardware": "KOWSI USB-C Power Meter (in-line on RPi4 Power-In USB-C)",
+  "photo_evidence": "D:\\DATN(1)\\DATN\\\u0110ATN\\V8_1_edge_int8\\outputs\\dual_v531_deploy_clean_20261230_1938\\rpi4_results\\kowsi_power_meter_q80_ee_s2.jpg",
+  "photo_sha256": "269c433e5050889d037c3fba499cc679b40bdc0d29047615868d93cbbc11de98",
+  "meter_readings": {
+    "p_idle_w_range": [
+      3.0,
+      3.4
+    ],
+    "p_idle_w_midpoint": 3.2,
+    "p_load_voltage_v": 5.363,
+    "p_load_current_a": 0.848,
+    "p_load_instantaneous_w": 4.549,
+    "meter_cumulative_timer_s": 63,
+    "meter_cumulative_mah": 14,
+    "meter_cumulative_mwh": 75,
+    "meter_cumulative_joules_63s": 270.0,
+    "meter_cumulative_avg_w_63s": 4.286
+  },
+  "rpi4_load_run": {
+    "precision": "q8_0_w8a32",
+    "mode": "kish-dual-ee-s2",
+    "iterations": 4,
+    "total_packets": 779532,
+    "elapsed_seconds": 72.1121,
+    "avg_throughput_pkt_s": 10810.01,
+    "temp_start_c": 38.46,
+    "temp_end_c": 43.82
+  },
+  "energy_per_packet": {
+    "total_board_j_per_pkt": 0.0004208136717727366,
+    "total_board_mj_per_pkt": 0.4208,
+    "total_board_uj_per_pkt": 420.81,
+    "delta_ids_w_range": [
+      1.149,
+      1.549
+    ],
+    "delta_ids_w_midpoint": 1.349,
+    "delta_ids_mj_per_pkt_range": [
+      0.1063,
+      0.1433
+    ],
+    "delta_ids_mj_per_pkt_midpoint": 0.1248
+  }
+}

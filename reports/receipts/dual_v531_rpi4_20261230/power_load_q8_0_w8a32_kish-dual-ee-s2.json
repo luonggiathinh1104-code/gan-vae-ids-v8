@@ -1,0 +1,10 @@
+{
+  "precision": "q8_0_w8a32",
+  "mode": "kish-dual-ee-s2",
+  "iterations": 4,
+  "total_packets": 779532,
+  "elapsed_seconds": 72.1121,
+  "avg_throughput_pkt_s": 10810.01,
+  "temp_start_c": 38.46,
+  "temp_end_c": 43.82
+}

@@ -1,0 +1,322 @@
+{
+  "schema_version": "p25_multiseed_v531_v1",
+  "seeds": [
+    104,
+    202,
+    303
+  ],
+  "datasets": [
+    "t4_blind_8h",
+    "exp_1_3"
+  ],
+  "precision": "q8_0_w8a32",
+  "mode": "kish-dual-ee-s2",
+  "slice_mode": "full",
+  "elapsed_total_seconds": 729.65,
+  "per_seed": [
+    {
+      "seed": 104,
+      "aug_seed": 20261230,
+      "best_epoch": 30,
+      "epochs_run": 40,
+      "best_dev_selection_obj": 0.00015838580490270442,
+      "dev_mse_phys": 6.357477307319641e-05,
+      "dev_latent_active_dims": 48,
+      "selected_eig_floor_flow": 0.1,
+      "tau_kjoint": 7.902150995124662,
+      "audit_n2_holdout_fpr": 0.008659896579652358,
+      "manifest_sha256": "5ea8f9f35cfde8ac87341ab6fac116565f6db8803502071a2bb80f0dcf279aa5",
+      "predictions_lock_sha256": "289350cd48a9d98d4184bd443d01f7666e48b68ef839a6f05c4d0cfb78fcc1ce",
+      "datasets": {
+        "t4_blind_8h": {
+          "tp": 698205,
+          "fp": 9690,
+          "tn": 529552,
+          "fn": 0,
+          "f1": 0.993109,
+          "fpr": 0.01797,
+          "recall": 1.0,
+          "mcc": 0.984169,
+          "macro_recall": 1.0,
+          "decoder_skip_rate": 0.571071
+        },
+        "exp_1_3": {
+          "tp": 171412,
+          "fp": 1910,
+          "tn": 20745,
+          "fn": 816,
+          "f1": 0.992111,
+          "fpr": 0.084308,
+          "recall": 0.995262,
+          "mcc": 0.930827,
+          "macro_recall": 0.990452,
+          "decoder_skip_rate": 0.775009
+        }
+      }
+    },
+    {
+      "seed": 202,
+      "aug_seed": 20261432,
+      "best_epoch": 57,
+      "epochs_run": 60,
+      "best_dev_selection_obj": 0.00014525765522617346,
+      "dev_mse_phys": 5.8507345616817474e-05,
+      "dev_latent_active_dims": 48,
+      "selected_eig_floor_flow": 0.1,
+      "tau_kjoint": 8.293661474223912,
+      "audit_n2_holdout_fpr": 0.009407513550557597,
+      "manifest_sha256": "d859d41c97558675cf12dd9b26333d0b8c1bb097643b3e1877b064f8b04e0ba0",
+      "predictions_lock_sha256": "a58cc392dbea410785f2eb470be49271b602d63d6595745dbc853ae93bd1a9a9",
+      "datasets": {
+        "t4_blind_8h": {
+          "tp": 698205,
+          "fp": 8392,
+          "tn": 530850,
+          "fn": 0,
+          "f1": 0.994026,
+          "fpr": 0.015563,
+          "recall": 1.0,
+          "mcc": 0.986279,
+          "macro_recall": 1.0,
+          "decoder_skip_rate": 0.570251
+        },
+        "exp_1_3": {
+          "tp": 171206,
+          "fp": 799,
+          "tn": 21856,
+          "fn": 1022,
+          "f1": 0.99471,
+          "fpr": 0.035268,
+          "recall": 0.994066,
+          "mcc": 0.954732,
+          "macro_recall": 0.986089,
+          "decoder_skip_rate": 0.78229
+        }
+      }
+    },
+    {
+      "seed": 303,
+      "aug_seed": 20261533,
+      "best_epoch": 33,
+      "epochs_run": 43,
+      "best_dev_selection_obj": 0.00013363134696066267,
+      "dev_mse_phys": 5.091382140914599e-05,
+      "dev_latent_active_dims": 48,
+      "selected_eig_floor_flow": 0.15,
+      "tau_kjoint": 7.773856422492334,
+      "audit_n2_holdout_fpr": 0.010508171868834756,
+      "manifest_sha256": "e90a6502f147f49f1305b27e5b9dee6860645cf211fb6f01258b23bd346f778f",
+      "predictions_lock_sha256": "e315bc4f0966e2b3606920e2bdd1983d26acaefa6f039233060d205b782305fc",
+      "datasets": {
+        "t4_blind_8h": {
+          "tp": 698205,
+          "fp": 9032,
+          "tn": 530210,
+          "fn": 0,
+          "f1": 0.993574,
+          "fpr": 0.016749,
+          "recall": 1.0,
+          "mcc": 0.985238,
+          "macro_recall": 1.0,
+          "decoder_skip_rate": 0.571148
+        },
+        "exp_1_3": {
+          "tp": 171931,
+          "fp": 2094,
+          "tn": 20561,
+          "fn": 297,
+          "f1": 0.993095,
+          "fpr": 0.09243,
+          "recall": 0.998276,
+          "mcc": 0.939174,
+          "macro_recall": 0.99702,
+          "decoder_skip_rate": 0.847462
+        }
+      }
+    }
+  ],
+  "aggregate_mean_sd": {
+    "best_epoch": {
+      "mean": 40.0,
+      "sd": 14.798649,
+      "min": 30.0,
+      "max": 57.0,
+      "values": [
+        30.0,
+        57.0,
+        33.0
+      ]
+    },
+    "dev_mse_phys": {
+      "mean": 5.8e-05,
+      "sd": 6e-06,
+      "min": 5.1e-05,
+      "max": 6.4e-05,
+      "values": [
+        6.4e-05,
+        5.9e-05,
+        5.1e-05
+      ]
+    },
+    "tau_kjoint": {
+      "mean": 7.98989,
+      "sd": 0.270782,
+      "min": 7.773856,
+      "max": 8.293661,
+      "values": [
+        7.902151,
+        8.293661,
+        7.773856
+      ]
+    },
+    "audit_n2_holdout_fpr": {
+      "mean": 0.009525,
+      "sd": 0.00093,
+      "min": 0.00866,
+      "max": 0.010508,
+      "values": [
+        0.00866,
+        0.009408,
+        0.010508
+      ]
+    },
+    "datasets": {
+      "t4_blind_8h": {
+        "f1": {
+          "mean": 0.99357,
+          "sd": 0.000459,
+          "min": 0.993109,
+          "max": 0.994026,
+          "values": [
+            0.993109,
+            0.994026,
+            0.993574
+          ]
+        },
+        "fpr": {
+          "mean": 0.016761,
+          "sd": 0.001204,
+          "min": 0.015563,
+          "max": 0.01797,
+          "values": [
+            0.01797,
+            0.015563,
+            0.016749
+          ]
+        },
+        "recall": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "mcc": {
+          "mean": 0.985229,
+          "sd": 0.001055,
+          "min": 0.984169,
+          "max": 0.986279,
+          "values": [
+            0.984169,
+            0.986279,
+            0.985238
+          ]
+        },
+        "decoder_skip_rate": {
+          "mean": 0.570823,
+          "sd": 0.000497,
+          "min": 0.570251,
+          "max": 0.571148,
+          "values": [
+            0.571071,
+            0.570251,
+            0.571148
+          ]
+        },
+        "macro_recall": {
+          "mean": 1.0,
+          "sd": 0.0,
+          "min": 1.0,
+          "max": 1.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "exp_1_3": {
+        "f1": {
+          "mean": 0.993305,
+          "sd": 0.001312,
+          "min": 0.992111,
+          "max": 0.99471,
+          "values": [
+            0.992111,
+            0.99471,
+            0.993095
+          ]
+        },
+        "fpr": {
+          "mean": 0.070669,
+          "sd": 0.030926,
+          "min": 0.035268,
+          "max": 0.09243,
+          "values": [
+            0.084308,
+            0.035268,
+            0.09243
+          ]
+        },
+        "recall": {
+          "mean": 0.995868,
+          "sd": 0.002169,
+          "min": 0.994066,
+          "max": 0.998276,
+          "values": [
+            0.995262,
+            0.994066,
+            0.998276
+          ]
+        },
+        "mcc": {
+          "mean": 0.941578,
+          "sd": 0.012132,
+          "min": 0.930827,
+          "max": 0.954732,
+          "values": [
+            0.930827,
+            0.954732,
+            0.939174
+          ]
+        },
+        "decoder_skip_rate": {
+          "mean": 0.801587,
+          "sd": 0.039895,
+          "min": 0.775009,
+          "max": 0.847462,
+          "values": [
+            0.775009,
+            0.78229,
+            0.847462
+          ]
+        },
+        "macro_recall": {
+          "mean": 0.991187,
+          "sd": 0.005502,
+          "min": 0.986089,
+          "max": 0.99702,
+          "values": [
+            0.990452,
+            0.986089,
+            0.99702
+          ]
+        }
+      }
+    }
+  }
+}

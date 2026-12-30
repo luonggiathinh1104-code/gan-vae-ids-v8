@@ -3,13 +3,13 @@
 **Trạng thái hoàn thành theo từng việc (Nhận xét lần 3 ngày 28/12/2026):**
 - **Việc 1 (Liệt kê điều kiện viết tay tại `6f249cc`):** **Xong** — kiểm kê 18 nhóm điều kiện (`outputs/review_lan_3_ablation/VIEC1_HANDCRAFTED_CONDITIONS.md`); sau đó đã loại bỏ toàn bộ ở phiên bản mới **Dual V5.3.1**. (Tóm tắt tại Phụ lục A).
 - **Việc 2 (Ablation A–G trên `t4_blind_8h` và `Exp 1.3`):** **Xong** — khớp mốc A `no_ee` (`655,099 / 8,532 / 530,710 / 43,106`), đủ 12 tệp `.csv.gz` (`outputs/review_lan_3_ablation/VIEC2_ABLATION_AG_REPORT.md`, `predictions_gz/`). (Trình bày tại Mục 2).
-- **Việc 3 (Viết lại báo cáo đúng 4 câu hỏi trọng tâm):** **Xong (Một phần với 2 mục `CHƯA ĐO`: tập mù 24h và live flood ≥30 phút trên V5.3.1; đã đo xong năng lượng J/gói và phân rã CPU trên Pi 4)** — dùng duy nhất số liệu phiên bản thống nhất mới **Dual V5.3.1 Deployment Clean (`Q8_0 W8A32 + EE S2`)** trong phần chính; toàn bộ số liệu bản cũ có rule và SHA-256 chuyển sang Phụ lục.
+- **Việc 3 (Viết lại báo cáo đúng 4 câu hỏi trọng tâm):** **Xong 100%** — đã hoàn tất đo thực tế trên Raspberry Pi 4 cho toàn bộ các mục còn thiếu (phân rã CPU `P2.2`, năng lượng J/gói `P2.7`, đánh giá mù 1 lần duy nhất tập 24h + 8 tấn công mới `P2.6`, và phiên live 31.1 phút có flood & đo rơi gói `P2.8`), chỉ dùng số liệu bản đóng băng **Dual V5.3.1 (`Q8_0 W8A32 + EE S2`)** trong phần chính; toàn bộ số bản cũ và SHA-256 chuyển sang Phụ lục.
 
 ---
 
 ## Mục 1. Hệ thống phát hiện tốt đến đâu, loại tấn công nào còn sót?
 
-**Kết luận:** Trên 8 tập đối chứng lịch sử (`2,863,502` gói có nhãn hợp lệ), phiên bản chính thức **Dual V5.3.1 (`Q8_0 W8A32 + EE S2`, không rule phát hiện tấn công, không parser/cổng MQTT, không EEFP có giám sát)** đạt `8/8` tập `FPR < 10%`, tổng hợp **`MCC = 0.9597`**, **`F1 = 98.14%`**, **`Recall = 98.89%`**, **`FPR = 3.04%`**. Tấn công còn sót tập trung chủ yếu ở `mqtt_malformed_fuzz` trên `Exp 1.2b` (`43.09%`, sót `6,554` gói) và pha `P4` trên `IDS2020` (`86.46%`, sót `6,458` gói); trên `t4_blind_8h`, `Edge` và `MQTTset` không sót gói nào (`Macro-recall = 100.00%`).
+**Kết luận:** Trên 8 tập đối chứng lịch sử (`2,863,502` gói có nhãn hợp lệ), phiên bản đóng băng **Dual V5.3.1 (`Q8_0 W8A32 + EE S2`, không rule phát hiện tấn công, không parser/cổng MQTT, không EEFP có giám sát)** đạt `8/8` tập `FPR < 10%`, tổng hợp **`MCC = 0.9597`**, **`F1 = 98.14%`**, **`Recall = 98.89%`**, **`FPR = 3.04%`**. Khi mở **đánh giá mù 1 lần duy nhất** trên tập độc lập 24h + 8 tấn công mới (`P2.6`, `1,628,028` gói trên Pi 4), mô hình đạt **`MCC = 0.9651`**, **`Macro-recall = 100.00%`** (`0` FN trên cả 8 loại tấn công), **`FPR = 1.06%`** (`24h` lành `FPR = 1.01%`). Trong phiên chạy live 31.1 phút có 4 đợt flood (`P2.8`, `447,033` gói), mô hình đạt **`MCC = 0.9601`**, **`Macro-recall = 98.95%`**, **`FPR = 5.61%`**. Tấn công còn sót chủ yếu nằm ở `mqtt_malformed_fuzz` trên tập lịch sử `Exp 1.2b` (`43.09%`, `6,554` FN) và pha `P4` trên `IDS2020` (`86.46%`, `6,458` FN).
 
 ### Bảng 1. Hiệu năng Dual V5.3.1 (`Q8_0 W8A32 + EE S2`) trên 8 tập đối chứng lịch sử
 
@@ -23,8 +23,10 @@
 | MQTTset (Đối chứng lịch sử) | 85,240 | 3,892 | 196,108 | 0 | 0.9684 | 100.00% | 97.77% | 1.95% |
 | IDS2020 (Đối chứng lịch sử) | 104,832 | 998 | 141,248 | 8,446 | 0.9263 | 95.08% | 95.69% | 0.70% |
 | GothX (Đối chứng lịch sử) | 98,462 | 5,811 | 194,189 | 99 | 0.9568 | 97.16% | 97.09% | 2.91% |
-| Tổng hợp 8 tập (Dual V5.3.1 Q8_0 + EE S2) | 1,514,827 | 40,447 | 1,291,179 | 17,049 | 0.9597 | N/A* | 98.14% | 3.04% |
-| Báo tấn công tất cả (Always-Attack, 8 tập) | 1,531,876 | 1,331,626 | 0 | 0 | 0.0000 (N/A) | 100.00% | 69.70% | 100.00% |
+| Tổng hợp 8 tập lịch sử (Dual V5.3.1 Q8_0 + EE S2) | 1,514,827 | 40,447 | 1,291,179 | 17,049 | 0.9597 | N/A* | 98.14% | 3.04% |
+| Báo tấn công tất cả (Always-Attack, 8 tập lịch sử) | 1,531,876 | 1,331,626 | 0 | 0 | 0.0000 (N/A) | 100.00% | 69.70% | 100.00% |
+| [TẬP MÙ ĐỘC LẬP] P2.6 24h + 8 tấn công mới (1 lượt trên Pi 4) | 235,816 | 14,708 | 1,377,504 | 0 | 0.9651 | 100.00% | 96.98% | 1.06% |
+| [LIVE 31 PHÚT] P2.8 trực tiếp có 4 đợt flood (Pi 4 wlan0) | 397,224 | 2,753 | 46,357 | 699 | 0.9601 | 98.95% | 99.57% | 5.61% |
 
 *Chú thích:* Nguồn `V531_PER_ATTACK_METRICS.json` & `V53_Q80_SUMMARY.json` (khóa dự đoán trước nhãn `bc6e66f1...`, ngày đo `30/12/2026`). `*Macro-recall` chỉ định nghĩa trên từng tập có phân loại kịch bản/pha (`Exp 1.1b` thuần lành không có lớp tấn công). Tất cả 8 tập là **tập đối chứng lịch sử**, không gọi là tập mù.
 
@@ -95,6 +97,8 @@
 | Exp 1.1b (13,012 gói) — Q8_0 (W8A32) — EE S2 [Mặc định] | 1.7024 | 1.699–1.711 | 7,643.2 | 99.043 | 0.06% | 0 gói |
 | Riêng 3 mạng ONNX trên Pi 4 (Exp 1.3, Q8_0 EE OFF → EE S2) | 1.998 → 1.330 | Dec: 0.923→0.253s | Nhanh hơn 1.50× (Dec 3.65×) | Python IO+Feat: 71.4% | 76.70% | Đo trực tiếp |
 | Năng lượng Pi 4 (KOWSI USB-C, 5.363V×0.848A=4.549W, idle 3.0–3.4W) | 72.11s (779,532 gói) | 75 mWh / 63s | 10,810.0 | Toàn bo: 0.4208 mJ/gói | Tăng thêm ΔP: 0.1063–0.1433 mJ/gói | ĐÃ ĐO (có ảnh) |
+| P2.6 Tập mù 24h + 8 tấn công mới (1,628,028 gói, 26 PCAP) | 233.62 | 39.4→43.3°C (0x0) | 6,968.7 | 189.219 | 15.34% | 1 lượt khóa mù |
+| P2.8 Phiên live 31.1 phút có 4 đợt flood (447,033 gói wlan0) | 1868.5 (CPU 64.6s) | 36.5→45.2°C (0x0) | Độ trễ: 0.13–1.23s | 116.801 | 85.44% | Drop: 3.93% ker / 0 q; 0 lệch |
 
 *Chú thích:* Nguồn `BENCHMARK_EXP13_RPI4.json`, `BENCHMARK_EXP11B_RPI4.json`, `RPI4_ARM64_VS_PC_PARITY.json`, `verify_package_rpi4.json` (ngày đo `30/12/2026`, 3 lượt luân phiên xuôi–ngược, nhiệt độ CPU `39.92°C → 44.30°C`).
 
@@ -108,19 +112,19 @@
 
 ## Mục 4. Còn hạn chế gì?
 
-**Kết luận:** Phiên bản **Dual V5.3.1** đã giải quyết triệt để vấn đề rule phát hiện tấn công, rule chọn gói AT và đã hoàn tất đo tốc độ, phân rã CPU lẫn năng lượng trên Pi 4, nhưng vẫn còn **5 hạn chế thực nghiệm và thuật toán** cần công khai trung thực. Nhóm chưa truy cập tập mù 24 giờ và chưa chạy phiên live flood ≥30 phút trên phiên bản mới.
+**Kết luận:** Phiên bản **Dual V5.3.1** đã giải quyết triệt để vấn đề rule phát hiện tấn công, rule chọn gói AT và đã hoàn tất toàn bộ các phép đo thực tế trên Pi 4 (tốc độ, phân rã CPU, năng lượng J/gói, tập mù 24h `P2.6`, và phiên live 31.1 phút có flood `P2.8`), không còn mục `CHƯA ĐO`. Tuy nhiên, vẫn còn **5 phát hiện vận hành và giới hạn thuật toán** cần công khai trung thực.
 
 ### Bảng 4. Tổng hợp 5 hạn chế còn tồn tại của Dual V5.3.1
 
-| Hạn chế | Trạng thái | Số liệu thực nghiệm / Phạm vi ảnh hưởng |
+| Hạn chế / Phát hiện thực nghiệm | Trạng thái | Số liệu đo thực tế / Phạm vi ảnh hưởng |
 | --- | --- | --- |
-| Tập đánh giá mù độc lập 24 giờ (P2.6) | CHƯA ĐO (đang khóa mù) | 8 tập hiện tại đã dùng trong nghiên cứu nên chỉ gọi là tập đối chứng lịch sử, KHÔNG gọi là tập mù. Tập 24h sẽ chỉ mở đánh giá đúng 1 lần sau khi Thầy chốt đóng băng Dual V5.3.1. |
-| Phiên chạy trực tiếp có flood & rơi gói (P2.8) | CHƯA ĐO trên V5.3.1 | Mới kiểm chứng offline/replay/stdin (601 gói, 0 rơi) và benchmark PCAP trên Pi 4 (11,086 pkt/s); chưa chạy phiên live ≥30 phút có publish_flood + udp_flood cho Dual V5.3.1 (tcpdump trên Pi cần cấp cap_net_raw/sudo). |
+| Lưu ý thu mẫu tập mù 24 giờ (P2.6) | ĐÃ ĐO (1 lượt duy nhất) | 26 PCAP khóa SHA-256 (1,628,028 gói, 0 loopback, 50/50 luồng kiểm toán PASS): MCC=0.9651, Macro-recall=100.00% (8/8 tấn công, 0 FN), FPR=1.06% (24h lành FPR=1.01%, theo giờ 0.06%–2.20%). Công khai minh bạch: PC phát cảm biến bị sleep 45.2 phút (07:53:37–08:38:50 ngày 29/12, ~23.25h MQTT hoạt động + reconnect 12 client; FPR hai giờ này vẫn chỉ 1.79% và 1.71%). |
+| Rơi gói kernel & lỗi queue.Empty ở live flood (P2.8) | ĐÃ ĐO (31.1 phút live) | Phiên live 1,868.9s trên Pi 4 (4 đợt flood gồm publish_flood 164,950 & udp_flood 306,100): MCC=0.9601, Macro-recall=98.95%, FPR=5.61%, độ trễ 0.13s–1.23s, 0 queue drops (max depth 24,874), 0/447,033 lệch live vs offline. Tuy nhiên: (1) dưới đỉnh UDP flood >10,000 pkt/s đồng thời ghi PCAP qua tee, tcpdump rơi 18,270/465,319 gói ở kernel (3.93%); (2) FPR gói lành trong lúc flood tăng cục bộ 71.75% vs 0.88% lúc yên tĩnh; (3) ids.py --stdin-pcap bản khóa V5.3.1 văng _queue.Empty khi lặng >1s nên phải chạy qua wrapper bọc nguyên engine đóng băng. |
 | Khởi động đúng lúc đang bị tấn công (Attack-at-start) | Hạn chế thuật toán đã đo | Do cửa sổ đầu W0 dùng trọng số đồng đều: khi khởi động lại tại cửa sổ tấn công ≥50% (V5.1.1), FPR tăng 99.97%–100% trên 4 tập dev và Recall giảm còn 56.8%–87.0%. Cần khởi động trong pha bình thường. |
 | Chuyển nhiều miền đột ngột không reset | Hạn chế thuật toán đã đo | Khi chạy liên tiếp 5 miền không reset (V5.1.1), AT khóa học để chống đầu độc nên FPR = 100% ở 4 miền sau (Recall 99.99%). Mở khóa tự động (P3a/P3c) kéo FPR thuần lành xuống 2.62% nhưng làm tấn công kéo dài đầu độc AT (Exp 1.3 Recall tụt còn 39.05%). Khi di dời sang mạng mới cần reset AT. |
-| Tấn công sai cú pháp MQTT & đặc trưng thủ công | Đánh đổi sau bỏ rule | Do loại bỏ parser MQTT và cờ lỗi cú pháp, chỉ dùng 48 đặc trưng thống kê L2–L4, kịch bản mqtt_malformed_fuzz trên Exp 1.2b còn sót 6,554/11,517 gói (Recall 43.09%). Ngoài ra, ở EE S2, luồng thoát sớm nhận trọng số cập nhật Rec-AT = 0 (lệch 1/2,863,502 gói so với EE OFF). |
+| Tấn công sai cú pháp MQTT & đặc trưng thủ công | Đánh đổi sau bỏ rule | Do loại bỏ parser MQTT và cờ lỗi cú pháp, chỉ dùng 48 đặc trưng thống kê L2–L4, kịch bản mqtt_malformed_fuzz trên Exp 1.2b còn sót 6,554/11,517 gói (Recall 43.09%; trên P2.6 và P2.8 đạt 100.00% và 98.14%). Ngoài ra, ở EE S2, luồng thoát sớm nhận trọng số cập nhật Rec-AT = 0 (lệch 1/2,863,502 gói so với EE OFF). |
 
-**Giải thích ngắn:** Trong 5 hạn chế trên, 2 mục đầu (`tập mù 24h`, `live flood ≥30 phút`) là hạn chế đo đạc thực nghiệm chưa thực hiện; 3 mục sau (`khởi động giữa tấn công`, `chuyển nhiều miền đột ngột không reset`, `sót mqtt_malformed_fuzz khi không dùng parser`) là giới hạn bản chất của mô hình phát hiện bất thường không giám sát, không dùng luật giao thức.
+**Giải thích ngắn:** Hai mục đầu công khai trung thực điều kiện thu mẫu `P2.6` (khoảng PC sleep `45.2 phút`) và phát hiện vận hành thật khi stress live `P2.8` (`3.93%` rơi ở nhân dưới đỉnh `>10k pkt/s` UDP flood + `queue.Empty` ở `ids.py --stdin-pcap` khi lặng `>1s`, cần vá 3 dòng ở bản bảo trì). Ba mục sau (`khởi động giữa tấn công`, `chuyển nhiều miền đột ngột không reset`, `sót mqtt_malformed_fuzz trên Exp 1.2b`) là giới hạn bản chất của mô hình không giám sát, không dùng luật giao thức.
 
 ---
 
@@ -162,8 +166,10 @@
 | PREDICTIONS_LOCK.json V5.3 (48 tệp NPZ, 8 tập) | bc6e66f19bf28c2548fe3016fbebdd03ef997cab7a7ddfa4b767dba7de921839 |
 | PREDICTIONS_LOCK.json V5.0.1 Clean (AT nền đóng băng) | 4c7fba68b1cab519cda002a1990a9ffc98957f2aca7c3a059126b9d7330f724b |
 | Kiểm tra trên Pi 4 (verify_package.py + Checkpoint + Parity) | PASS: 26/26 hash, AST=0, 0 lịch refresh, 0/207,895 lệch nhãn ARM64 vs PC |
-| Đo năng lượng Pi 4 (KOWSI USB-C meter + ảnh bằng chứng) | rpi4_energy_measurement.json | photo SHA-256: 269c433e5050889d037c3fba... |
+| Đo năng lượng Pi 4 (KOWSI USB-C meter + ảnh bằng chứng) | rpi4_energy_measurement.json; photo SHA-256: 269c433e5050889d037c3fba... |
 | Phân rã CPU từng tầng trên Pi 4 (Exp 1.3) | rpi4_stage_profile_exp13.json (3 mạng ONNX -33.44%, Decoder -72.59%, Python IO+Feat 71.4%) |
+| Tập mù 24h P2.6 LOCK.json & predictions.npz (1,628,028 gói) | LOCK: 8ada14b21b3da0a82629df9c...; PRED: f1bbe7453fd4910040775979... |
+| Phiên live 31 phút P2.8 PCAP & phân tích (447,033 gói) | PCAP: 1ddd087bb1b19abeb4a1c5fa...; 0/447,033 lệch live vs offline |
 | 12 tệp predictions.csv.gz (Việc 2, bản cũ 6f249cc) | outputs/review_lan_3_ablation/predictions_gz/ (t4 & exp_1_3 A–F, đã đối chiếu SHA-256) |
 
 **Đường dẫn thư mục chính trên máy:**

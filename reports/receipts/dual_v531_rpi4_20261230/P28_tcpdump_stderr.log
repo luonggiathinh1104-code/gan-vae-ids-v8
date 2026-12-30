@@ -1,0 +1,4 @@
+tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+447033 packets captured
+465319 packets received by filter
+18270 packets dropped by kernel

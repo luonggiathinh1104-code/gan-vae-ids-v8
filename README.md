@@ -27,7 +27,11 @@ Phiên bản triển khai biên độc lập, đóng băng hoàn toàn theo đ�
   python -B -X utf8 dual_v531/research/verify_handoff.py --out outputs/hand531_test
   ```
   Xem hướng dẫn đầy đủ, chứng minh nguồn gốc trọng số và lệnh đánh giá lịch sử (`eval_historical.py`) tại [`dual_v531/research/README.md`](dual_v531/research/README.md).
-- **Lưu ý minh bạch:** 8 tập đối chứng trên đã được sử dụng trong quá trình phát triển nên được ghi nhận là **tập đối chứng lịch sử** (không gọi là tập mù). Đánh giá tập mù độc lập 24 giờ (`P2.6`) và phiên chạy trực tiếp ≥ 30 phút có flood & rơi gói (`P2.8`) trên Pi 4 đang được thực thi tách biệt trên chính bản đóng băng `Dual V5.3.1` này và sẽ được cập nhật biên nhận sau khi hoàn tất.
+- **Đánh giá tập mù độc lập 24 giờ (`P2.6`, 1 lượt duy nhất trên Raspberry Pi 4, `LOCK.json` khóa SHA-256 trước khi chạy, `50/50` luồng kiểm toán PASS):**
+  - Toàn tập (`26` tệp PCAP, `100% EN10MB`, `0` loopback, **`1,628,028` gói** gồm 24h benign + 8 tấn công LAN mới): **`MCC = 0.9651`**, **`Macro-recall (8 tấn công) = 100.00%`** (`0` FN trên cả 8 loại tấn công), **`F1 = 96.98%`**, **`FPR = 1.056%`** (`TP=235,816, FP=14,708, TN=1,377,504, FN=0`; `Always-Attack F1 = 25.30%`). Riêng 24h benign (`1,379,302` gói): **`FPR = 1.006%`** (`0.058%–2.196%` theo giờ; minh bạch khoảng PC sleep `45.2 phút` & reconnect `12` client). Chạy trực tiếp trên Pi 4: `233.62s` (`6,968.7 pkt/s`, `VmHWM = 189.22 MiB`, `39.4→43.3°C`, `throttled=0x0`).
+- **Phiên chạy trực tiếp 31.1 phút có 4 đợt flood (`P2.8`, Raspberry Pi 4 `wlan0` live `tcpdump | tee | Dual V5.3.1`):**
+  - **`447,033` gói** (`1,868.9s`, `publish_flood 164,950` + `udp_flood 306,100` + `connect_flood 1,878` + `mqtt_malformed_fuzz 2,017`): **`MCC = 0.9601`**, **`Macro-recall = 98.95%`**, **`F1 = 99.57%`**, **`FPR = 5.61%`** (`0.88%` lúc yên tĩnh), độ trễ phát hiện thực tế **`0.13s–1.23s`**, **`0` queue drops** (`max depth 24,874`), **`0 / 447,033` lệch live vs offline**, `VmHWM = 116.80 MiB`, `Decoder skip = 85.44%`, `36.5→45.2°C (0x0)`. Minh bạch vận hành: dưới đỉnh UDP flood `>10k pkt/s` kèm `tee` ra thẻ SD, `tcpdump` ghi nhận `18,270 / 465,319` gói rơi ở kernel (`3.93%`); `ids.py --stdin-pcap` bản đóng băng gặp `_queue.Empty` khi lặng `>1s` nên chạy qua wrapper bọc nguyên `DualV531StreamProcessor`.
+- **Biên nhận & báo cáo mới nhất:** `reports/BAO_CAO_TRA_LOI_NHAN_XET_LAN3_GANVAE_IDS_V8_v3.docx`, `reports/BAO_CAO_TRA_LOI_NHAN_XET_LAN3_GANVAE_IDS_V8.md`, và `reports/receipts/dual_v531_rpi4_20261230/` (đủ biên nhận PC, Pi 4, KOWSI energy, `P2.6` và `P2.8`).
 
 ---
 

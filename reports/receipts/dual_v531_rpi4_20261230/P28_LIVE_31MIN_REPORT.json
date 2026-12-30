@@ -1,0 +1,202 @@
+{
+  "schema_version": "p28_live_v531_analysis_v1",
+  "pcap_file": "/home/admin/sdcard/p28_live_v531_20261230/live_31min_v3/live_capture_wlan0.pcap",
+  "pcap_sha256": "1ddd087bb1b19abeb4a1c5fa64385e8ef1bc7abfc7b1869bd56eea24bbbfe976",
+  "datalink": 1,
+  "loopback_packets": 0,
+  "duration_pcap_seconds": 1868.905,
+  "clock_sync": {
+    "pre_offset_pc_minus_pi": 1.4862842559814453,
+    "post_offset_pc_minus_pi": 1.5607218742370605,
+    "mean_offset_pc_minus_pi": 1.523503065109253,
+    "drift_seconds": 0.07443761825561523
+  },
+  "tcpdump_stats": {
+    "packets_captured": 447033,
+    "packets_received_by_filter": 465319,
+    "packets_dropped_by_kernel": 18270,
+    "raw_text": "tcpdump: listening on wlan0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n447033 packets captured\n465319 packets received by filter\n18270 packets dropped by kernel"
+  },
+  "ids_summary": {
+    "schema_version": "dual_v531_summary_v1",
+    "precision": "q8_0_w8a32",
+    "mode": "kish-dual-ee-s2",
+    "completed": true,
+    "termination_reason": "eof",
+    "capture_error": null,
+    "created_at_utc": "2026-12-30T15:07:51.456406+00:00",
+    "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+    "threadpool_info": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/admin/datn_ids/venv_int8/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-0f683016.so",
+        "version": "0.3.27",
+        "threading_layer": "pthreads",
+        "architecture": "cortexa57"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/admin/datn_ids/venv_int8/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-9778f98e.so",
+        "version": "0.3.28",
+        "threading_layer": "pthreads",
+        "architecture": "cortexa57"
+      }
+    ],
+    "stream_config": {
+      "source": "stdin_pcap",
+      "precision": "q8_0_w8a32",
+      "mode": "kish-dual-ee-s2",
+      "max_packets": 512,
+      "max_buffer_seconds": 10.0,
+      "continuous_stream": true,
+      "realtime_profile": false,
+      "idle_flush_seconds": 0.0
+    },
+    "counters": {
+      "accepted": 447033,
+      "emitted": 447033,
+      "scored": 447033,
+      "unscored": 0,
+      "pending_remaining": 0
+    },
+    "early_exit_telemetry": {
+      "stage1_calls": 956,
+      "tail_calls": 956,
+      "decoder_calls": 359,
+      "stage1_rows": 447033,
+      "tail_rows_executed": 447033,
+      "decoder_rows_executed": 65104,
+      "tail_skip_rate": 0.0,
+      "decoder_skip_rate": 0.854364,
+      "exit_counts": {
+        "3": 399667,
+        "5": 47366
+      },
+      "exit2_lower_bound_attack_rate": 0.894044,
+      "full_path_rate": 0.105956
+    },
+    "alerts_positive": 399977,
+    "window_count": 956,
+    "wall_seconds": 1868.5021,
+    "cpu_seconds": 64.5708,
+    "throughput_pkt_s": 239.25,
+    "memory_mib": {
+      "peak_rss_mib": 116.801,
+      "current_rss_mib": 116.125,
+      "ru_maxrss_mib": 116.801,
+      "peak_rss_source": "linux_proc_VmHWM"
+    },
+    "peak_rss_mib": 116.801,
+    "current_rss_mib": 116.125,
+    "live_wrapper_telemetry": {
+      "stdin_packets_read": 447033,
+      "queue_drops": 0,
+      "max_queue_depth": 24874,
+      "empty_timeouts_survived": 0,
+      "stdin_error": null
+    }
+  },
+  "packet_parity": {
+    "pcap_packets": 447033,
+    "live_emitted": 447033,
+    "accepted": 447033,
+    "emitted": 447033,
+    "queue_drops": 0,
+    "max_queue_depth": 24874,
+    "empty_timeouts_survived": 0,
+    "kernel_drops": 18270,
+    "kernel_drop_rate_pct": 3.926339
+  },
+  "overall_metrics": {
+    "total_packets": 447033,
+    "tp": 397224,
+    "fp": 2753,
+    "tn": 46357,
+    "fn": 699,
+    "attack_rate": 0.890142,
+    "precision": 0.993117,
+    "recall": 0.998243,
+    "f1": 0.995674,
+    "fpr": 0.056058,
+    "mcc": 0.960055,
+    "always_attack_f1": 0.941879,
+    "macro_recall": 0.989496
+  },
+  "benign_breakdown": {
+    "quiet_gap_fp": 404,
+    "quiet_gap_total": 45836,
+    "quiet_gap_fpr": 0.008814,
+    "during_attack_burst_fp": 2349,
+    "during_attack_burst_total": 3274,
+    "during_attack_burst_fpr": 0.717471
+  },
+  "per_attack": {
+    "publish_flood": {
+      "total_packets": 76840,
+      "tp": 76840,
+      "fn": 0,
+      "recall": 1.0,
+      "first_attack_pkt_pcap_ts": 1798641637.810767,
+      "first_alert_window": 23,
+      "first_alert_pi_wall_epoch": 1798641638.127032,
+      "live_detection_latency_s": 0.3163
+    },
+    "udp_flood_portscan": {
+      "total_packets": 287893,
+      "tp": 287893,
+      "fn": 0,
+      "recall": 1.0,
+      "first_attack_pkt_pcap_ts": 1798642027.794524,
+      "first_alert_window": 210,
+      "first_alert_pi_wall_epoch": 1798642027.925239,
+      "live_detection_latency_s": 0.1307
+    },
+    "connect_flood": {
+      "total_packets": 16951,
+      "tp": 16554,
+      "fn": 397,
+      "recall": 0.97658,
+      "first_attack_pkt_pcap_ts": 1798642417.793615,
+      "first_alert_window": 809,
+      "first_alert_pi_wall_epoch": 1798642419.021258,
+      "live_detection_latency_s": 1.2276
+    },
+    "mqtt_malformed_fuzz": {
+      "total_packets": 16239,
+      "tp": 15937,
+      "fn": 302,
+      "recall": 0.981403,
+      "first_attack_pkt_pcap_ts": 1798642807.806766,
+      "first_alert_window": 879,
+      "first_alert_pi_wall_epoch": 1798642809.0166,
+      "live_detection_latency_s": 1.2098
+    }
+  },
+  "window_flush_lag_seconds": {
+    "count": 955,
+    "median": 0.6903,
+    "p95": 2.3187,
+    "max": 3.7362
+  },
+  "pi4_hardware_telemetry": {
+    "temp_min_c": 36.5,
+    "temp_max_c": 45.2,
+    "throttled_values": [
+      "0x0"
+    ],
+    "peak_rss_vmhwm_mib": 116.801,
+    "sampled_vmhwm_max_mib": 116.801
+  },
+  "live_vs_offline_parity": {
+    "offline_packets": 447033,
+    "live_packets": 447033,
+    "pred_diffs": 0,
+    "exit_diffs": 0
+  }
+}

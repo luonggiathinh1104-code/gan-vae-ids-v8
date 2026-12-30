@@ -1,0 +1,484 @@
+{
+  "schema_version": "p26_blind_24h_eval_v1",
+  "lock_sha256": "8ada14b21b3da0a82629df9cbe02ec6cc57d9ec729b0febbbba4aef02d91919b",
+  "predictions_npz_sha256": "f1bbe7453fd4910040775979b450ebaf13b75d72371e9d7885ccdd7b4181d034",
+  "summary_json": {
+    "schema_version": "dual_v531_summary_v1",
+    "precision": "q8_0_w8a32",
+    "mode": "kish-dual-ee-s2",
+    "completed": true,
+    "termination_reason": "eof",
+    "capture_error": null,
+    "created_at_utc": "2026-12-30T14:36:03.062561+00:00",
+    "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+    "threadpool_info": [
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/admin/datn_ids/venv_int8/lib/python3.13/site-packages/numpy.libs/libscipy_openblas64_-0f683016.so",
+        "version": "0.3.27",
+        "threading_layer": "pthreads",
+        "architecture": "cortexa57"
+      },
+      {
+        "user_api": "blas",
+        "internal_api": "openblas",
+        "num_threads": 1,
+        "prefix": "libscipy_openblas",
+        "filepath": "/home/admin/datn_ids/venv_int8/lib/python3.13/site-packages/scipy.libs/libscipy_openblas-9778f98e.so",
+        "version": "0.3.28",
+        "threading_layer": "pthreads",
+        "architecture": "cortexa57"
+      }
+    ],
+    "stream_config": {
+      "source": "offline_pcap",
+      "precision": "q8_0_w8a32",
+      "mode": "kish-dual-ee-s2",
+      "max_packets": 512,
+      "max_buffer_seconds": 10.0,
+      "continuous_stream": true,
+      "realtime_profile": false,
+      "idle_flush_seconds": 0.0
+    },
+    "counters": {
+      "accepted": 1628028,
+      "emitted": 1628028,
+      "scored": 1628028,
+      "unscored": 0,
+      "pending_remaining": 0
+    },
+    "early_exit_telemetry": {
+      "stage1_calls": 9056,
+      "tail_calls": 9056,
+      "decoder_calls": 8825,
+      "stage1_rows": 1628028,
+      "tail_rows_executed": 1628028,
+      "decoder_rows_executed": 1378235,
+      "tail_skip_rate": 0.0,
+      "decoder_skip_rate": 0.153433,
+      "exit_counts": {
+        "3": 250433,
+        "5": 1377595
+      },
+      "exit2_lower_bound_attack_rate": 0.153826,
+      "full_path_rate": 0.846174
+    },
+    "alerts_positive": 250524,
+    "window_count": 9056,
+    "wall_seconds": 233.6205,
+    "cpu_seconds": 233.5519,
+    "throughput_pkt_s": 6968.69,
+    "memory_mib": {
+      "peak_rss_mib": 189.219,
+      "current_rss_mib": 184.586,
+      "ru_maxrss_mib": 189.219,
+      "peak_rss_source": "linux_proc_VmHWM"
+    },
+    "peak_rss_mib": 189.219,
+    "current_rss_mib": 184.586
+  },
+  "overall_metrics": {
+    "total_packets": 1628028,
+    "tp": 235816,
+    "fp": 14708,
+    "tn": 1377504,
+    "fn": 0,
+    "attack_rate": 0.144848,
+    "precision": 0.941291,
+    "recall": 1.0,
+    "f1": 0.969758,
+    "fpr": 0.010564,
+    "mcc": 0.965063,
+    "always_attack_f1": 0.253043,
+    "macro_recall": 1.0
+  },
+  "benign_24h_only": {
+    "total_benign_scored": 1379302,
+    "fp": 13871,
+    "tn": 1365431,
+    "fpr": 0.010057,
+    "hourly_fpr_min": 0.000579,
+    "hourly_fpr_max": 0.021956
+  },
+  "attack_session_only": {
+    "total_packets": 248726,
+    "tp": 235816,
+    "fp": 837,
+    "tn": 12073,
+    "fn": 0,
+    "attack_rate": 0.948095,
+    "precision": 0.996463,
+    "recall": 1.0,
+    "f1": 0.998228,
+    "fpr": 0.064833,
+    "mcc": 0.965328,
+    "always_attack_f1": 0.973356
+  },
+  "per_attack": {
+    "connect_flood": {
+      "total_packets": 11276,
+      "tp": 11276,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "mqtt_bruteforce": {
+      "total_packets": 7412,
+      "tp": 7412,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "mqtt_malformed_fuzz": {
+      "total_packets": 10320,
+      "tp": 10320,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "publish_flood": {
+      "total_packets": 36431,
+      "tp": 36431,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "slowite_dos": {
+      "total_packets": 2041,
+      "tp": 2041,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "subscribe_wildcard": {
+      "total_packets": 10747,
+      "tp": 10747,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "tcp_syn_flood": {
+      "total_packets": 3407,
+      "tp": 3407,
+      "fn": 0,
+      "recall": 1.0
+    },
+    "udp_flood_portscan": {
+      "total_packets": 154182,
+      "tp": 154182,
+      "fn": 0,
+      "recall": 1.0
+    }
+  },
+  "per_file": [
+    {
+      "name": "benign_20261228_121414.pcap",
+      "role": "benign",
+      "packets": 58700,
+      "scored": 58700,
+      "tp": 0,
+      "fp": 34,
+      "tn": 58666,
+      "fn": 0,
+      "fpr": 0.000579,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_131414.pcap",
+      "role": "benign",
+      "packets": 59233,
+      "scored": 59233,
+      "tp": 0,
+      "fp": 254,
+      "tn": 58979,
+      "fn": 0,
+      "fpr": 0.004288,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_141414.pcap",
+      "role": "benign",
+      "packets": 59448,
+      "scored": 59448,
+      "tp": 0,
+      "fp": 454,
+      "tn": 58994,
+      "fn": 0,
+      "fpr": 0.007637,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_151414.pcap",
+      "role": "benign",
+      "packets": 59885,
+      "scored": 59885,
+      "tp": 0,
+      "fp": 514,
+      "tn": 59371,
+      "fn": 0,
+      "fpr": 0.008583,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_161414.pcap",
+      "role": "benign",
+      "packets": 59417,
+      "scored": 59417,
+      "tp": 0,
+      "fp": 415,
+      "tn": 59002,
+      "fn": 0,
+      "fpr": 0.006985,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_171414.pcap",
+      "role": "benign",
+      "packets": 59481,
+      "scored": 59481,
+      "tp": 0,
+      "fp": 462,
+      "tn": 59019,
+      "fn": 0,
+      "fpr": 0.007767,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_181414.pcap",
+      "role": "benign",
+      "packets": 59380,
+      "scored": 59380,
+      "tp": 0,
+      "fp": 523,
+      "tn": 58857,
+      "fn": 0,
+      "fpr": 0.008808,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_191414.pcap",
+      "role": "benign",
+      "packets": 59561,
+      "scored": 59561,
+      "tp": 0,
+      "fp": 755,
+      "tn": 58806,
+      "fn": 0,
+      "fpr": 0.012676,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_201414.pcap",
+      "role": "benign",
+      "packets": 59655,
+      "scored": 59655,
+      "tp": 0,
+      "fp": 832,
+      "tn": 58823,
+      "fn": 0,
+      "fpr": 0.013947,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_211414.pcap",
+      "role": "benign",
+      "packets": 59337,
+      "scored": 59337,
+      "tp": 0,
+      "fp": 626,
+      "tn": 58711,
+      "fn": 0,
+      "fpr": 0.01055,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_221414.pcap",
+      "role": "benign",
+      "packets": 59338,
+      "scored": 59338,
+      "tp": 0,
+      "fp": 584,
+      "tn": 58754,
+      "fn": 0,
+      "fpr": 0.009842,
+      "recall": null
+    },
+    {
+      "name": "benign_20261228_231414.pcap",
+      "role": "benign",
+      "packets": 59379,
+      "scored": 59379,
+      "tp": 0,
+      "fp": 603,
+      "tn": 58776,
+      "fn": 0,
+      "fpr": 0.010155,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_001414.pcap",
+      "role": "benign",
+      "packets": 59127,
+      "scored": 59127,
+      "tp": 0,
+      "fp": 560,
+      "tn": 58567,
+      "fn": 0,
+      "fpr": 0.009471,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_011414.pcap",
+      "role": "benign",
+      "packets": 59037,
+      "scored": 59037,
+      "tp": 0,
+      "fp": 521,
+      "tn": 58516,
+      "fn": 0,
+      "fpr": 0.008825,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_021414.pcap",
+      "role": "benign",
+      "packets": 59308,
+      "scored": 59308,
+      "tp": 0,
+      "fp": 570,
+      "tn": 58738,
+      "fn": 0,
+      "fpr": 0.009611,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_031414.pcap",
+      "role": "benign",
+      "packets": 59296,
+      "scored": 59296,
+      "tp": 0,
+      "fp": 544,
+      "tn": 58752,
+      "fn": 0,
+      "fpr": 0.009174,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_041414.pcap",
+      "role": "benign",
+      "packets": 59268,
+      "scored": 59268,
+      "tp": 0,
+      "fp": 546,
+      "tn": 58722,
+      "fn": 0,
+      "fpr": 0.009212,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_051414.pcap",
+      "role": "benign",
+      "packets": 59194,
+      "scored": 59194,
+      "tp": 0,
+      "fp": 553,
+      "tn": 58641,
+      "fn": 0,
+      "fpr": 0.009342,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_061414.pcap",
+      "role": "benign",
+      "packets": 59259,
+      "scored": 59259,
+      "tp": 0,
+      "fp": 641,
+      "tn": 58618,
+      "fn": 0,
+      "fpr": 0.010817,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_071414.pcap",
+      "role": "benign",
+      "packets": 41027,
+      "scored": 41027,
+      "tp": 0,
+      "fp": 734,
+      "tn": 40293,
+      "fn": 0,
+      "fpr": 0.017891,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_081414.pcap",
+      "role": "benign",
+      "packets": 37308,
+      "scored": 37308,
+      "tp": 0,
+      "fp": 638,
+      "tn": 36670,
+      "fn": 0,
+      "fpr": 0.017101,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_091414.pcap",
+      "role": "benign",
+      "packets": 59548,
+      "scored": 59548,
+      "tp": 0,
+      "fp": 672,
+      "tn": 58876,
+      "fn": 0,
+      "fpr": 0.011285,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_101414.pcap",
+      "role": "benign",
+      "packets": 59436,
+      "scored": 59436,
+      "tp": 0,
+      "fp": 933,
+      "tn": 58503,
+      "fn": 0,
+      "fpr": 0.015698,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_111414.pcap",
+      "role": "benign",
+      "packets": 53678,
+      "scored": 53678,
+      "tp": 0,
+      "fp": 881,
+      "tn": 52797,
+      "fn": 0,
+      "fpr": 0.016413,
+      "recall": null
+    },
+    {
+      "name": "benign_20261229_121414.pcap",
+      "role": "benign",
+      "packets": 1002,
+      "scored": 1002,
+      "tp": 0,
+      "fp": 22,
+      "tn": 980,
+      "fn": 0,
+      "fpr": 0.021956,
+      "recall": null
+    },
+    {
+      "name": "attack_session_wlan0.pcap",
+      "role": "attack_mix",
+      "packets": 248726,
+      "scored": 248726,
+      "tp": 235816,
+      "fp": 837,
+      "tn": 12073,
+      "fn": 0,
+      "fpr": 0.064833,
+      "recall": 1.0
+    }
+  ]
+}

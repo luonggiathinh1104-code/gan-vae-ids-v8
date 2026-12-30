@@ -79,7 +79,7 @@
 2. Cùng bản cũ, hai kênh neural của GAN-VAE vượt kênh 1-NN cả khi bật cổng (`B vs C`: `t4 +0.0714`, `Exp 1.3 +0.0919` MCC) lẫn khi tắt cổng (`E vs F`: `t4 +0.1260`, `Exp 1.3 +0.0717` MCC); lưu ý C/F vẫn gọi `vae.decode` ở `DiversityExit` (`11,369` gói trên `t4`).
 3. Cấu hình G (báo mọi gói ngoài nhóm AT của A) đạt `MCC = 0.9680` (`t4`) và `0.9505` (`Exp 1.3`), xác nhận bộ lọc giao thức ở bản cũ gánh phần lớn bài toán phân tách (dù G vẫn phụ thuộc gián tiếp điểm nguồn để mở nhóm AT).
 4. Bản mới **Dual V5.3.1** xóa sạch 1-NN, `DiversityExit`, `TargetReference` có rule, parser MQTT và EEFP có giám sát: toàn bộ quyết định chỉ đến từ không gian ẩn `μ (48D)` của Encoder và sai số tái tạo của Decoder qua thống kê Kish-Hotelling, cho `MCC = 0.9842` (`t4`) và `0.9296` (`Exp 1.3`).
-5. Minh bạch thành phần còn lại trong `Dual V5.3.1`: 48 đặc trưng thống kê mạng L2–L4, giả định cửa sổ đầu `W0` đồng đều khi khởi tạo, và ở `EE S2` đặt trọng số cập nhật `Reconstruction AT = 0` cho luồng đã vượt ngưỡng latent (đồng thuận `2,863,501 / 2,863,502` gói với `EE OFF`).
+5. Minh bạch cơ chế còn lại trong `Dual V5.3.1`: dùng 48 đặc trưng thống kê L2–L4, khởi tạo `W0` đồng đều, bước chọn siêu tham số điều chuẩn `eig_floor_flow` (`research/fit_calibrate.py`) có dùng dịch chuyển tổng hợp trên dữ liệu lành Edge để đánh giá độ nhạy (không dùng nhãn tấn công thật hay dữ liệu đích). Ở `EE S2`, đối chứng kiểm toán trên `Exp 1.3` (`194,883` gói, `CODEX_AUDIT_EE_REC_AND_EPS_ABLATION.json`) xác nhận cả ngưỡng cắt thưa đồ thị `1e-6` (`eps=0.0` vs `1e-6`, nâng bỏ qua Decoder `46.24% → 76.70%`) lẫn trọng số cập nhật `Rec-AT = 0` trên `2,731` luồng thoát sớm đã chạy Decoder (vs trọng số mềm) và `EE OFF` đều cho **`0 / 194,883` sai khác nhãn** (toàn 8 tập lệch `1 / 2,863,502` gói với `EE OFF`).
 
 ---
 
@@ -189,4 +189,5 @@
 | Tập mù 24h P2.6 LOCK.json & predictions.npz (1,628,028 gói) | LOCK: 8ada14b21b3da0a82629df9c...; PRED: f1bbe7453fd4910040775979... (reports/receipts/dual_v531_rpi4_20261230/P26_*) |
 | Phiên live 31.1 phút P2.8 PCAP & phân tích (447,033 gói) | PCAP: 1ddd087bb1b19abeb4a1c5fa...; 0/447,033 lệch live vs offline (reports/receipts/dual_v531_rpi4_20261230/P28_*) |
 | Độ biến thiên 3 seed P2.5 (seeds 104, 202, 303 trọn chuỗi) | reports/receipts/dual_v531_rpi4_20261230/P25_MULTISEED_V531_REPORT.json (t4 MCC=0.9852±0.0011; Exp1.3 MCC=0.9416±0.0121) |
+| Đối chứng kiểm toán EE S2 (ngưỡng đồ thị 1e-6 & trọng số Rec-AT) | reports/receipts/dual_v531_rpi4_20261230/CODEX_AUDIT_EE_REC_AND_EPS_ABLATION.json (Exp 1.3: 0/194,883 lệch nhãn ở cả 4 nhánh; eps=1e-6 tăng Decoder skip 46.24%→76.70%) |
 | Việc 1 & Việc 2 (bản cũ 6f249cc + 12 tệp predictions.csv.gz) | reports/receipts/review_lan_3_ablation/ (VIEC1_HANDCRAFTED_CONDITIONS.md, VIEC2_ABLATION_AG_REPORT.json, predictions_gz/*.csv.gz) |

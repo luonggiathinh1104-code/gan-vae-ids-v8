@@ -18,10 +18,15 @@ Phiên bản triển khai biên độc lập, đóng băng hoàn toàn theo đ�
   - **Năng lượng thực tế (KOWSI USB-C Power Meter, 4 vòng `Exp 1.3` = `779,532` gói / `72.11 s`):** nền `3.0–3.4 W`, chạy IDS `5.363 V × 0.848 A = 4.549 W` (`ΔP = 1.149–1.549 W`) → **`0.4208 mJ/gói`** tổng bo mạch (**`0.1063–0.1433 mJ/gói`** phần tăng thêm của IDS).
 - **Kiểm chứng nhanh `Dual V5.3.1`:**
   ```bash
-  python dual_v531/verify_package.py
-  python dual_v531/ids.py --precision q8_0_w8a32 --mode kish-dual-ee-s2 --ort-threads 1 \
+  pip install -r dual_v531/requirements_rpi4.txt
+  python -B -X utf8 dual_v531/verify_package.py
+  python -B -X utf8 dual_v531/ids.py --precision q8_0_w8a32 --mode kish-dual-ee-s2 --ort-threads 1 \
     --pcap datasets/exp_1_3/exp_1_3_wlan0.pcap --out outputs/demo_dual_v531
+  # Bộ mã nguồn nghiên cứu 48 đặc trưng đầy đủ (tách biệt hẳn với training/train_base_ganvae.py 71 đặc trưng cũ):
+  python -m pip install -r dual_v531/research/requirements.txt
+  python -B -X utf8 dual_v531/research/verify_handoff.py --out outputs/hand531_test
   ```
+  Xem hướng dẫn đầy đủ, chứng minh nguồn gốc trọng số và lệnh đánh giá lịch sử (`eval_historical.py`) tại [`dual_v531/research/README.md`](dual_v531/research/README.md).
 - **Lưu ý minh bạch:** 8 tập đối chứng trên đã được sử dụng trong quá trình phát triển nên được ghi nhận là **tập đối chứng lịch sử** (không gọi là tập mù). Đánh giá tập mù độc lập 24 giờ (`P2.6`) và phiên chạy trực tiếp ≥ 30 phút có flood & rơi gói (`P2.8`) trên Pi 4 đang được thực thi tách biệt trên chính bản đóng băng `Dual V5.3.1` này và sẽ được cập nhật biên nhận sau khi hoàn tất.
 
 ---

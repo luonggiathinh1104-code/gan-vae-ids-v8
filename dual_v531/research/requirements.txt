@@ -1,0 +1,9 @@
+# Research environment tested on x86-64, CPython 3.9.4. For inference only see ../requirements_rpi4.txt.
+numpy==2.0.2
+scipy==1.13.1
+onnxruntime==1.19.2
+dpkt==1.9.8
+threadpoolctl==3.5.0
+torch==2.6.0
+onnx==1.19.1
+scikit-learn==1.6.1

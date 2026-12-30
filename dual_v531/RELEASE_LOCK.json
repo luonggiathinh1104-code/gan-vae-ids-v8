@@ -36,8 +36,8 @@
     "dual_v531_runtime/packet_io.py": "31b8f96244363a7e030a19999d5248af7472fdeb8733f75f8e5207e526047b40",
     "dual_v531_runtime/processor.py": "dd446cbd8397a8162a5b4fc52ce3ea884ce674c5a0cee0e29ed5ebed70616925",
     "ids.py": "ae667b615b0223f05e7fded785b78d9d418363f4aae530781f45e73b54cf2b59",
-    "README.md": "0bd3f386a718fceaa8a9f579abe362078aeaa717b110a18eabf2425305275518",
-    "requirements_rpi4.txt": "724a8cf4f902ad620a06e47391683fbca0ef9a08f5ac5c4d1da837f1e3e15ce2",
-    "verify_package.py": "0c16192f9819df5832814a0fcdcd6dc4e7c0ac94342754fde819b8e82bfdd78c"
+    "README.md": "6cea6c3834b0815a61f28be3a1b98e91d753f8eb82a737b0d6ceb8e293dfbb53",
+    "requirements_rpi4.txt": "78e59fb62bd30cfc53dfd2020f4a9b2e1865b8185bbacd9fc2fbfc6afa023c72",
+    "verify_package.py": "c93efac0776a1c1476d0b807b08acfeef75df870f8a7f4ef00fe32646797700f"
   }
 }

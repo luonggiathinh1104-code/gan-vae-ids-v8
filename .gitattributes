@@ -1,4 +1,6 @@
 results/** -text
+# Preserve exact raw LF bytes for SHA-256 locked Dual V5.3.1 deployment package
+dual_v531/** -text
 *.pcap binary
 *.pcapng binary
 *.u8 binary

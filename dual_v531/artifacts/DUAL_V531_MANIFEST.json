@@ -1,0 +1,68 @@
+{
+  "schema_version": "dual_v531_deploy_manifest_v1",
+  "algorithm_version": "Dual-V5.3.1-Deployment-Clean-Q8_0-W8A32-Stage2-EE",
+  "runtime_version": "5.3.1",
+  "created_at_utc": "2026-12-30T12:40:30.325222+00:00",
+  "quantization_description": "Block-wise 8-bit weight compression (Q8_0, W8A32, block_size=16) with FP32 per-block scales and runtime dequantization to FP32 arithmetic (NOT W8A8 integer execution).",
+  "early_exit_description": "Stage-2 mathematical lower-bound Decoder skip (log(1+T^2_lat) > tau_kjoint); Rec-AT update weight=0 for early-exited flows; 2,863,501/2,863,502 agreement with Q8_0 Joint (EE OFF).",
+  "default_precision": "q8_0_w8a32",
+  "supported_precisions": [
+    "q8_0_w8a32",
+    "fp32"
+  ],
+  "default_mode": "kish-dual-ee-s2",
+  "supported_modes": [
+    "kish-dual-joint",
+    "kish-dual-ee-s2"
+  ],
+  "dual_deploy_v531": {
+    "tau_kjoint": 7.843106499064831,
+    "kish_f_max": null
+  },
+  "files": {
+    "source_normalizer_v50.npz": {
+      "bytes": 1873,
+      "sha256": "acc3ec4787d92ef9b1b056b39031ff0fd3674f8248ea83797ad0e52a25c57cf8"
+    },
+    "sim_metric_v50.npz": {
+      "bytes": 2671,
+      "sha256": "1cdf6da2b516f2549ccb8579d798426fb4d2b23da00139c8fe5981aefdc0038c"
+    },
+    "f3_flow48_edge_ref_v52.npz": {
+      "bytes": 39575,
+      "sha256": "58ed6626f2b4e8c4dfdee5b4a57c7f85e9cbe165e236ea4c8cd2f08794c83686"
+    },
+    "f3_flow_rec_edge_ref_v52.npz": {
+      "bytes": 2175,
+      "sha256": "e59fe3deb81bbbbf3a7537b0071da09fa27cc6fda68fe64c104b7e88d8b56ccb"
+    },
+    "f3_rec_at_1d_ref_v50.npz": {
+      "bytes": 2177,
+      "sha256": "8adbcede32d561d180ff5f5cd113bc69a9ccf8d56fe7dc4d64d720eeaea710f8"
+    },
+    "fp32/enc_stage1_exit1.onnx": {
+      "bytes": 33869,
+      "sha256": "09ee5cb4ca7355ab716e593be31277c40fc21498ec887b78d20113cec535d979"
+    },
+    "fp32/enc_tail.onnx": {
+      "bytes": 45979,
+      "sha256": "c68f77a5840367d42aaa8b312d9a3efcdc121ccd9fbe86ecec9f2c9ca0754949"
+    },
+    "fp32/decoder_fp32.onnx": {
+      "bytes": 71567,
+      "sha256": "dd186716867457d511eb4237136fc3674acc87cdcaeef5a613bc86248d6eab57"
+    },
+    "q8_0_w8a32/enc_stage1_exit1.onnx": {
+      "bytes": 12069,
+      "sha256": "776045c856de258919387e2d1438dd3dea7c38398045c5ba99a9515072ca038a"
+    },
+    "q8_0_w8a32/enc_tail.onnx": {
+      "bytes": 15602,
+      "sha256": "aec87592f71c0bb5171fdda92a4770a87f0a211efe125fdb2cad063a021febe8"
+    },
+    "q8_0_w8a32/decoder_fp32.onnx": {
+      "bytes": 24847,
+      "sha256": "5e6c6fefa46645066f55097e113ebc2f15ee21d0156cf07b0e694a5d613a6771"
+    }
+  }
+}

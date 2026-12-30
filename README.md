@@ -1,8 +1,34 @@
-# GAN-VAE IDS V8.5.2+T3 & V8.5.3 — Self-Contained Release (Train → Export → Eval → Edge Pi 4)
+# GAN-VAE IDS — Dual V5.3.1 Deployment Clean (Edge-only, Không Luật Phát Hiện Tấn Công, Unsupervised Online Domain Adaptation)
 
 [![Run GAN-VAE IDS Pipeline](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml/badge.svg)](https://github.com/luonggiathinh1104-code/gan-vae-ids-v8/actions/workflows/run_pipeline.yml)
 
-Repository tự chứa đầy đủ **mã nguồn, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và báo cáo Word `T0–T12`**.
+---
+
+## Phiên bản chính thức mới nhất — `Dual V5.3.1 Deployment Clean` (`dual_v531/`)
+
+Phiên bản triển khai biên độc lập, đóng băng hoàn toàn theo định hướng **Edge-only, không dùng luật phát hiện tấn công viết tay, không dùng parser MQTT/cổng dịch vụ, không dùng đầu thoát sớm có giám sát (`EEFP`)**:
+
+- **Kiến trúc & nén trọng số (`Q8_0 W8A32, block_size=16`):** 48 đặc trưng thống kê tầng L2–L4 độc lập giao thức ứng dụng → `Encoder Stage 1` (`16D`, đồ thị tương đồng luồng Kish) → `Encoder Tail` (`48D`, Latent AT) → **Stage-2 True Early Exit** (bỏ qua toán học `Decoder` khi $\log(1 + T_{\text{lat}}^2) > \tau_{\text{kjoint}} = 7.8431$) → `Decoder` (`Reconstruction AT`). Nén 3 mạng ONNX từ **`151,415 B` → `52,518 B`** (**`2.88×`**, `-65.3%`; giải lượng tử về `FP32` khi suy luận, không phải `W8A8`).
+- **Kết quả đối chứng lịch sử trên 8 tập (`2,863,502` gói hợp lệ, `Q8_0 W8A32 + kish-dual-ee-s2`, `--ort-threads 1`):**
+  - Tổng hợp: **`MCC = 0.95973`**, **`F1 = 98.1376%`**, **`Recall = 98.8871%`**, **`FPR = 3.0374%`** (`TP=1,514,827`, `FP=40,447`, `TN=1,291,179`, `FN=17,049`), đạt **`FPR < 10%` trên `8/8` tập**, **`IDS2020 Phase 1 Recall = 96.25%`**, bỏ qua **`51.23%`** hàng `Decoder` (`76.70%` trên `Exp 1.3`), đồng thuận **`99.9535%`** với `FP32` và **`2,863,501 / 2,863,502`** với `Q8_0 Joint`.
+  - Chi tiết biên nhận đối chứng từng kiểu tấn công (`MCC` & `Macro-recall` từng tập): xem `outputs/receipts/dual_v531_rpi4_20261230/V531_PER_ATTACK_METRICS.json` và `reports/BAO_CAO_TRA_LOI_NHAN_XET_LAN3_GANVAE_IDS_V8_v2.docx`.
+- **Đo thực tế trên Raspberry Pi 4 (`aarch64`, ARM Cortex-A72, `ORT/BLAS=1`, `throttled=0x0`):**
+  - Thông lượng end-to-end (`Exp 1.3`, `194,883` gói, 3 vòng xen kẽ): **`17.5789 s`** (**`11,086.2 pkt/s`**, `VmHWM = 117.08 MiB`, nhanh hơn `-5.17%` so với `Q8_0 Joint` và `-5.49%` so với `FP32 Joint`; riêng khối `Decoder` giảm **`-72.59%`**, `3.65×`; toàn khối 3 mạng ONNX giảm **`-33.44%`**, `1.50×`).
+  - Khớp xuyên kiến trúc **ARM64 vs PC x86_64**: **`0 / 207,895`** sai khác nhãn dự đoán và mã thoát (`max |Δscore| ≤ 4.37e-6`), kiểm thử `pause/resume` ARM64 khớp từng bit.
+  - **Năng lượng thực tế (KOWSI USB-C Power Meter, 4 vòng `Exp 1.3` = `779,532` gói / `72.11 s`):** nền `3.0–3.4 W`, chạy IDS `5.363 V × 0.848 A = 4.549 W` (`ΔP = 1.149–1.549 W`) → **`0.4208 mJ/gói`** tổng bo mạch (**`0.1063–0.1433 mJ/gói`** phần tăng thêm của IDS).
+- **Kiểm chứng nhanh `Dual V5.3.1`:**
+  ```bash
+  python dual_v531/verify_package.py
+  python dual_v531/ids.py --precision q8_0_w8a32 --mode kish-dual-ee-s2 --ort-threads 1 \
+    --pcap datasets/exp_1_3/exp_1_3_wlan0.pcap --out outputs/demo_dual_v531
+  ```
+- **Lưu ý minh bạch:** 8 tập đối chứng trên đã được sử dụng trong quá trình phát triển nên được ghi nhận là **tập đối chứng lịch sử** (không gọi là tập mù). Đánh giá tập mù độc lập 24 giờ (`P2.6`) và phiên chạy trực tiếp ≥ 30 phút có flood & rơi gói (`P2.8`) trên Pi 4 đang được thực thi tách biệt trên chính bản đóng băng `Dual V5.3.1` này và sẽ được cập nhật biên nhận sau khi hoàn tất.
+
+---
+
+## Phiên bản đối chứng lịch sử — GAN-VAE IDS V8.5.2+T3 & V8.5.3 (Self-Contained Release)
+
+Repository cũng lưu giữ đầy đủ **mã nguồn lịch sử V8.5.x, dữ liệu huấn luyện/hiệu chuẩn/kiểm thử (zero hardcoded path), trọng số ONNX FP32 & Q8_0 (W8A32), 11 mô hình đối chứng T4, bộ kiểm định XAI (`V8_1Exp`), bộ công cụ testbed Pi 4 (`T2_mqtt_testbed`), bảng/hình `results/` và các báo cáo Word `T0–T12`**.
 
 
 >

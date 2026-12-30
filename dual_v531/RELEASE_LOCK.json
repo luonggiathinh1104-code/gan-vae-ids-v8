@@ -1,0 +1,43 @@
+{
+  "schema_version": "dual_v531_release_lock_v1",
+  "created_at_utc": "2026-12-30T12:40:30.367288+00:00",
+  "manifest_sha256": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+  "predecessor_v53_seal_sha256": "bc6e66f19bf28c2548fe3016fbebdd03ef997cab7a7ddfa4b767dba7de921839",
+  "build_environment": {
+    "platform": "Windows-10-10.0.26100-SP0",
+    "machine": "AMD64",
+    "python": "3.9.4",
+    "numpy": "2.0.2",
+    "scipy": "1.13.1",
+    "onnxruntime": "1.19.2"
+  },
+  "package_file_count": 26,
+  "package_file_hashes": {
+    "artifacts/DUAL_V531_MANIFEST.json": "826257adf768af1ef5bfc0193c72662a20778e1019c320e9d02a1bb5b6f5ba84",
+    "artifacts/f3_flow48_edge_ref_v52.npz": "58ed6626f2b4e8c4dfdee5b4a57c7f85e9cbe165e236ea4c8cd2f08794c83686",
+    "artifacts/f3_flow_rec_edge_ref_v52.npz": "e59fe3deb81bbbbf3a7537b0071da09fa27cc6fda68fe64c104b7e88d8b56ccb",
+    "artifacts/f3_rec_at_1d_ref_v50.npz": "8adbcede32d561d180ff5f5cd113bc69a9ccf8d56fe7dc4d64d720eeaea710f8",
+    "artifacts/fp32/decoder_fp32.onnx": "dd186716867457d511eb4237136fc3674acc87cdcaeef5a613bc86248d6eab57",
+    "artifacts/fp32/enc_stage1_exit1.onnx": "09ee5cb4ca7355ab716e593be31277c40fc21498ec887b78d20113cec535d979",
+    "artifacts/fp32/enc_tail.onnx": "c68f77a5840367d42aaa8b312d9a3efcdc121ccd9fbe86ecec9f2c9ca0754949",
+    "artifacts/q8_0_w8a32/decoder_fp32.onnx": "5e6c6fefa46645066f55097e113ebc2f15ee21d0156cf07b0e694a5d613a6771",
+    "artifacts/q8_0_w8a32/enc_stage1_exit1.onnx": "776045c856de258919387e2d1438dd3dea7c38398045c5ba99a9515072ca038a",
+    "artifacts/q8_0_w8a32/enc_tail.onnx": "aec87592f71c0bb5171fdda92a4770a87f0a211efe125fdb2cad063a021febe8",
+    "artifacts/sim_metric_v50.npz": "1cdf6da2b516f2549ccb8579d798426fb4d2b23da00139c8fe5981aefdc0038c",
+    "artifacts/source_normalizer_v50.npz": "acc3ec4787d92ef9b1b056b39031ff0fd3674f8248ea83797ad0e52a25c57cf8",
+    "bench_rpi4.py": "acc24e292503689c471979fa540943260ceb8ba74e81201f145a920bb6d98aee",
+    "dual_v531_runtime/__init__.py": "736e0a9d4e7e6d7a7d1a26fb64f6f67fbd707e60d8084109544f631dc0d9d45f",
+    "dual_v531_runtime/artifacts.py": "a5716f3dc79926883babcafeeeff235b0b3344512dc149c39a0b13d4e47b0446",
+    "dual_v531_runtime/checkpoint.py": "ddb29bc35313e02244c4e23a9c8c7b809ac982161dd95b8d1d951cce149cff46",
+    "dual_v531_runtime/dual_engine_v51.py": "c17d97f960e50707950174322b9787f87e7f66d7e79fe00f6579f9c83575deae",
+    "dual_v531_runtime/env_guard.py": "b1803f005f6c86a72e4553f1b02960f0c765b7366c6ccf1af4034d66e75a0198",
+    "dual_v531_runtime/f3_engine_v51.py": "fa31a2707ae7fb2faedc458bc76ea0e5f50b9d96116b946547bfd461198e8e56",
+    "dual_v531_runtime/features_v51.py": "92bd0acdfc3dc9fe01fcb509106b4ecd26164f94363b379919662712c77f2d20",
+    "dual_v531_runtime/packet_io.py": "31b8f96244363a7e030a19999d5248af7472fdeb8733f75f8e5207e526047b40",
+    "dual_v531_runtime/processor.py": "dd446cbd8397a8162a5b4fc52ce3ea884ce674c5a0cee0e29ed5ebed70616925",
+    "ids.py": "ae667b615b0223f05e7fded785b78d9d418363f4aae530781f45e73b54cf2b59",
+    "README.md": "0bd3f386a718fceaa8a9f579abe362078aeaa717b110a18eabf2425305275518",
+    "requirements_rpi4.txt": "724a8cf4f902ad620a06e47391683fbca0ef9a08f5ac5c4d1da837f1e3e15ce2",
+    "verify_package.py": "0c16192f9819df5832814a0fcdcd6dc4e7c0ac94342754fde819b8e82bfdd78c"
+  }
+}

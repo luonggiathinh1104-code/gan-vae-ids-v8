@@ -1,0 +1,6 @@
+# Minimal runtime dependencies for Dual V5.3.1 Deployment Clean on Raspberry Pi 4 (ARM64 Linux)
+# Tested with Python 3.9–3.11; Torch is NOT required.
+numpy>=1.21.0
+scipy>=1.7.0
+onnxruntime>=1.14.0
+dpkt>=1.9.7

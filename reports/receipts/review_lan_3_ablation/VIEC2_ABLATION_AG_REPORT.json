@@ -1,0 +1,1270 @@
+{
+  "schema": "v853_ablation_ag_v1",
+  "created_at_utc": "2026-12-28T14:29:27Z",
+  "hardware_host": "ThinhLuong (AMD64)",
+  "base_flags": [
+    "--precision",
+    "fp32",
+    "--ort-threads",
+    "1",
+    "--conformal-eefp",
+    "--adaptive-behavior",
+    "--at-v2",
+    "--continuous-stream",
+    "--max-packets",
+    "512",
+    "--max-buffer-seconds",
+    "10.0",
+    "--disable-early-exit"
+  ],
+  "limit_per_file": 0,
+  "gatekeeper_t4_a_expected": {
+    "total_packets": 1237447,
+    "tp": 655099,
+    "fp": 8532,
+    "tn": 530710,
+    "fn": 43106,
+    "f1": 0.96208,
+    "fpr": 0.01582,
+    "mcc": 0.9172
+  },
+  "gatekeeper_t4_a_passed": true,
+  "datasets": {
+    "t4_blind_8h": {
+      "configs": {
+        "A": {
+          "scored_packets": 1237447,
+          "tp": 655099,
+          "fp": 8532,
+          "tn": 530710,
+          "fn": 43106,
+          "precision": 0.9871434577347954,
+          "recall": 0.9382616853216462,
+          "f1": 0.9620820715563401,
+          "fpr": 0.015822209694348735,
+          "balanced_accuracy": 0.9612197378136487,
+          "mcc": 0.9172158555484125,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 42246,
+              "recall": 0.6707843759923785
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 22761,
+              "recall": 0.5629591155301625
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46713,
+              "recall": 0.9977998974709501
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 4340,
+              "recall": 0.5041235915901963
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 68153,
+              "recall": 0.9951812858665654
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.8413560333062816,
+          "scorer_counts": {
+            "midstream_reference": 3514,
+            "physical_reference": 142838,
+            "unverified_source_union": 560182,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 519544
+          },
+          "config_id": "A",
+          "at_gate": "on",
+          "channels": "all",
+          "wall_seconds": 382.175,
+          "reference_updates": 137,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "1b5f05948642fbd0a00de56636bb34eb936c8af111e65b34c0dbed70d80178a5",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_A_predictions.csv.gz",
+            "file": "t4_blind_8h_A_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3164273,
+            "sha256": "d3aab3f8d58f46791f254dac40a5d9df30a0b0d572195ab62cdbbf5de4d272e1"
+          }
+        },
+        "C": {
+          "scored_packets": 1237447,
+          "tp": 544157,
+          "fp": 4089,
+          "tn": 535153,
+          "fn": 154048,
+          "precision": 0.9925416692506649,
+          "recall": 0.7793656590829341,
+          "f1": 0.8731301912389656,
+          "fpr": 0.00758286631975996,
+          "balanced_accuracy": 0.8858913963815871,
+          "mcc": 0.7704025983992139,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 41914,
+              "recall": 0.665512861225786
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 22478,
+              "recall": 0.5559595359996042
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 26743,
+              "recall": 0.5712363294600137
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 91984,
+              "recall": 0.9944431230945534
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 4305,
+              "recall": 0.5000580787547915
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 45584,
+              "recall": 0.6656250456317626
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 3152,
+              "recall": 0.3582225252869644
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 307997,
+              "recall": 0.8333500185341014
+            }
+          },
+          "macro_recall_by_attack": 0.6430509397484472,
+          "scorer_counts": {
+            "midstream_reference": 3473,
+            "physical_reference": 251482,
+            "unverified_source_union": 451538,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 519585
+          },
+          "config_id": "C",
+          "at_gate": "on",
+          "channels": "nn",
+          "wall_seconds": 556.828,
+          "reference_updates": 136,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "84b6ca0ea4062ff465e13e5aa9cff54a25ef2488252b6190cf7cae0343445c11",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_C_predictions.csv.gz",
+            "file": "t4_blind_8h_C_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3287594,
+            "sha256": "3c0a61439193a300b53c5571a153d3aa727de5ab7ffd216d937783e25262ebf4"
+          }
+        },
+        "D": {
+          "scored_packets": 1237447,
+          "tp": 516361,
+          "fp": 8195,
+          "tn": 531047,
+          "fn": 181844,
+          "precision": 0.9843772638193062,
+          "recall": 0.7395550017544991,
+          "f1": 0.8445820565098168,
+          "fpr": 0.015197258373791359,
+          "balanced_accuracy": 0.8621788716903538,
+          "mcc": 0.7268234726220701,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 784,
+              "recall": 0.012448396316290886
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 5194,
+              "recall": 0.1284657812074893
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 32149,
+              "recall": 0.6867096719070404
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 16,
+              "recall": 0.0018585201533279127
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 16131,
+              "recall": 0.23554750814070646
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.3831287347156069,
+          "scorer_counts": {
+            "midstream_reference": 3473,
+            "physical_reference": 25688,
+            "unverified_source_union": 391410,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 805507
+          },
+          "config_id": "D",
+          "at_gate": "off",
+          "channels": "all",
+          "wall_seconds": 557.888,
+          "reference_updates": 159,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "874dc204b7f909d487bf15708069fddd7dd72ee6d9c0030daeb7e98973af51a9",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_D_predictions.csv.gz",
+            "file": "t4_blind_8h_D_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3183052,
+            "sha256": "53003ba2b5acca69eb6aad73ca17ccf13ae6385c66c7bd21b197af94c3f6732f"
+          }
+        },
+        "B": {
+          "scored_packets": 1237447,
+          "tp": 603538,
+          "fp": 8412,
+          "tn": 530830,
+          "fn": 94667,
+          "precision": 0.9862537789035052,
+          "recall": 0.864413746678984,
+          "f1": 0.921323049562838,
+          "fpr": 0.015599675099491509,
+          "balanced_accuracy": 0.9244070357897463,
+          "mcc": 0.8418317828245009,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 14654,
+              "recall": 0.23267704033026357
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 10851,
+              "recall": 0.26838317132893075
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46448,
+              "recall": 0.9921394395078605
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 1730,
+              "recall": 0.20095249157858056
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 67638,
+              "recall": 0.9876611713855994
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 130,
+              "recall": 0.01477440618252074
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.5870734650392194,
+          "scorer_counts": {
+            "midstream_reference": 3514,
+            "physical_reference": 188465,
+            "unverified_source_union": 514555,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 519544
+          },
+          "config_id": "B",
+          "at_gate": "on",
+          "channels": "neural",
+          "wall_seconds": 564.192,
+          "reference_updates": 137,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "bbf96f4284054427bd888dfdbf07780a7a2b0484ef40ca6e69a8c28773fb2651",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_B_predictions.csv.gz",
+            "file": "t4_blind_8h_B_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3173303,
+            "sha256": "b0cbdd42db09fdc81728db4ea16cb5fa3260a0666d0eff02da54d1e2cf601170"
+          }
+        },
+        "E": {
+          "scored_packets": 1237447,
+          "tp": 507112,
+          "fp": 8048,
+          "tn": 531194,
+          "fn": 191093,
+          "precision": 0.9843776690736858,
+          "recall": 0.7263081759655116,
+          "f1": 0.8358770856255126,
+          "fpr": 0.014924653495091257,
+          "balanced_accuracy": 0.8556917612352102,
+          "mcc": 0.7155849002084309,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 663,
+              "recall": 0.010527151476659257
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 5178,
+              "recall": 0.12807004526229873
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 30639,
+              "recall": 0.6544557416267942
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 8545,
+              "recall": 0.12477549172787407
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.36472855376170327,
+          "scorer_counts": {
+            "midstream_reference": 3473,
+            "physical_reference": 52656,
+            "unverified_source_union": 391680,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 778269
+          },
+          "config_id": "E",
+          "at_gate": "off",
+          "channels": "neural",
+          "wall_seconds": 566.778,
+          "reference_updates": 158,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "53e2fb88318c21a3ef90eafdd8d93ac972455cb60c374d977b50d497d76300c0",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_E_predictions.csv.gz",
+            "file": "t4_blind_8h_E_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3182268,
+            "sha256": "9f46d0f755881fbf896889cfc92e5da0e541a1f8fa324e7fbdf52c1e86c1b889"
+          }
+        },
+        "F": {
+          "scored_packets": 1237447,
+          "tp": 391613,
+          "fp": 3517,
+          "tn": 535725,
+          "fn": 306592,
+          "precision": 0.9910991319312631,
+          "recall": 0.5608854133098445,
+          "f1": 0.7163641518839148,
+          "fpr": 0.006522118084273851,
+          "balanced_accuracy": 0.7771816476127853,
+          "mcc": 0.5896170249572521,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 406,
+              "recall": 0.006446490949507781
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 4850,
+              "recall": 0.11995745838589202
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 11651,
+              "recall": 0.2488679084073821
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 66002,
+              "recall": 0.7135505632554218
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 137,
+              "recall": 0.0020004964735773844
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 570,
+              "recall": 0.0647800886464371
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 307997,
+              "recall": 0.8333500185341014
+            }
+          },
+          "macro_recall_by_attack": 0.24861912808153996,
+          "scorer_counts": {
+            "midstream_reference": 3473,
+            "physical_reference": 122683,
+            "unverified_source_union": 313851,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 786071
+          },
+          "config_id": "F",
+          "at_gate": "off",
+          "channels": "nn",
+          "wall_seconds": 401.273,
+          "reference_updates": 170,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 180561,
+          "raw_predictions_csv_sha256": "d1dbad4bf587824751bd6b81dc62e1be433bddee85934e02d472a21d61bdcb73",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\t4_blind_8h_F_predictions.csv.gz",
+            "file": "t4_blind_8h_F_predictions.csv.gz",
+            "rows": 1237447,
+            "bytes": 3290336,
+            "sha256": "0ffc73874ac9b4e1b422e651286a92c1324ad24aa7254de8241c60292e84a75b"
+          }
+        },
+        "G": {
+          "scored_packets": 1237447,
+          "tp": 698205,
+          "fp": 19698,
+          "tn": 519544,
+          "fn": 0,
+          "precision": 0.9725617527716139,
+          "recall": 1.0,
+          "f1": 0.9860900439796965,
+          "fpr": 0.03652905374581357,
+          "balanced_accuracy": 0.9817354731270932,
+          "mcc": 0.9680056777899069,
+          "total_packets": 1237447,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 62980,
+              "detected": 62980,
+              "recall": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total": 40431,
+              "detected": 40431,
+              "recall": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 46816,
+              "detected": 46816,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "total": 92498,
+              "detected": 92498,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 8609,
+              "detected": 8609,
+              "recall": 1.0
+            },
+            "subscribe_wildcard": {
+              "total": 68483,
+              "detected": 68483,
+              "recall": 1.0
+            },
+            "tcp_syn_flood": {
+              "total": 8799,
+              "detected": 8799,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "total": 369589,
+              "detected": 369589,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 1.0,
+          "scorer_counts": {
+            "midstream_reference": 3514,
+            "physical_reference": 142838,
+            "unverified_source_union": 560182,
+            "diversity_full_normal": 11369,
+            "mqtt_protocol_target_reference": 519544
+          },
+          "config_id": "G",
+          "definition": "operational_attack = (scorer != 'mqtt_protocol_target_reference') from A",
+          "target_ref_attack_in_A": 530,
+          "target_ref_total_in_A": 519544
+        }
+      },
+      "always_attack_control": {
+        "scored_packets": 1237447,
+        "tp": 698205,
+        "fp": 539242,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.5642302256177436,
+        "recall": 1.0,
+        "f1": 0.7214158330113057,
+        "fpr": 1.0,
+        "balanced_accuracy": 0.5,
+        "mcc": 0.0,
+        "total_packets": 1237447,
+        "ignored_label_255": 0,
+        "per_attack_recall": {
+          "connect_flood": {
+            "total": 62980,
+            "detected": 62980,
+            "recall": 1.0
+          },
+          "mqtt_bruteforce": {
+            "total": 40431,
+            "detected": 40431,
+            "recall": 1.0
+          },
+          "mqtt_malformed_fuzz": {
+            "total": 46816,
+            "detected": 46816,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "total": 92498,
+            "detected": 92498,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "total": 8609,
+            "detected": 8609,
+            "recall": 1.0
+          },
+          "subscribe_wildcard": {
+            "total": 68483,
+            "detected": 68483,
+            "recall": 1.0
+          },
+          "tcp_syn_flood": {
+            "total": 8799,
+            "detected": 8799,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "total": 369589,
+            "detected": 369589,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_by_attack": 1.0,
+        "scorer_counts": {},
+        "config_id": "AlwaysAttack",
+        "mcc_note": "Single-class prediction -> denominator=0 -> MCC=0.0 (undefined formally)"
+      }
+    },
+    "exp_1_3": {
+      "configs": {
+        "A": {
+          "scored_packets": 194883,
+          "tp": 161142,
+          "fp": 2423,
+          "tn": 20232,
+          "fn": 11086,
+          "precision": 0.9851863173661847,
+          "recall": 0.9356318368674084,
+          "f1": 0.9597698582162225,
+          "fpr": 0.10695210770249393,
+          "balanced_accuracy": 0.9143398645824572,
+          "mcc": 0.7232333245551773,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 8609,
+              "recall": 0.6781410003938558
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 5041,
+              "recall": 0.5573244886677723
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10417,
+              "recall": 0.9980837405384689
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 1084,
+              "recall": 0.5
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14763,
+              "recall": 0.9966245865118477
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 1049,
+              "recall": 0.362850224835697
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.7616280051184552,
+          "scorer_counts": {
+            "unverified_source_union": 134596,
+            "physical_reference": 39587,
+            "mqtt_protocol_target_reference": 20700
+          },
+          "config_id": "A",
+          "at_gate": "on",
+          "channels": "all",
+          "wall_seconds": 69.791,
+          "reference_updates": 24,
+          "rollbacks": 2,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "d25dd94a4df2c465c68176e22a9888a55075d5714c69681a32c27b49e362f9af",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_A_predictions.csv.gz",
+            "file": "exp_1_3_A_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 489492,
+            "sha256": "6942527c7a8dcd45913dc172472868847407931ec42cafacb820725ffc409066"
+          }
+        },
+        "B": {
+          "scored_packets": 194883,
+          "tp": 150850,
+          "fp": 2323,
+          "tn": 20332,
+          "fn": 21378,
+          "precision": 0.9848341417873907,
+          "recall": 0.875873841651764,
+          "f1": 0.9271637149240476,
+          "fpr": 0.10253807106598985,
+          "balanced_accuracy": 0.8866678852928871,
+          "mcc": 0.6043531738577873,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 2844,
+              "recall": 0.2240252067743206
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 1927,
+              "recall": 0.2130458817025981
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10294,
+              "recall": 0.9862987448500526
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 601,
+              "recall": 0.2772140221402214
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14755,
+              "recall": 0.9960845203537433
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 250,
+              "recall": 0.08647526807333103
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.5978929554867833,
+          "scorer_counts": {
+            "unverified_source_union": 123993,
+            "physical_reference": 50174,
+            "mqtt_protocol_target_reference": 20716
+          },
+          "config_id": "B",
+          "at_gate": "on",
+          "channels": "neural",
+          "wall_seconds": 69.514,
+          "reference_updates": 19,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "65ff672d2778a6e2b43d0841de5d5a896de694176ebac12723698611eb5781c2",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_B_predictions.csv.gz",
+            "file": "exp_1_3_B_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 491969,
+            "sha256": "0147d5b3b932aa7209f66e976b409f8d153965ca68c27db632ed3f65fd107e0e"
+          }
+        },
+        "C": {
+          "scored_packets": 194883,
+          "tp": 136203,
+          "fp": 1416,
+          "tn": 21239,
+          "fn": 36025,
+          "precision": 0.9897107230832952,
+          "recall": 0.7908295979747776,
+          "f1": 0.8791629417099407,
+          "fpr": 0.06250275877289782,
+          "balanced_accuracy": 0.8641634196009399,
+          "mcc": 0.5124838539156836,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 8460,
+              "recall": 0.6664040961008271
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 5025,
+              "recall": 0.5555555555555556
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 6105,
+              "recall": 0.5849382006323656
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27182,
+              "recall": 0.9966633666996664
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 1084,
+              "recall": 0.5
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 9877,
+              "recall": 0.666779180449605
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 1048,
+              "recall": 0.3625043237634037
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 77422,
+              "recall": 0.8333369211891589
+            }
+          },
+          "macro_recall_by_attack": 0.6457727055488228,
+          "scorer_counts": {
+            "unverified_source_union": 109277,
+            "physical_reference": 64830,
+            "mqtt_protocol_target_reference": 20776
+          },
+          "config_id": "C",
+          "at_gate": "on",
+          "channels": "nn",
+          "wall_seconds": 70.024,
+          "reference_updates": 23,
+          "rollbacks": 2,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "0d660523405fa688fd36d78fa1383533d0070a6ee1d7d7638fc26fd19d3633a2",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_C_predictions.csv.gz",
+            "file": "exp_1_3_C_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 519894,
+            "sha256": "8a8f4991ef502140d527f79facf464899d30f4bbdc9d0903b73d7099b5d501ad"
+          }
+        },
+        "D": {
+          "scored_packets": 194883,
+          "tp": 131566,
+          "fp": 1841,
+          "tn": 20814,
+          "fn": 40662,
+          "precision": 0.9862001244312517,
+          "recall": 0.7639059850895324,
+          "f1": 0.8609354295155986,
+          "fpr": 0.08126241447804017,
+          "balanced_accuracy": 0.8413217853057462,
+          "mcc": 0.47085350398672937,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 2822,
+              "recall": 0.22229224103977943
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 3007,
+              "recall": 0.33244886677722496
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 4641,
+              "recall": 0.44466800804828976
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 196,
+              "recall": 0.09040590405904059
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 721,
+              "recall": 0.04867346249915615
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.3923110603029364,
+          "scorer_counts": {
+            "unverified_source_union": 95047,
+            "physical_reference": 988,
+            "mqtt_protocol_target_reference": 98848
+          },
+          "config_id": "D",
+          "at_gate": "off",
+          "channels": "all",
+          "wall_seconds": 71.331,
+          "reference_updates": 34,
+          "rollbacks": 2,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "6a1ce94efc11e3bd6fbc7a6c939cada6d2d77aa7aed0e9886e8f53bc0c6ab736",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_D_predictions.csv.gz",
+            "file": "exp_1_3_D_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 483270,
+            "sha256": "801eeedbd4c68f7d223198e2b4c7d5681f44bc50b207d7f02e1de99b92be0a29"
+          }
+        },
+        "E": {
+          "scored_packets": 194883,
+          "tp": 125228,
+          "fp": 1792,
+          "tn": 20863,
+          "fn": 47000,
+          "precision": 0.9858919855140923,
+          "recall": 0.7271059293494669,
+          "f1": 0.8369512912367,
+          "fpr": 0.07909953652615316,
+          "balanced_accuracy": 0.8240031964116569,
+          "mcc": 0.4359740312938863,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 2,
+              "recall": 0.00015754233950374162
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 1114,
+              "recall": 0.12316196793808734
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 3214,
+              "recall": 0.3079428954680464
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 719,
+              "recall": 0.048538445959630055
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 0.3099751064631584,
+          "scorer_counts": {
+            "unverified_source_union": 95130,
+            "physical_reference": 1357,
+            "mqtt_protocol_target_reference": 98396
+          },
+          "config_id": "E",
+          "at_gate": "off",
+          "channels": "neural",
+          "wall_seconds": 70.665,
+          "reference_updates": 28,
+          "rollbacks": 1,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "be5c1ccd4f9bc73e452fefa49bd1961087a5a1679c1778d7c9e8c17ddfb6a5b7",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_E_predictions.csv.gz",
+            "file": "exp_1_3_E_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 481266,
+            "sha256": "cb89fb9a9da01922b845a6b6cb569c084fc7f1fd6ff013c29725ae9d3ee2b70e"
+          }
+        },
+        "F": {
+          "scored_packets": 194883,
+          "tp": 102496,
+          "fp": 632,
+          "tn": 22023,
+          "fn": 69732,
+          "precision": 0.9938716934295245,
+          "recall": 0.5951180992637667,
+          "f1": 0.7444617150161972,
+          "fpr": 0.027896711542705805,
+          "balanced_accuracy": 0.7836106938605305,
+          "mcc": 0.364236398426067,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 1005,
+              "recall": 0.1111111111111111
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 2661,
+              "recall": 0.2549583213567117
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 20200,
+              "recall": 0.7406592600740659
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 0,
+              "recall": 0.0
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 539,
+              "recall": 0.03638695740228178
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 669,
+              "recall": 0.23140781736423383
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 77422,
+              "recall": 0.8333369211891589
+            }
+          },
+          "macro_recall_by_attack": 0.2759825485621954,
+          "scorer_counts": {
+            "unverified_source_union": 79535,
+            "physical_reference": 26851,
+            "mqtt_protocol_target_reference": 88497
+          },
+          "config_id": "F",
+          "at_gate": "off",
+          "channels": "nn",
+          "wall_seconds": 70.713,
+          "reference_updates": 35,
+          "rollbacks": 2,
+          "decoder_forward_rows_total": 13643,
+          "raw_predictions_csv_sha256": "dd2ede4ead46653cdd798595bb42755eb942810601c69dde3daad694bfd7cede",
+          "forbidden_rule_rows": 0,
+          "gz": {
+            "path": "D:\\DATN(1)\\DATN\\ĐATN\\V8_1_edge_int8\\outputs\\review_lan_3_ablation\\predictions_gz\\exp_1_3_F_predictions.csv.gz",
+            "file": "exp_1_3_F_predictions.csv.gz",
+            "rows": 194883,
+            "bytes": 517776,
+            "sha256": "964c316cde42e83a50cf8b4834eb152b1719f102c037d4992d9b668b50ffc979"
+          }
+        },
+        "G": {
+          "scored_packets": 194883,
+          "tp": 172228,
+          "fp": 1955,
+          "tn": 20700,
+          "fn": 0,
+          "precision": 0.9887761721867232,
+          "recall": 1.0,
+          "f1": 0.9943564147789764,
+          "fpr": 0.08629441624365482,
+          "balanced_accuracy": 0.9568527918781726,
+          "mcc": 0.9505000313583553,
+          "total_packets": 194883,
+          "ignored_label_255": 0,
+          "per_attack_recall": {
+            "connect_flood": {
+              "total": 12695,
+              "detected": 12695,
+              "recall": 1.0
+            },
+            "mqtt_bruteforce": {
+              "total": 9045,
+              "detected": 9045,
+              "recall": 1.0
+            },
+            "mqtt_malformed_fuzz": {
+              "total": 10437,
+              "detected": 10437,
+              "recall": 1.0
+            },
+            "publish_flood": {
+              "total": 27273,
+              "detected": 27273,
+              "recall": 1.0
+            },
+            "slowite_dos": {
+              "total": 2168,
+              "detected": 2168,
+              "recall": 1.0
+            },
+            "subscribe_wildcard": {
+              "total": 14813,
+              "detected": 14813,
+              "recall": 1.0
+            },
+            "tcp_syn_flood": {
+              "total": 2891,
+              "detected": 2891,
+              "recall": 1.0
+            },
+            "udp_flood_portscan": {
+              "total": 92906,
+              "detected": 92906,
+              "recall": 1.0
+            }
+          },
+          "macro_recall_by_attack": 1.0,
+          "scorer_counts": {
+            "unverified_source_union": 134596,
+            "physical_reference": 39587,
+            "mqtt_protocol_target_reference": 20700
+          },
+          "config_id": "G",
+          "definition": "operational_attack = (scorer != 'mqtt_protocol_target_reference') from A",
+          "target_ref_attack_in_A": 567,
+          "target_ref_total_in_A": 20700
+        }
+      },
+      "always_attack_control": {
+        "scored_packets": 194883,
+        "tp": 172228,
+        "fp": 22655,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.8837507632784799,
+        "recall": 1.0,
+        "f1": 0.9382884195788195,
+        "fpr": 1.0,
+        "balanced_accuracy": 0.5,
+        "mcc": 0.0,
+        "total_packets": 194883,
+        "ignored_label_255": 0,
+        "per_attack_recall": {
+          "connect_flood": {
+            "total": 12695,
+            "detected": 12695,
+            "recall": 1.0
+          },
+          "mqtt_bruteforce": {
+            "total": 9045,
+            "detected": 9045,
+            "recall": 1.0
+          },
+          "mqtt_malformed_fuzz": {
+            "total": 10437,
+            "detected": 10437,
+            "recall": 1.0
+          },
+          "publish_flood": {
+            "total": 27273,
+            "detected": 27273,
+            "recall": 1.0
+          },
+          "slowite_dos": {
+            "total": 2168,
+            "detected": 2168,
+            "recall": 1.0
+          },
+          "subscribe_wildcard": {
+            "total": 14813,
+            "detected": 14813,
+            "recall": 1.0
+          },
+          "tcp_syn_flood": {
+            "total": 2891,
+            "detected": 2891,
+            "recall": 1.0
+          },
+          "udp_flood_portscan": {
+            "total": 92906,
+            "detected": 92906,
+            "recall": 1.0
+          }
+        },
+        "macro_recall_by_attack": 1.0,
+        "scorer_counts": {},
+        "config_id": "AlwaysAttack",
+        "mcc_note": "Single-class prediction -> denominator=0 -> MCC=0.0 (undefined formally)"
+      }
+    }
+  },
+  "conclusion_lines": [
+    "Phạm vi: A–F chạy FP32 --disable-early-exit; nhánh DiversityExit vẫn chạy vae.decode khi early=False (t4 A có 11,369 gói diversity_full_normal; e13 A có 0), nên C/F là 'chỉ 1-NN trong bộ 3 kênh', chưa phải 0 neural.",
+    "Đóng góp cổng chọn gói AT (A so D): t4 MCC 0.9172→0.7268 (Δ=-0.1904, MacRec 84.14%→38.31%); exp_1_3 MCC 0.7232→0.4709 (Δ=-0.2524).",
+    "So neural vs 1-NN khi bật cổng (B so C): t4 MCC 0.8418 vs 0.7704 (Δ=+0.0714); exp_1_3 MCC 0.6044 vs 0.5125 (Δ=+0.0919).",
+    "So neural vs 1-NN khi tắt cổng (E so F): t4 MCC 0.7156 vs 0.5896 (Δ=+0.1260); exp_1_3 MCC 0.4360 vs 0.3642 (Δ=+0.0717).",
+    "Thêm 2 kênh neural vào 1-NN (A so C): t4 ΔMCC=+0.1468 (ΔFP=+4,443, ΔFN=-110,942); exp_1_3 ΔMCC=+0.2107.",
+    "Thêm 1-NN vào 2 kênh neural (A so B): t4 ΔMCC=+0.0754 (ΔFP=+120, ΔFN=-51,561); exp_1_3 ΔMCC=+0.1189.",
+    "Baseline G (báo mọi gói ngoài mqtt_protocol_target_reference của A): t4 MCC=0.9680 / MacRec=100.00% / FPR=3.653%; exp_1_3 MCC=0.9505 / FPR=8.629% (lưu ý G vẫn phụ thuộc gián tiếp lịch sử điểm nguồn để triển khai nhóm AT; trong A có 530/519,544 gói t4 và 567/20,700 gói exp_1_3 vẫn bị báo Attack).",
+    "D–F mới tắt _collect_members/risk()/core_allowed(), còn giữ session_evidence, preserve_unverified_source_alerts, số khối/validation_tail AT, rollback và DiversityExit."
+  ]
+}
